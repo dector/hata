@@ -3,30 +3,51 @@ package webui
 css homeLinksStyle() {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-	gap: 1rem;
+	gap: var(--space-4);
 	margin: 0;
 	padding-left: 0;
 	list-style: none;
 }
 
 css homeLinkItemStyle() {
-	padding: 1rem;
+	display: flex;
+	align-items: center;
+	min-height: 5rem;
+	padding: var(--space-6);
 	border: 1px solid var(--border);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-card);
+	background: var(--surface);
+	box-shadow: var(--elevation-card);
+	font-weight: var(--font-weight-medium);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+templ homePageStyles() {
+	<style>
+		.dev-index-screen li {
+			min-width: 0;
+		}
+		.dev-index-screen li a:hover {
+			background: var(--surface-high);
+			box-shadow: var(--elevation-card-hover);
+		}
+	</style>
 }
 
 templ HomePage(data HomePageData) {
 	@PageLayout("Hata", data.DisplayName) {
-		<div class="dev-screen">
+		<div class="dev-screen dev-index-screen material-screen material-workspace">
+			@homePageStyles()
 			@ScreenHeader("Hata", "Smart home backend.")
 			<ul class={ homeLinksStyle() }>
 				if !data.IsLoggedIn {
-					<li class={ homeLinkItemStyle() }><a href="/auth/login">Sign in</a></li>
+					<li><a class={ homeLinkItemStyle() } href="/auth/login">Sign in</a></li>
 				}
-				<li class={ homeLinkItemStyle() }><a href="/me">My session</a></li>
-				<li class={ homeLinkItemStyle() }><a href="/app">App</a></li>
-				<li class={ homeLinkItemStyle() }><a href="/health">Health check</a></li>
-				<li class={ homeLinkItemStyle() }><a href="/apiui">API UI</a></li>
+				<li><a class={ homeLinkItemStyle() } href="/me">My session</a></li>
+				<li><a class={ homeLinkItemStyle() } href="/app">App</a></li>
+				<li><a class={ homeLinkItemStyle() } href="/health">Health check</a></li>
+				<li><a class={ homeLinkItemStyle() } href="/apiui">API UI</a></li>
 			</ul>
 		</div>
 	}

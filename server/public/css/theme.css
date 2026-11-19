@@ -152,6 +152,56 @@ body:has(.material-screen) {
 	overflow-wrap: anywhere;
 }
 
+/* Wide pages opt in separately from the compact auth cards. */
+body:has(.material-workspace) {
+	place-items: start center;
+	padding: 6.5rem var(--space-8) var(--space-8);
+}
+
+body:has(.material-workspace) main {
+	width: min(100%, 88rem);
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+body:has(.material-workspace) > a[href="/me"] {
+	min-height: 3rem;
+	padding: 0.65rem var(--space-4);
+	border-color: transparent;
+	font-size: var(--font-size-small);
+}
+
+body:has(.material-workspace) > a[href="/me"]:hover {
+	background: var(--surface-high);
+}
+
+.material-workspace .screen-header {
+	display: grid;
+	gap: var(--space-2);
+	padding: 0;
+	margin-bottom: var(--space-8);
+	border: 0;
+	overflow-wrap: anywhere;
+}
+
+.material-workspace .screen-header h1 {
+	font-size: var(--font-size-heading);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--line-height-heading);
+	letter-spacing: var(--tracking-heading);
+}
+
+.material-workspace a {
+	color: var(--accent);
+	text-underline-offset: var(--space-1);
+}
+
+.material-workspace a:hover {
+	color: var(--accent-hover);
+}
+
 @media (max-width: 42rem) {
 	body:has(.material-screen) {
 		padding: var(--space-6) var(--space-4);
@@ -159,5 +209,9 @@ body:has(.material-screen) {
 
 	.material-screen.material-card {
 		padding: var(--space-6);
+	}
+
+	body:has(.material-workspace) {
+		padding: 5.75rem var(--space-4) var(--space-6);
 	}
 }
