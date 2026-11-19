@@ -206,6 +206,44 @@ templ houseManagePageStyles() {
 			margin-left: auto;
 		}
 		.house-settings-screen #device-scan-button { justify-self: start; }
+		.house-device-status {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--space-2);
+			padding: var(--space-1) var(--space-2);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-round);
+			font-size: var(--font-size-caption);
+			font-weight: var(--font-weight-medium);
+		}
+		.house-device-status::before {
+			content: '';
+			width: 0.4rem;
+			height: 0.4rem;
+			border-radius: 50%;
+			background: currentColor;
+		}
+		.house-device-status[data-availability="online"] {
+			color: var(--status-on-text);
+			border-color: var(--status-on-border);
+			background: var(--status-on-bg);
+		}
+		.house-device-status[data-availability="offline"] {
+			color: var(--danger);
+			border-color: var(--status-offline-border);
+			background: var(--status-offline-bg);
+		}
+		.house-device-address { font-family: ui-monospace, monospace; }
+		.house-settings-screen #device-discovery-status[data-state="scanning"] {
+			border-color: var(--accent);
+			color: var(--accent);
+			background: var(--primary-container);
+		}
+		.house-settings-screen #device-discovery-status[data-state="done"] {
+			border-color: var(--status-on-border);
+			color: var(--status-on-text);
+			background: var(--status-on-bg);
+		}
 		.house-settings-screen #device-discovery-status:not(:empty) {
 			padding: var(--space-4);
 			border: 1px solid var(--border);
@@ -239,7 +277,7 @@ templ HouseManagePage(data HouseManagePageData) {
 			<section class={ "material-panel", houseManageSectionStyle() } data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
 				<div class={ houseManageSectionHeaderStyle() }>
 					<h2 class={ appFlushBlockStyle() }>{ houseDevicesTitle(data.House) }</h2>
-					<button id="device-add-button" type="button">+ Add</button>
+					<button id="device-add-button" type="button" aria-expanded="false" aria-controls="device-add-panel">Discover devices</button>
 				</div>
 
 				if len(data.House.Devices) == 0 {
@@ -251,12 +289,12 @@ templ HouseManagePage(data HouseManagePageData) {
 								<div class={ houseManageDeviceInfoStyle() }>
 									<a class={ deviceNameStyle() } href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
 									<span class={ houseManageDeviceMetaStyle() }>
-										<span class={ houseManageDeviceBadgeStyle() }>{ device.IntegrationID }</span>
-										if device.IntegrationIP != "" {
-											<span>IP { device.IntegrationIP }</span>
-										}
 										if device.Availability != "" {
-											<span>{ device.Availability }</span>
+											<span class="house-device-status" data-availability={ device.Availability }>{ device.Availability }</span>
+										}
+										<span>{ device.IntegrationID }</span>
+										if device.IntegrationIP != "" {
+											<span class="house-device-address">{ device.IntegrationIP }</span>
 										}
 									</span>
 								</div>
@@ -278,9 +316,9 @@ templ HouseManagePage(data HouseManagePageData) {
 				}
 
 				<div id="device-add-panel" class={ houseManageAddPanelStyle() } hidden>
-					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Scan supported integrations for devices.</p>
-					<p class={ appFlushBlockStyle() }>This scan will check the discovery networks listed below.</p>
-					<button id="device-scan-button" type="button">Scan</button>
+					<strong>Find devices on your network</strong>
+					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Scan the configured discovery networks, then add a device from the results.</p>
+					<button id="device-scan-button" type="button">Start scan</button>
 					<p id="device-discovery-status" class={ appFlushBlockStyle(), discoveryStatusStyle() } role="status" aria-live="polite"></p>
 					<ul id="device-discovery-results" class={ discoveryResultsStyle() }></ul>
 				</div>
@@ -358,6 +396,7 @@ templ HouseManagePage(data HouseManagePageData) {
 
 					addButton?.addEventListener('click', () => {
 						panel.hidden = !panel.hidden;
+						addButton.setAttribute('aria-expanded', String(!panel.hidden));
 					});
 
 					document.querySelectorAll('.device-rename-form').forEach((form) => {
@@ -415,11 +454,13 @@ templ HouseManagePage(data HouseManagePageData) {
 						status.dataset.state = 'scanning';
 						status.textContent = 'Starting discovery…';
 						scanButton.disabled = true;
+						scanButton.textContent = 'Scanning…';
+						results.setAttribute('aria-busy', 'true');
 						completed = false;
 						source = new EventSource(section.dataset.discoverUrl);
 
 						source.addEventListener('open', () => {
-							status.textContent = 'Discovery connection open.';
+							status.textContent = 'Scanning your networks. Devices will appear below as they are found.';
 						});
 
 						source.addEventListener('progress', (event) => {
@@ -452,17 +493,23 @@ templ HouseManagePage(data HouseManagePageData) {
 						source.addEventListener('done', (event) => {
 							completed = true;
 							status.dataset.state = 'done';
-							status.textContent = event.data || 'Discovery complete.';
+							status.textContent = results.children.length === 0
+								? 'Scan complete. No devices found. Check your discovery networks and try again.'
+								: (event.data || 'Scan complete. Choose a device below to add it.');
 							scanButton.disabled = false;
+							scanButton.textContent = 'Scan again';
+							results.setAttribute('aria-busy', 'false');
 							source.close();
 						});
 
 						source.onerror = () => {
 							if (!completed) {
 								status.dataset.state = 'error';
-								status.textContent = 'Discovery connection failed.';
+								status.textContent = 'Scan interrupted. Check your connection and try again.';
 							}
 							scanButton.disabled = false;
+							scanButton.textContent = 'Scan again';
+							results.setAttribute('aria-busy', 'false');
 							source?.close();
 						};
 					});
