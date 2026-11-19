@@ -1,4 +1,5 @@
-body:has(.app-screen) {
+body:has(.app-screen),
+body:has(.me-screen) {
 	--bg: #121416;
 	--surface: #1e2226;
 	--surface-high: #282d32;

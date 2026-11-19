@@ -3,26 +3,82 @@ package webui
 css meDetailsStyle() {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-	gap: 1rem;
+	gap: var(--space-4);
 	margin: 0;
 	padding-left: 0;
 	list-style: none;
 }
 
 css meDetailsItemStyle() {
-	padding: 1rem;
+	padding: var(--space-6);
 	border: 1px solid var(--border);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-card);
+	background: var(--surface);
+	box-shadow: var(--elevation-card);
+	overflow-wrap: anywhere;
 }
 
 css meLogoutFormStyle() {
-	margin-top: 1rem;
+	margin-top: var(--space-6);
 	width: fit-content;
+}
+
+templ mePageStyles() {
+	<style>
+		body:has(.me-screen) {
+			font-family: var(--font-family);
+			line-height: var(--line-height-body);
+			place-items: start center;
+			padding: 6.5rem var(--space-8) var(--space-8);
+		}
+		body:has(.me-screen) main {
+			background: transparent;
+			border: 0;
+			padding: 0;
+			min-height: 0;
+		}
+		body:has(.me-screen) > a[href="/me"] {
+			min-height: 3rem;
+			padding: 0.65rem var(--space-4);
+			background: var(--surface);
+			border-color: transparent;
+			font-size: var(--font-size-small);
+		}
+		body:has(.me-screen) > a[href="/me"]:hover {
+			background: var(--surface-high);
+		}
+		.me-screen .screen-header {
+			display: grid;
+			gap: var(--space-2);
+			border: 0;
+			padding: 0;
+			margin-bottom: var(--space-8);
+		}
+		.me-screen h1 {
+			font-size: var(--font-size-heading);
+			font-weight: var(--font-weight-medium);
+			line-height: var(--line-height-heading);
+			letter-spacing: var(--tracking-heading);
+		}
+		.me-screen button {
+			min-height: 3rem;
+			padding: var(--space-3) var(--space-6);
+			border-radius: var(--radius-round);
+			font-weight: var(--font-weight-medium);
+			color: var(--bg);
+		}
+		@media (max-width: 42rem) {
+			body:has(.me-screen) {
+				padding: 5.75rem var(--space-4) var(--space-6);
+			}
+		}
+	</style>
 }
 
 templ MePage(data MePageData) {
 	@PageLayout("Me · Hata", data.DisplayName) {
 		<div class="me-screen">
+			@mePageStyles()
 			@ScreenHeader("My session", "Authenticated page.")
 			<ul class={ meDetailsStyle() }>
 				<li class={ meDetailsItemStyle() }>User ID: { data.UserID }</li>
