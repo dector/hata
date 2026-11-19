@@ -1,5 +1,7 @@
 package webui
 
+import "fmt"
+
 css houseManageHeroStyle() {
 	display: flex;
 	align-items: center;
@@ -167,7 +169,82 @@ templ houseManagePageStyles() {
 			align-items: start;
 			min-width: 0;
 		}
-		.house-settings-columns > section { min-width: 0; }
+		.house-settings-columns > * { min-width: 0; }
+		.house-device-actions { position: relative; }
+		.house-device-actions > summary {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			border-radius: var(--radius-medium);
+			cursor: pointer;
+			list-style: none;
+			font-size: 1.5rem;
+			color: var(--muted);
+		}
+		.house-device-actions > summary::-webkit-details-marker { display: none; }
+		.house-device-actions > summary:hover { background: var(--surface-high); }
+		.house-device-actions > summary:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+		}
+		.house-device-menu {
+			position: absolute;
+			right: 0;
+			top: calc(100% + var(--space-1));
+			z-index: 10;
+			display: grid;
+			min-width: 10rem;
+			padding: var(--space-2);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-medium);
+			background: var(--surface);
+			box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+		}
+		.house-device-menu form { display: block; margin: 0; }
+		.house-settings-screen .house-device-menu :is(a, button) {
+			display: flex;
+			align-items: center;
+			gap: var(--space-2);
+			width: 100%;
+			padding: var(--space-3);
+			border: 0;
+			border-radius: var(--radius-small);
+			background: transparent;
+			color: var(--text);
+			font: inherit;
+			text-align: left;
+			text-decoration: none;
+			cursor: pointer;
+		}
+		.house-settings-screen .house-device-menu :is(a, button):hover { background: var(--surface-high); }
+		.house-settings-screen .house-device-menu .material-danger { border: 0; }
+		.house-settings-networks > summary {
+			cursor: pointer;
+			font-weight: var(--font-weight-semibold);
+		}
+		.house-settings-networks > summary:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 4px;
+		}
+		.house-settings-networks > summary > span { margin-left: var(--space-2); }
+		.house-settings-networks > summary small {
+			float: right;
+			color: var(--muted);
+			font-weight: normal;
+		}
+		.house-settings-networks > .house-network-content {
+			display: grid;
+			gap: var(--space-4);
+			margin-top: var(--space-6);
+		}
+		.house-discovery-heading {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--space-3);
+		}
 		.house-device-list { gap: 0; }
 		.house-device-list > li + li { border-top: 1px solid var(--border); }
 		.house-device-heading {
@@ -193,8 +270,8 @@ templ houseManagePageStyles() {
 			color: var(--danger);
 		}
 		@media (max-width: 32rem) {
-			.house-device-list > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-			.house-device-list > li > div:last-child { justify-self: end; }
+			.house-device-list > li { gap: var(--space-2); }
+			.house-device-status { font-size: var(--font-size-caption); }
 		}
 		.house-settings-networks form label { flex-basis: 100%; }
 		.house-settings-networks h2 { font-size: 1.2rem; }
@@ -238,11 +315,6 @@ templ houseManagePageStyles() {
 			font-weight: normal;
 		}
 		.house-settings-networks .house-network-add form > button { width: 100%; }
-		@media (min-width: 64rem) {
-			.house-settings-columns {
-				grid-template-columns: minmax(0, 1.8fr) minmax(20rem, 1fr);
-			}
-		}
 		.house-settings-screen :is(h2, p) { min-width: 0; }
 		.house-settings-screen [hidden] { display: none; }
 		.house-settings-screen label {
@@ -272,9 +344,7 @@ templ houseManagePageStyles() {
 			display: inline-flex;
 			align-items: center;
 			gap: var(--space-2);
-			padding: var(--space-1) var(--space-2);
-			border: 1px solid var(--border);
-			border-radius: var(--radius-round);
+			color: var(--muted);
 			font-size: var(--font-size-caption);
 			font-weight: var(--font-weight-medium);
 		}
@@ -287,13 +357,9 @@ templ houseManagePageStyles() {
 		}
 		.house-device-status[data-availability="online"] {
 			color: var(--status-on-text);
-			border-color: var(--status-on-border);
-			background: var(--status-on-bg);
 		}
 		.house-device-status[data-availability="offline"] {
 			color: var(--danger);
-			border-color: var(--status-offline-border);
-			background: var(--status-offline-bg);
 		}
 		.house-device-address { font-family: ui-monospace, monospace; }
 		.house-settings-screen #device-discovery-status[data-state="scanning"] {
@@ -330,6 +396,7 @@ templ HouseManagePage(data HouseManagePageData) {
 		<main>
 		<div class="app-screen house-settings-screen material-screen material-workspace material-controls">
 			@houseManagePageStyles()
+			<p class={ appFlushBlockStyle() }><a href="/app">← Back to app</a></p>
 			<div class="house-settings-heading">
 				@ScreenHeader("House Settings", "Manage devices and discovery networks.")
 				<span class={ houseManageRoleBadgeStyle() }>{ data.House.Role }</span>
@@ -342,6 +409,17 @@ templ HouseManagePage(data HouseManagePageData) {
 					<button id="device-add-button" type="button" aria-expanded="false" aria-controls="device-add-panel">Discover devices</button>
 				</div>
 
+				<div id="device-add-panel" class={ houseManageAddPanelStyle() } hidden>
+					<div class="house-discovery-heading">
+						<strong>Discover devices</strong>
+						<button id="device-discovery-close" class="material-icon-button" type="button" aria-label="Close discovery panel">×</button>
+					</div>
+					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Scan your configured networks, then add a device from the results.</p>
+					<button id="device-scan-button" type="button">Start scan</button>
+					<p id="device-discovery-status" class={ appFlushBlockStyle(), discoveryStatusStyle() } role="status" aria-live="polite"></p>
+					<ul id="device-discovery-results" class={ discoveryResultsStyle() }></ul>
+				</div>
+
 				if len(data.House.Devices) == 0 {
 					<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
 				} else {
@@ -351,9 +429,6 @@ templ HouseManagePage(data HouseManagePageData) {
 								<div class={ houseManageDeviceInfoStyle() }>
 									<div class="house-device-heading">
 										<a class={ deviceNameStyle() } href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
-										if device.Availability != "" {
-											<span class="house-device-status" data-availability={ device.Availability }>{ device.Availability }</span>
-										}
 									</div>
 									<span class={ houseManageDeviceMetaStyle() }>
 										<span>{ device.IntegrationID }</span>
@@ -363,35 +438,44 @@ templ HouseManagePage(data HouseManagePageData) {
 									</span>
 								</div>
 								<div class={ houseManageDeviceActionsStyle() }>
-									<a class="material-icon-button" href={ templ.SafeURL(device.DetailsURL) } aria-label={ "Open info for " + device.Name } title="Info">@infoIcon()</a>
-									if data.CanManageHouse {
-										<form class={ "device-rename-form", houseManageIconFormStyle() } method="post" action={ houseDeviceRenamePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
-											<input type="hidden" name="name"/>
-											<button class="material-icon-button" type="submit" aria-label={ "Rename " + device.Name } title="Rename">@editIcon()</button>
-										</form>
-										<form class={ "device-delete-form", houseManageIconFormStyle() } method="post" action={ houseDeviceDeletePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
-											<button class="material-icon-button material-danger" type="submit" aria-label={ "Remove " + device.Name } title="Remove">@deleteIcon()</button>
-										</form>
+									if device.Availability != "" {
+										<span class="house-device-status" data-availability={ device.Availability }>{ device.Availability }</span>
 									}
+									<details class="house-device-actions">
+										<summary aria-label={ "Actions for " + device.Name } title="Device actions">⋮</summary>
+										<div class="house-device-menu">
+											<a href={ templ.SafeURL(device.DetailsURL) }>@infoIcon() Info</a>
+											if data.CanManageHouse {
+												<form class="device-rename-form" method="post" action={ houseDeviceRenamePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
+													<input type="hidden" name="name"/>
+													<button type="submit" aria-label={ "Rename " + device.Name }>@editIcon() Rename</button>
+												</form>
+												<form class="device-delete-form" method="post" action={ houseDeviceDeletePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
+													<button class="material-danger" type="submit" aria-label={ "Remove " + device.Name }>@deleteIcon() Remove</button>
+												</form>
+											}
+										</div>
+									</details>
 								</div>
 							</li>
 						}
 					</ul>
 				}
 
-				<div id="device-add-panel" class={ houseManageAddPanelStyle() } hidden>
-					<strong>Find devices on your network</strong>
-					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Scan the configured discovery networks, then add a device from the results.</p>
-					<button id="device-scan-button" type="button">Start scan</button>
-					<p id="device-discovery-status" class={ appFlushBlockStyle(), discoveryStatusStyle() } role="status" aria-live="polite"></p>
-					<ul id="device-discovery-results" class={ discoveryResultsStyle() }></ul>
-				</div>
 			</section>
 
-			<section class={ "material-panel", "house-settings-networks", houseManageSectionStyle() }>
-				<div class={ houseManageSectionHeaderStyle() }>
-					<h2 class={ appFlushBlockStyle() }>Discovery networks</h2>
-				</div>
+			<details class="material-panel house-settings-networks">
+				<summary>
+					<span>Discovery networks</span>
+					<small>
+						if len(data.DefaultDiscoveryNetworks) == 0 {
+							Server local networks
+						} else {
+							{ fmt.Sprint(len(data.DefaultDiscoveryNetworks) + len(data.DiscoveryNetworks)) } configured
+						}
+					</small>
+				</summary>
+				<div class="house-network-content">
 				<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Network ranges checked during device discovery.</p>
 				<div class="house-network-group">
 				<h3>Built-in networks</h3>
@@ -453,10 +537,10 @@ templ HouseManagePage(data HouseManagePageData) {
 				} else {
 					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Only house admins can change discovery networks.</p>
 				}
-			</section>
+				</div>
+			</details>
 
 			</div>
-			<p class={ appFlushBlockStyle() }><a href="/app">← Back to app</a></p>
 			<script>
 				(() => {
 					const addButton = document.getElementById('device-add-button');
@@ -471,6 +555,26 @@ templ HouseManagePage(data HouseManagePageData) {
 					addButton?.addEventListener('click', () => {
 						panel.hidden = !panel.hidden;
 						addButton.setAttribute('aria-expanded', String(!panel.hidden));
+					});
+					document.getElementById('device-discovery-close')?.addEventListener('click', () => {
+						panel.hidden = true;
+						addButton.setAttribute('aria-expanded', 'false');
+						addButton.focus();
+					});
+
+					const actionMenus = document.querySelectorAll('.house-device-actions');
+					document.addEventListener('click', (event) => {
+						actionMenus.forEach((menu) => {
+							if (!menu.contains(event.target)) menu.open = false;
+						});
+					});
+					document.addEventListener('keydown', (event) => {
+						if (event.key !== 'Escape') return;
+						actionMenus.forEach((menu) => {
+							if (!menu.open) return;
+							menu.open = false;
+							menu.querySelector('summary').focus();
+						});
 					});
 
 					document.querySelectorAll('.device-rename-form').forEach((form) => {
