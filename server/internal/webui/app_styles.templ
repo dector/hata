@@ -3,17 +3,17 @@ package webui
 css appHousesStyle() {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-	gap: 1rem;
+	gap: var(--space-4, 1rem);
 }
 
 css appHouseCardStyle() {
 	display: grid;
-	gap: 0.75rem;
+	gap: var(--space-3, 0.75rem);
 	align-content: start;
 	margin-top: 0;
-	padding: 1rem;
+	padding: var(--space-4, 1rem);
 	border: 1px solid var(--border);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-small, 0.5rem);
 }
 
 css appFlushBlockStyle() {
@@ -24,7 +24,7 @@ css houseHeaderStyle() {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
+	gap: var(--space-3, 0.75rem);
 }
 
 css houseManageLinkStyle() {
@@ -35,14 +35,14 @@ css houseManageLinkStyle() {
 	width: 1.75rem;
 	height: 1.75rem;
 	border: 1px solid var(--border);
-	border-radius: 999px;
+	border-radius: var(--radius-round, 999px);
 	color: var(--muted);
 	text-decoration: none;
 }
 
 css houseRoleStyle() {
 	color: var(--muted);
-	font-size: 0.9rem;
+	font-size: var(--font-size-small, 0.9rem);
 }
 
 css deviceEmptyStyle() {
@@ -53,7 +53,7 @@ css deviceEmptyStyle() {
 css deviceListStyle() {
 	display: grid;
 	grid-template-columns: 1fr;
-	gap: 0.5rem;
+	gap: var(--space-2, 0.5rem);
 	margin: 0;
 	padding-left: 0;
 	list-style: none;
@@ -63,11 +63,11 @@ css deviceCardStyle() {
 	display: grid;
 	grid-template-rows: 1fr auto;
 	align-items: start;
-	gap: 1.5rem;
+	gap: var(--space-6, 1.5rem);
 	min-height: 11rem;
-	padding: 1.5rem;
+	padding: var(--space-6, 1.5rem);
 	border: 1px solid var(--border);
-	border-radius: 1.5rem;
+	border-radius: var(--radius-card, 1.5rem);
 }
 
 css deviceNameStyle() {
@@ -75,8 +75,8 @@ css deviceNameStyle() {
 	display: flex;
 	align-items: flex-start;
 	gap: 0.65rem;
-	font-weight: 700;
-	line-height: 1.25;
+	font-weight: var(--font-weight-bold, 700);
+	line-height: var(--line-height-title, 1.25);
 	overflow-wrap: anywhere;
 }
 
@@ -100,10 +100,10 @@ css deviceStateStyle() {
 	display: inline-flex;
 	align-items: center;
 	border: 1px solid var(--border);
-	border-radius: 999px;
-	padding: 0.2rem 0.5rem;
-	font-size: 0.85rem;
-	font-weight: 700;
+	border-radius: var(--radius-round, 999px);
+	padding: 0.2rem var(--space-2, 0.5rem);
+	font-size: var(--font-size-badge, 0.85rem);
+	font-weight: var(--font-weight-bold, 700);
 }
 
 css deviceActionsStyle() {
@@ -111,14 +111,14 @@ css deviceActionsStyle() {
 	align-items: center;
 	justify-content: flex-end;
 	flex-wrap: wrap;
-	gap: 0.5rem;
+	gap: var(--space-2, 0.5rem);
 	margin: 0;
 }
 
 css weatherHeaderStyle() {
 	display: flex;
 	align-items: flex-start;
-	gap: 0.75rem;
+	gap: var(--space-3, 0.75rem);
 }
 
 css weatherRefreshFormStyle() {
@@ -127,8 +127,8 @@ css weatherRefreshFormStyle() {
 
 css weatherIconStyle() {
 	flex: 0 0 auto;
-	color: #fabd2f;
-	filter: drop-shadow(0 0 0.65rem rgba(250, 189, 47, 0.20));
+	color: var(--weather-accent, #fabd2f);
+	filter: drop-shadow(var(--weather-glow, 0 0 0.65rem rgba(250, 189, 47, 0.20)));
 }
 
 css weatherContentStyle() {
@@ -138,25 +138,25 @@ css weatherContentStyle() {
 
 css weatherConditionStyle() {
 	color: var(--text);
-	font-size: 0.95rem;
+	font-size: var(--font-size-body, 0.95rem);
 }
 
 css weatherLocationStyle() {
 	color: var(--muted);
-	font-size: 0.9rem;
+	font-size: var(--font-size-small, 0.9rem);
 }
 
 css weatherMetaStyle() {
 	align-self: end;
 	color: var(--muted);
-	font-size: 0.78rem;
+	font-size: var(--font-size-meta, 0.78rem);
 }
 
 css weatherTemperatureStyle() {
-	font-size: 1.65rem;
-	font-weight: 800;
+	font-size: var(--font-size-temperature, 1.65rem);
+	font-weight: var(--font-weight-heavy, 800);
 	line-height: 1;
-	color: #fabd2f;
+	color: var(--weather-accent, #fabd2f);
 }
 
 css deviceToggleFormStyle() {
@@ -173,7 +173,7 @@ css deviceToggleButtonStyle() {
 	height: 3rem;
 	padding: 0;
 	border: 0;
-	border-radius: 999px;
+	border-radius: var(--radius-round, 999px);
 	background: transparent;
 	color: var(--muted);
 	transition: color 0.12s ease, background 0.12s ease, transform 0.12s ease;
@@ -187,7 +187,7 @@ css deviceIconToggleButtonStyle() {
 	height: 2.25rem;
 	padding: 0;
 	border: 0;
-	border-radius: 999px;
+	border-radius: var(--radius-round, 999px);
 	background: transparent;
 	color: var(--muted);
 	transition: color 0.12s ease, background 0.12s ease, transform 0.12s ease;
@@ -200,8 +200,8 @@ css toggleIconStyle() {
 
 css lightStateButtonsStyle() {
 	display: flex;
-	gap: 0.5rem;
-	margin: 0.75rem 0 1rem;
+	gap: var(--space-2, 0.5rem);
+	margin: var(--space-3, 0.75rem) 0 var(--space-4, 1rem);
 }
 
 css lightStateFormStyle() {
@@ -210,21 +210,21 @@ css lightStateFormStyle() {
 
 css lightStateButtonStyle() {
 	width: 100%;
-	padding: 0.55rem 0.75rem;
+	padding: 0.55rem var(--space-3, 0.75rem);
 }
 
 css lightDialogStyle() {
 	max-width: min(92vw, 28rem);
 	border: 1px solid var(--border);
-	border-radius: 0.75rem;
-	padding: 1rem;
+	border-radius: var(--radius-medium, 0.75rem);
+	padding: var(--space-4, 1rem);
 }
 
 css lightPresetGridStyle() {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.65rem;
-	margin: 0.75rem 0 1rem;
+	margin: var(--space-3, 0.75rem) 0 var(--space-4, 1rem);
 }
 
 css lightPresetOptionStyle() {
@@ -246,28 +246,18 @@ css lightSwatchStyle() {
 	width: 2.6rem;
 	height: 2.6rem;
 	border: 2px solid var(--border);
-	border-radius: 999px;
-	box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.85);
+	border-radius: var(--radius-round, 999px);
+	box-shadow: inset 0 0 0 3px var(--swatch-inset, rgba(255, 255, 255, 0.85));
 	transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 
 templ appPageStyles() {
 	<style>
 		body:has(.app-screen) {
-			--bg: #121416;
-			--surface: #1e2226;
-			--surface-high: #282d32;
-			--text: #e3e3e8;
-			--muted: #b5bec6;
-			--border: #394148;
-			--accent: #a8d0ee;
-			--accent-hover: #cce6fa;
-			--primary-container: #29495f;
-			--danger: #ffb4ab;
-			font-family: "Roboto", "Segoe UI", system-ui, sans-serif;
-			line-height: 1.5;
+			font-family: var(--font-family);
+			line-height: var(--line-height-body);
 			place-items: start center;
-			padding: 6.5rem 2rem 2rem;
+			padding: 6.5rem var(--space-8) var(--space-8);
 		}
 		body:has(.app-screen) main {
 			background: transparent;
@@ -281,10 +271,10 @@ templ appPageStyles() {
 		body:has(.app-screen) [data-house-selector] summary,
 		body:has(.app-screen) > a[href="/me"] {
 			min-height: 3rem;
-			padding: 0.65rem 1rem;
+			padding: 0.65rem var(--space-4);
 			background: var(--surface);
 			border-color: transparent;
-			font-size: 0.9rem;
+			font-size: var(--font-size-small);
 		}
 		body:has(.app-screen) [data-house-selector] summary {
 			max-width: 100%;
@@ -297,26 +287,26 @@ templ appPageStyles() {
 			background: var(--surface-high);
 		}
 		.dashboard-header {
-			margin-bottom: 2rem;
+			margin-bottom: var(--space-8);
 		}
 		.dashboard-eyebrow {
-			margin: 0 0 0.75rem;
+			margin: 0 0 var(--space-3);
 			color: var(--accent);
-			font-size: 0.75rem;
-			font-weight: 600;
-			letter-spacing: 0.14em;
+			font-size: var(--font-size-caption);
+			font-weight: var(--font-weight-semibold);
+			letter-spacing: var(--tracking-eyebrow);
 		}
 		.dashboard-header h1 {
-			font-size: clamp(1.8rem, 4vw, 2.75rem);
-			font-weight: 500;
-			line-height: 1.2;
-			letter-spacing: -0.035em;
+			font-size: var(--font-size-heading);
+			font-weight: var(--font-weight-medium);
+			line-height: var(--line-height-heading);
+			letter-spacing: var(--tracking-heading);
 		}
 		.dashboard-header > p:last-child {
 			margin-bottom: 0;
 		}
 		.app-screen .device-list {
-			gap: 1rem;
+			gap: var(--space-4);
 		}
 		.app-screen a {
 			color: var(--text);
@@ -329,7 +319,7 @@ templ appPageStyles() {
 		}
 		.app-screen button {
 			color: var(--bg);
-			border-radius: 999px;
+			border-radius: var(--radius-round);
 		}
 		.app-screen button.device-toggle-button,
 		.app-screen button.device-controls-button,
@@ -340,17 +330,17 @@ templ appPageStyles() {
 			background: var(--surface-high);
 		}
 		.app-screen .device-status-badge {
-			font-size: 0.75rem;
-			font-weight: 500;
-			padding: 0.25rem 0.65rem;
+			font-size: var(--font-size-caption);
+			font-weight: var(--font-weight-medium);
+			padding: var(--space-1) 0.65rem;
 		}
 		.app-screen dialog {
 			width: min(92vw, 28rem);
-			padding: 1.5rem;
-			border-radius: 1.75rem;
+			padding: var(--space-6);
+			border-radius: var(--radius-dialog);
 			background: var(--surface-high);
 			color: var(--text);
-			box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.4);
+			box-shadow: var(--elevation-dialog);
 		}
 		.app-screen input {
 			background: var(--surface);
@@ -358,7 +348,7 @@ templ appPageStyles() {
 		}
 		@media (max-width: 42rem) {
 			body:has(.app-screen) {
-				padding: 5.75rem 1rem 1.5rem;
+				padding: 5.75rem var(--space-4) var(--space-6);
 			}
 		}
 		@media (prefers-reduced-motion: reduce) {
@@ -379,49 +369,49 @@ templ appPageStyles() {
 		}
 		.device-card {
 			background: var(--surface);
-			box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+			box-shadow: var(--elevation-card);
 			transition: opacity 0.22s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 		}
 		.device-card:hover,
 		.device-card.device-card-hovered {
 			border-color: var(--accent);
 			background: var(--surface-high);
-			box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+			box-shadow: var(--elevation-card-hover);
 		}
 		.device-card[data-availability="offline"] {
 			opacity: 0.72;
 		}
 		.device-card[data-availability="offline"]:hover {
-			border-color: rgba(251, 73, 52, 0.75);
+			border-color: var(--status-offline-hover-border);
 		}
 		.device-status-on {
-			color: #d6e9b9;
-			border-color: #45563a;
-			background: #2e3c26;
+			color: var(--status-on-text);
+			border-color: var(--status-on-border);
+			background: var(--status-on-bg);
 		}
 		.device-status-off {
 			color: var(--muted);
 			border-color: var(--border);
-			background: rgba(168, 153, 132, 0.10);
+			background: var(--status-off-bg);
 		}
 		.device-status-offline {
 			color: var(--danger);
-			border-color: #704741;
-			background: #452b28;
+			border-color: var(--status-offline-border);
+			background: var(--status-offline-bg);
 		}
 		.device-status-unknown {
 			color: var(--muted);
 		}
 		.device-status-badge {
-			letter-spacing: 0.01em;
+			letter-spacing: var(--tracking-badge);
 		}
 		.weather-card {
 			grid-template-rows: auto;
 			align-content: space-between;
-			background: linear-gradient(135deg, #263a44, var(--surface));
+			background: linear-gradient(135deg, var(--weather-bg), var(--surface));
 		}
 		.weather-card:hover {
-			background: linear-gradient(135deg, #304a56, var(--surface-high));
+			background: linear-gradient(135deg, var(--weather-hover-bg), var(--surface-high));
 		}
 		.weather-card[data-refreshing="true"] {
 			opacity: 0.78;
@@ -456,11 +446,11 @@ templ appPageStyles() {
 			display: none;
 		}
 		.lamp-icon.device-status-on {
-			filter: drop-shadow(0 0 0.35rem rgba(250, 189, 47, 0.7));
+			filter: drop-shadow(var(--lamp-glow));
 		}
 		.light-preset input:checked + .light-swatch {
 			border-color: var(--text);
-			box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 0 3px var(--accent);
+			box-shadow: inset 0 0 0 3px var(--swatch-selected-inset), 0 0 0 3px var(--accent);
 			transform: scale(1.08);
 		}
 		.light-preset:focus-within .light-swatch {
@@ -468,7 +458,7 @@ templ appPageStyles() {
 			outline-offset: 3px;
 		}
 		dialog::backdrop {
-			background: rgba(0, 0, 0, 0.78);
+			background: var(--dialog-backdrop, rgba(0, 0, 0, 0.78));
 		}
 	</style>
 }

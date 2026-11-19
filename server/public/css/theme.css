@@ -1,0 +1,62 @@
+body:has(.app-screen) {
+	--bg: #121416;
+	--surface: #1e2226;
+	--surface-high: #282d32;
+	--text: #e3e3e8;
+	--muted: #b5bec6;
+	--border: #394148;
+	--accent: #a8d0ee;
+	--accent-hover: #cce6fa;
+	--primary-container: #29495f;
+	--danger: #ffb4ab;
+	--status-on-text: #d6e9b9;
+	--status-on-border: #45563a;
+	--status-on-bg: #2e3c26;
+	--status-off-bg: rgba(168, 153, 132, 0.10);
+	--status-offline-border: #704741;
+	--status-offline-bg: #452b28;
+	--status-offline-hover-border: rgba(251, 73, 52, 0.75);
+	--weather-accent: #fabd2f;
+	--weather-bg: #263a44;
+	--weather-hover-bg: #304a56;
+	--dialog-backdrop: rgba(0, 0, 0, 0.78);
+	--swatch-inset: rgba(255, 255, 255, 0.85);
+	--swatch-selected-inset: rgba(255, 255, 255, 0.9);
+
+	--font-family: "Roboto", "Segoe UI", system-ui, sans-serif;
+	--font-size-caption: 0.75rem;
+	--font-size-meta: 0.78rem;
+	--font-size-badge: 0.85rem;
+	--font-size-small: 0.9rem;
+	--font-size-body: 0.95rem;
+	--font-size-temperature: 1.65rem;
+	--font-size-heading: clamp(1.8rem, 4vw, 2.75rem);
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
+	--font-weight-heavy: 800;
+	--line-height-body: 1.5;
+	--line-height-heading: 1.2;
+	--line-height-title: 1.25;
+	--tracking-eyebrow: 0.14em;
+	--tracking-heading: -0.035em;
+	--tracking-badge: 0.01em;
+
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--radius-small: 0.5rem;
+	--radius-medium: 0.75rem;
+	--radius-card: 1.5rem;
+	--radius-dialog: 1.75rem;
+	--radius-round: 999px;
+
+	--elevation-card: 0 2px 6px rgba(0, 0, 0, 0.12);
+	--elevation-card-hover: 0 6px 18px rgba(0, 0, 0, 0.18);
+	--elevation-dialog: 0 1.5rem 4rem rgba(0, 0, 0, 0.4);
+	--weather-glow: 0 0 0.65rem rgba(250, 189, 47, 0.20);
+	--lamp-glow: 0 0 0.35rem rgba(250, 189, 47, 0.7);
+}
