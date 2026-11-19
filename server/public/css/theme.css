@@ -1,5 +1,6 @@
 body:has(.app-screen),
-body:has(.me-screen) {
+body:has(.me-screen),
+body:has(.material-screen) {
 	--bg: #121416;
 	--surface: #1e2226;
 	--surface-high: #282d32;
@@ -60,4 +61,103 @@ body:has(.me-screen) {
 	--elevation-dialog: 0 1.5rem 4rem rgba(0, 0, 0, 0.4);
 	--weather-glow: 0 0 0.65rem rgba(250, 189, 47, 0.20);
 	--lamp-glow: 0 0 0.35rem rgba(250, 189, 47, 0.7);
+}
+
+body:has(.material-screen) {
+	font-family: var(--font-family);
+	line-height: var(--line-height-body);
+	padding: var(--space-8);
+}
+
+.material-screen.material-card {
+	width: min(100%, 30rem);
+	padding: var(--space-8);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-card);
+	background: var(--surface);
+	box-shadow: var(--elevation-card);
+}
+
+.material-screen .material-heading {
+	margin: 0 0 var(--space-2);
+	font-size: var(--font-size-heading);
+	font-weight: var(--font-weight-medium);
+	line-height: var(--line-height-heading);
+	letter-spacing: var(--tracking-heading);
+}
+
+.material-screen .material-description {
+	margin: 0 0 var(--space-8);
+	color: var(--muted);
+}
+
+.material-screen .material-form {
+	display: grid;
+	gap: var(--space-6);
+}
+
+.material-screen .material-field {
+	display: grid;
+	gap: var(--space-2);
+	min-width: 0;
+}
+
+.material-screen label {
+	font-size: var(--font-size-body);
+	font-weight: var(--font-weight-medium);
+}
+
+.material-screen input:not([type="hidden"]) {
+	min-height: 3.5rem;
+	padding: var(--space-4);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-small);
+	background: var(--surface-high);
+	color: var(--text);
+	font: inherit;
+}
+
+.material-screen input:not([type="hidden"]):hover {
+	border-color: var(--muted);
+}
+
+.material-screen .material-button {
+	min-height: 3rem;
+	padding: var(--space-3) var(--space-6);
+	border: 1px solid transparent;
+	border-radius: var(--radius-round);
+	background: var(--accent);
+	color: var(--bg);
+	font: inherit;
+	font-weight: var(--font-weight-medium);
+	cursor: pointer;
+}
+
+.material-screen .material-button:hover {
+	background: var(--accent-hover);
+}
+
+.material-screen :is(input, button, a):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+.material-screen [role="alert"] {
+	margin: var(--space-6) 0 0;
+	padding: var(--space-4);
+	border: 1px solid var(--danger);
+	border-radius: var(--radius-medium);
+	color: var(--danger);
+	font-weight: var(--font-weight-medium);
+	overflow-wrap: anywhere;
+}
+
+@media (max-width: 42rem) {
+	body:has(.material-screen) {
+		padding: var(--space-6) var(--space-4);
+	}
+
+	.material-screen.material-card {
+		padding: var(--space-6);
+	}
 }

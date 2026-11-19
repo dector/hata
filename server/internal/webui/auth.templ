@@ -2,19 +2,22 @@ package webui
 
 templ LoginPage(data LoginPageData) {
 	@WebPage("Sign in · Hata") {
-		<main>
-			<h1>Sign in</h1>
-			<p>Use your credentials to start a browser session.</p>
+		<main class="material-screen material-card">
+			<h1 class="material-heading">Sign in</h1>
+			<p class="material-description">Use your credentials to start a browser session.</p>
 			<div id="login-shell">
-				<form id="login-form" method="post" action="/auth/login" data-on-submit__prevent="@post('/auth/login', {contentType: 'form', selector: '#login-shell'})">
-					<label for="username">Username</label>
-					<input id="username" name="username" type="text" autocomplete="username" required/>
-
-					<label for="password">Password</label>
-					<input id="password" name="password" type="password" autocomplete="current-password" required/>
+				<form class="material-form" id="login-form" method="post" action="/auth/login" data-on-submit__prevent="@post('/auth/login', {contentType: 'form', selector: '#login-shell'})">
+					<div class="material-field">
+						<label for="username">Username</label>
+						<input id="username" name="username" type="text" autocomplete="username" required/>
+					</div>
+					<div class="material-field">
+						<label for="password">Password</label>
+						<input id="password" name="password" type="password" autocomplete="current-password" required/>
+					</div>
 
 					<input type="hidden" name="then" value={ data.Then }/>
-					<button type="submit">Sign in</button>
+					<button class="material-button" type="submit">Sign in</button>
 				</form>
 				if data.Error != "" {
 					<p role="alert">{ data.Error }</p>
