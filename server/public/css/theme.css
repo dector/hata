@@ -202,6 +202,105 @@ body:has(.material-workspace) > a[href="/me"]:hover {
 	color: var(--accent-hover);
 }
 
+/* Form-heavy workspaces opt in without loading dashboard layout styles. */
+.material-workspace .material-panel {
+	min-width: 0;
+	padding: var(--space-6);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-card);
+	background: var(--surface);
+	box-shadow: var(--elevation-card);
+}
+
+.material-controls :is(h2, h3) {
+	font-weight: var(--font-weight-medium);
+	line-height: var(--line-height-title);
+}
+
+.material-controls button {
+	min-height: 3rem;
+	padding: var(--space-3) var(--space-6);
+	border-radius: var(--radius-round);
+	background: var(--accent);
+	color: var(--bg);
+	font-weight: var(--font-weight-medium);
+}
+
+.material-controls button:hover:not(:disabled) {
+	background: var(--accent-hover);
+}
+
+.material-controls button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.material-controls :is(input, button, a):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+.material-controls input:not([type="hidden"]) {
+	min-width: 0;
+	min-height: 3.5rem;
+	padding: var(--space-4);
+	border-radius: var(--radius-small);
+	background: var(--surface-high);
+}
+
+.material-controls input:not([type="hidden"]):hover {
+	border-color: var(--muted);
+}
+
+.material-controls .material-icon-button {
+	flex: 0 0 auto;
+	display: inline-grid;
+	place-items: center;
+	width: 3rem;
+	height: 3rem;
+	padding: 0;
+	border: 1px solid var(--border);
+	background: transparent;
+	color: var(--accent);
+	text-decoration: none;
+	border-radius: var(--radius-round);
+}
+
+.material-controls .material-icon-button:hover:not(:disabled) {
+	background: var(--surface-high);
+}
+
+.material-controls .material-danger {
+	color: var(--danger);
+	background: transparent;
+	border: 1px solid var(--status-offline-border);
+}
+
+.material-controls .material-danger:hover:not(:disabled) {
+	color: var(--danger);
+	background: var(--status-offline-bg);
+}
+
+.material-controls [role="alert"] {
+	margin: 0;
+}
+
+body:has(.material-controls) [data-house-selector] {
+	max-width: calc(55vw - 1.5rem);
+}
+
+body:has(.material-controls) [data-house-selector] summary {
+	max-width: 100%;
+	min-height: 3rem;
+	padding: 0.65rem var(--space-4);
+	border-color: transparent;
+	font-size: var(--font-size-small);
+}
+
+body:has(.material-controls) > a[href="/me"] {
+	max-width: calc(45vw - 1.5rem);
+}
+
 @media (max-width: 42rem) {
 	body:has(.material-screen) {
 		padding: var(--space-6) var(--space-4);
