@@ -7,6 +7,11 @@ templ AppPage(data AppPageData) {
 		<main>
 			<div class="app-screen">
 				@appPageStyles()
+				<header class="dashboard-header">
+					<p class="dashboard-eyebrow">HATA · SMART HOME</p>
+					<h1>Your home, at a glance</h1>
+					<p>Devices, weather, and everyday essentials.</p>
+				</header>
 				@AppHouseGrid(data.Houses)
 				@appPageScript()
 			</div>
