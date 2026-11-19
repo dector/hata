@@ -4,12 +4,13 @@ css houseManageHeroStyle() {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
-	margin: 0 0 1rem;
-	padding: 1rem;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+	margin: 0;
+	padding: var(--space-6);
 	border: 1px solid var(--border);
-	border-radius: 0.75rem;
-	background: rgba(250, 189, 47, 0.06);
+	border-radius: var(--radius-card);
+	background: var(--primary-container);
 }
 
 css houseManageRoleBadgeStyle() {
@@ -20,36 +21,39 @@ css houseManageRoleBadgeStyle() {
 	border-radius: 999px;
 	padding: 0.25rem 0.65rem;
 	color: var(--muted);
-	font-size: 0.85rem;
-	font-weight: 700;
+	font-size: var(--font-size-badge);
+	font-weight: var(--font-weight-medium);
 }
 
 css houseManageHeroTextStyle() {
 	display: grid;
-	gap: 0.25rem;
+	gap: var(--space-1);
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 css houseManageSectionStyle() {
 	display: grid;
-	gap: 0.75rem;
-	margin-top: 1rem;
-	padding-top: 1rem;
-	border-top: 1px solid var(--border);
+	gap: var(--space-4);
+	margin: 0;
 }
 
 css houseManageSectionHeaderStyle() {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--space-4);
 }
 
 css houseManageAddPanelStyle() {
 	display: grid;
-	gap: 0.75rem;
-	padding: 1rem;
+	gap: var(--space-4);
+	min-width: 0;
+	padding: var(--space-4);
 	border: 1px solid var(--border);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-medium);
+	background: var(--surface-high);
 }
 
 css houseManageInlineFormStyle() {
@@ -72,10 +76,12 @@ css houseManageNetworkItemStyle() {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem;
-	padding: 0.75rem;
+	gap: var(--space-3);
+	min-width: 0;
+	padding: var(--space-4);
 	border: 1px solid var(--border);
-	border-radius: 0.5rem;
+	border-radius: var(--radius-medium);
+	background: var(--surface-high);
 }
 
 css discoveryResultsStyle() {
@@ -90,12 +96,14 @@ css houseManageDeviceCardStyle() {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.75rem;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+	min-width: 0;
 	min-height: 0;
-	padding: 0.9rem;
+	padding: var(--space-4);
 	border: 1px solid var(--border);
-	border-radius: 0.75rem;
-	background: rgba(255, 255, 255, 0.02);
+	border-radius: var(--radius-medium);
+	background: var(--surface-high);
 }
 
 css houseManageDeviceInfoStyle() {
@@ -110,7 +118,7 @@ css houseManageDeviceMetaStyle() {
 	flex-wrap: wrap;
 	gap: 0.4rem;
 	color: var(--muted);
-	font-size: 0.9rem;
+	font-size: var(--font-size-small);
 }
 
 css houseManageDeviceBadgeStyle() {
@@ -119,8 +127,9 @@ css houseManageDeviceBadgeStyle() {
 	border: 1px solid var(--border);
 	border-radius: 999px;
 	padding: 0.15rem 0.5rem;
-	font-size: 0.8rem;
-	font-weight: 700;
+	max-width: 100%;
+	font-size: var(--font-size-caption);
+	font-weight: var(--font-weight-medium);
 	text-transform: uppercase;
 }
 
@@ -137,25 +146,59 @@ css houseManageIconFormStyle() {
 	margin: 0;
 }
 
-css houseManageIconButtonStyle() {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 2.25rem;
-	height: 2.25rem;
-	padding: 0;
-	border: 1px solid var(--border);
-	border-radius: 999px;
-	background: transparent;
-	color: var(--muted);
-}
-
-css houseManageDangerButtonStyle() {
-	color: #fb4934;
-}
-
 css discoveryStatusStyle() {
 	color: var(--muted);
+}
+
+templ houseManagePageStyles() {
+	<style>
+		.house-settings-screen {
+			display: grid;
+			gap: var(--space-6);
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+		.house-settings-screen .screen-header { margin-bottom: 0; }
+		.house-settings-screen :is(h2, p) { min-width: 0; }
+		.house-settings-screen [hidden] { display: none; }
+		.house-settings-screen label {
+			display: grid;
+			gap: var(--space-2);
+			flex: 1 1 15rem;
+			min-width: 0;
+		}
+		.house-settings-screen li > span { min-width: 0; }
+		.house-settings-screen #device-discovery-results li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--space-3);
+			min-width: 0;
+			padding: var(--space-4);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-medium);
+			background: var(--surface);
+		}
+		.house-settings-screen .discovery-result-form {
+			display: inline-flex;
+			margin-left: auto;
+		}
+		.house-settings-screen #device-scan-button { justify-self: start; }
+		.house-settings-screen #device-discovery-status:not(:empty) {
+			padding: var(--space-4);
+			border: 1px solid var(--border);
+			border-radius: var(--radius-medium);
+			background: var(--surface);
+		}
+		.house-settings-screen #device-discovery-status[data-state="error"] {
+			color: var(--danger);
+			border-color: var(--status-offline-border);
+			background: var(--status-offline-bg);
+		}
+		@media (max-width: 42rem) {
+			.house-settings-screen .material-panel { padding: var(--space-4); }
+		}
+	</style>
 }
 
 templ HouseManagePage(data HouseManagePageData) {
@@ -163,7 +206,8 @@ templ HouseManagePage(data HouseManagePageData) {
 		@HouseSelector(data.HeaderHouses, data.ActiveHouseID, "/app")
 		@UserBadge(data.DisplayName)
 		<main>
-		<div class="app-screen">
+		<div class="app-screen house-settings-screen material-screen material-workspace material-controls">
+			@houseManagePageStyles()
 			@ScreenHeader("House Settings", "Manage devices and discovery networks.")
 			<div class={ houseManageHeroStyle() }>
 				<div class={ houseManageHeroTextStyle() }>
@@ -173,7 +217,7 @@ templ HouseManagePage(data HouseManagePageData) {
 				<span class={ houseManageRoleBadgeStyle() }>{ data.House.Role }</span>
 			</div>
 
-			<section class={ houseManageSectionStyle() } data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
+			<section class={ "material-panel", houseManageSectionStyle() } data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
 				<div class={ houseManageSectionHeaderStyle() }>
 					<h2 class={ appFlushBlockStyle() }>{ houseDevicesTitle(data.House) }</h2>
 					<button id="device-add-button" type="button">+ Add</button>
@@ -198,14 +242,14 @@ templ HouseManagePage(data HouseManagePageData) {
 									</span>
 								</div>
 								<div class={ houseManageDeviceActionsStyle() }>
-									<a class={ houseManageIconButtonStyle() } href={ templ.SafeURL(device.DetailsURL) } aria-label={ "Open info for " + device.Name } title="Info">@infoIcon()</a>
+									<a class="material-icon-button" href={ templ.SafeURL(device.DetailsURL) } aria-label={ "Open info for " + device.Name } title="Info">@infoIcon()</a>
 									if data.CanManageHouse {
 										<form class={ "device-rename-form", houseManageIconFormStyle() } method="post" action={ houseDeviceRenamePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
 											<input type="hidden" name="name"/>
-											<button class={ houseManageIconButtonStyle() } type="submit" aria-label={ "Rename " + device.Name } title="Rename">@editIcon()</button>
+											<button class="material-icon-button" type="submit" aria-label={ "Rename " + device.Name } title="Rename">@editIcon()</button>
 										</form>
 										<form class={ "device-delete-form", houseManageIconFormStyle() } method="post" action={ houseDeviceDeletePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
-											<button class={ houseManageIconButtonStyle(), houseManageDangerButtonStyle() } type="submit" aria-label={ "Remove " + device.Name } title="Remove">@deleteIcon()</button>
+											<button class="material-icon-button material-danger" type="submit" aria-label={ "Remove " + device.Name } title="Remove">@deleteIcon()</button>
 										</form>
 									}
 								</div>
@@ -218,12 +262,12 @@ templ HouseManagePage(data HouseManagePageData) {
 					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Scan supported integrations for devices.</p>
 					<p class={ appFlushBlockStyle() }>This scan will check the discovery networks listed below.</p>
 					<button id="device-scan-button" type="button">Scan</button>
-					<p id="device-discovery-status" class={ appFlushBlockStyle(), discoveryStatusStyle() }></p>
+					<p id="device-discovery-status" class={ appFlushBlockStyle(), discoveryStatusStyle() } role="status" aria-live="polite"></p>
 					<ul id="device-discovery-results" class={ discoveryResultsStyle() }></ul>
 				</div>
 			</section>
 
-			<section class={ houseManageSectionStyle() }>
+			<section class={ "material-panel", houseManageSectionStyle() }>
 				<div class={ houseManageSectionHeaderStyle() }>
 					<h2 class={ appFlushBlockStyle() }>Discovery networks</h2>
 				</div>
@@ -258,7 +302,7 @@ templ HouseManagePage(data HouseManagePageData) {
 								</span>
 								if data.CanManageHouse {
 									<form method="post" action={ houseDiscoveryNetworkDeletePath(data.House.ID, network.ID) }>
-										<button type="submit">Remove</button>
+										<button class="material-danger" type="submit">Remove</button>
 									</form>
 								}
 							</li>
@@ -326,8 +370,7 @@ templ HouseManagePage(data HouseManagePageData) {
 						const form = document.createElement('form');
 						form.method = 'post';
 						form.action = action;
-						form.style.display = 'inline';
-						form.style.marginLeft = '0.5rem';
+						form.className = 'discovery-result-form';
 
 						for (const [name, value] of Object.entries(fields)) {
 							const input = document.createElement('input');
@@ -349,6 +392,7 @@ templ HouseManagePage(data HouseManagePageData) {
 							source.close();
 						}
 						results.replaceChildren();
+						status.dataset.state = 'scanning';
 						status.textContent = 'Starting discovery…';
 						scanButton.disabled = true;
 						completed = false;
@@ -387,6 +431,7 @@ templ HouseManagePage(data HouseManagePageData) {
 
 						source.addEventListener('done', (event) => {
 							completed = true;
+							status.dataset.state = 'done';
 							status.textContent = event.data || 'Discovery complete.';
 							scanButton.disabled = false;
 							source.close();
@@ -394,6 +439,7 @@ templ HouseManagePage(data HouseManagePageData) {
 
 						source.onerror = () => {
 							if (!completed) {
+								status.dataset.state = 'error';
 								status.textContent = 'Discovery connection failed.';
 							}
 							scanButton.disabled = false;
