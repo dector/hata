@@ -4,114 +4,111 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/assets/css/theme.css" />
   <style>
-    :root {
-      --bg: #0b0f14;
-      --panel: #111821;
-      --muted: #8ea0b3;
-      --text: #e6edf3;
-      --accent: #4f8cff;
-      --danger: #ff6b6b;
-      --ok: #38d39f;
-      --border: #1f2a37;
-    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
     }
-    .wrap { max-width: 920px; margin: 32px auto; padding: 0 16px; }
+    .wrap { width: min(100%, 58rem); min-width: 0; margin: 0 auto; }
     .panel {
-      background: var(--panel);
+      min-width: 0;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 14px;
+      border-radius: var(--radius-card);
+      padding: var(--space-6);
+      margin-bottom: var(--space-6);
+      box-shadow: var(--elevation-card);
+      overflow-wrap: anywhere;
     }
-    h1 { font-size: 20px; margin: 0 0 8px 0; }
-    p { margin: 6px 0; color: var(--muted); }
-    a { color: var(--accent); }
-    ul { margin: 12px 0 0 0; padding-left: 18px; }
-    li { margin-bottom: 8px; }
-    code { color: #c7d2df; }
-    label { display: block; margin: 12px 0 6px; font-size: 13px; color: var(--muted); }
+    h1 {
+      font-size: var(--font-size-heading);
+      font-weight: var(--font-weight-medium);
+      line-height: var(--line-height-heading);
+      letter-spacing: var(--tracking-heading);
+      margin: 0 0 var(--space-2);
+    }
+    p { margin: var(--space-2) 0; color: var(--muted); }
+    a { color: var(--accent); text-underline-offset: var(--space-1); }
+    a:hover { color: var(--accent-hover); }
+    ul { margin: var(--space-4) 0 0; padding-left: var(--space-6); }
+    li { margin-bottom: var(--space-2); }
+    code { color: var(--text); }
+    label { display: block; margin: var(--space-4) 0 var(--space-2); color: var(--muted); }
     input, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: var(--space-4);
+      border-radius: var(--radius-small);
       border: 1px solid var(--border);
-      background: #0d141d;
+      background: var(--surface-high);
       color: var(--text);
-      outline: none;
       font: inherit;
     }
     textarea {
-      min-height: 96px;
+      min-height: 6rem;
       resize: vertical;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: var(--font-size-small);
     }
-    input:focus, textarea:focus { border-color: var(--accent); }
-    .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 14px;
-      color: white;
-      cursor: pointer;
-      background: var(--accent);
-      font-weight: 600;
-    }
-    button.secondary { background: #2a3645; }
+    textarea:hover { border-color: var(--muted); }
+    textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .row { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-4); flex-wrap: wrap; }
+    button { max-width: 100%; border: 1px solid transparent; font: inherit; cursor: pointer; }
+    .material-controls button.secondary { background: var(--primary-container); color: var(--accent); }
+    .material-controls button.secondary:hover:not(:disabled) { background: var(--surface-high); }
     .back-btn {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      min-height: 3rem;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
+      border-radius: var(--radius-round);
+      padding: var(--space-3) var(--space-6);
       text-decoration: none;
-      background: #0d141d;
-      color: var(--text);
-      font-size: 13px;
+      color: var(--accent);
+      font-size: var(--font-size-small);
     }
-    .back-btn:hover { border-color: var(--accent); text-decoration: none; }
-    .status {
-      margin-left: auto;
-      font-size: 12px;
-      padding: 4px 8px;
-      border-radius: 999px;
+    .back-btn:hover { background: var(--surface-high); }
+    .status, .token-status {
+      max-width: 100%;
+      font-size: var(--font-size-small);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-round);
       border: 1px solid var(--border);
+      background: var(--surface-high);
       color: var(--muted);
     }
-    .status.ok { color: var(--ok); border-color: rgba(56, 211, 159, 0.5); }
-    .status.err { color: var(--danger); border-color: rgba(255, 107, 107, 0.5); }
-    .token-status {
-      display: inline-block;
-      font-size: 13px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      background: #0d141d;
-      color: var(--muted);
+    .status { margin-left: auto; }
+    .token-status { display: inline-block; }
+    .status.ok, .token-status.ok {
+      color: var(--status-on-text);
+      border-color: var(--status-on-border);
+      background: var(--status-on-bg);
     }
-    .token-status.ok { color: var(--ok); border-color: rgba(56, 211, 159, 0.5); }
+    .status.err {
+      color: var(--danger);
+      border-color: var(--status-offline-border);
+      background: var(--status-offline-bg);
+    }
     pre {
       margin: 0;
-      padding: 14px;
-      border-radius: 10px;
-      background: #0a1017;
+      padding: var(--space-4);
+      border-radius: var(--radius-medium);
+      background: var(--surface-high);
       border: 1px solid var(--border);
       overflow: auto;
-      font-size: 13px;
+      font-size: var(--font-size-small);
       white-space: pre-wrap;
       word-break: break-word;
+    }
+    @media (max-width: 42rem) {
+      .panel { padding: var(--space-4); }
     }
   </style>
 </head>
 <body>
-  <main class="wrap">
+  <main class="wrap material-screen material-controls">
     <section class="panel">
       <h1>{{.Heading}}</h1>
       <p><a class="back-btn" href="{{.BackHref}}">← Back</a></p>
