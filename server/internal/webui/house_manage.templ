@@ -93,17 +93,12 @@ css discoveryResultsStyle() {
 }
 
 css houseManageDeviceCardStyle() {
-	display: flex;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
 	gap: var(--space-4);
 	min-width: 0;
-	min-height: 0;
-	padding: var(--space-4);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-medium);
-	background: var(--surface-high);
+	padding: var(--space-4) 0;
 }
 
 css houseManageDeviceInfoStyle() {
@@ -173,6 +168,34 @@ templ houseManagePageStyles() {
 			min-width: 0;
 		}
 		.house-settings-columns > section { min-width: 0; }
+		.house-device-list { gap: 0; }
+		.house-device-list > li + li { border-top: 1px solid var(--border); }
+		.house-device-heading {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: var(--space-2);
+			min-width: 0;
+		}
+		.house-device-heading > a { font-weight: var(--font-weight-semibold); }
+		.house-device-list .material-icon-button {
+			border-color: transparent;
+			background: transparent;
+			color: var(--muted);
+		}
+		.house-device-list .material-icon-button:hover {
+			background: var(--surface-high);
+			color: var(--accent);
+		}
+		.house-device-list .material-danger { color: var(--danger); }
+		.house-device-list .material-danger:hover {
+			background: var(--status-offline-bg);
+			color: var(--danger);
+		}
+		@media (max-width: 32rem) {
+			.house-device-list > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+			.house-device-list > li > div:last-child { justify-self: end; }
+		}
 		.house-settings-networks form label { flex-basis: 100%; }
 		.house-settings-networks h2 { font-size: 1.2rem; }
 		.house-network-group {
@@ -322,15 +345,17 @@ templ HouseManagePage(data HouseManagePageData) {
 				if len(data.House.Devices) == 0 {
 					<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
 				} else {
-					<ul class={ deviceListStyle() }>
+					<ul class={ "house-device-list", deviceListStyle() }>
 						for _, device := range data.House.Devices {
 							<li class={ houseManageDeviceCardStyle() }>
 								<div class={ houseManageDeviceInfoStyle() }>
-									<a class={ deviceNameStyle() } href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
-									<span class={ houseManageDeviceMetaStyle() }>
+									<div class="house-device-heading">
+										<a class={ deviceNameStyle() } href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
 										if device.Availability != "" {
 											<span class="house-device-status" data-availability={ device.Availability }>{ device.Availability }</span>
 										}
+									</div>
+									<span class={ houseManageDeviceMetaStyle() }>
 										<span>{ device.IntegrationID }</span>
 										if device.IntegrationIP != "" {
 											<span class="house-device-address">{ device.IntegrationIP }</span>
