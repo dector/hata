@@ -175,7 +175,46 @@ templ houseManagePageStyles() {
 		.house-settings-columns > section { min-width: 0; }
 		.house-settings-networks form label { flex-basis: 100%; }
 		.house-settings-networks h2 { font-size: 1.2rem; }
-		.house-settings-networks form > button { width: 100%; }
+		.house-network-group {
+			display: grid;
+			gap: var(--space-2);
+		}
+		.house-network-group h3 {
+			margin: 0;
+			color: var(--muted);
+			font-size: var(--font-size-caption);
+			font-weight: var(--font-weight-medium);
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+		.house-network-group li {
+			padding: var(--space-2) 0;
+			border: 0;
+			border-radius: 0;
+			background: transparent;
+		}
+		.house-network-group li + li { border-top: 1px solid var(--border); }
+		.house-network-cidr { font-family: ui-monospace, monospace; }
+		.house-network-add {
+			border-top: 1px solid var(--border);
+			padding-top: var(--space-4);
+		}
+		.house-network-add summary {
+			color: var(--accent);
+			cursor: pointer;
+			padding: var(--space-2) 0;
+		}
+		.house-network-add summary:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+		}
+		.house-network-add form { margin-top: var(--space-4); }
+		.house-network-add small {
+			color: var(--muted);
+			font-size: var(--font-size-caption);
+			font-weight: normal;
+		}
+		.house-settings-networks .house-network-add form > button { width: 100%; }
 		@media (min-width: 64rem) {
 			.house-settings-columns {
 				grid-template-columns: minmax(0, 1.8fr) minmax(20rem, 1fr);
@@ -328,54 +367,64 @@ templ HouseManagePage(data HouseManagePageData) {
 				<div class={ houseManageSectionHeaderStyle() }>
 					<h2 class={ appFlushBlockStyle() }>Discovery networks</h2>
 				</div>
-				<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Extra network ranges to scan. Example: 192.168.1.0/24 scans 192.168.1.*.</p>
+				<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Network ranges checked during device discovery.</p>
+				<div class="house-network-group">
+				<h3>Built-in networks</h3>
 				<ul class={ houseManageNetworkListStyle() }>
 					if len(data.DefaultDiscoveryNetworks) == 0 {
 						<li class={ houseManageNetworkItemStyle() }>
-							<span><strong>Default</strong> · server local networks</span>
-							<span class={ discoveryStatusStyle() }>Built in</span>
+							<span>Server local networks</span>
 						</li>
 					} else {
 						for _, cidr := range data.DefaultDiscoveryNetworks {
 							<li class={ houseManageNetworkItemStyle() }>
-								<span><strong>Default</strong> · { cidr }</span>
-								<span class={ discoveryStatusStyle() }>Built in</span>
+								<span class="house-network-cidr">{ cidr }</span>
 							</li>
 						}
 					}
+				</ul>
+				</div>
+				<div class="house-network-group">
+				<h3>Custom networks</h3>
+				<ul class={ houseManageNetworkListStyle() }>
 					if len(data.DiscoveryNetworks) == 0 {
 						<li class={ houseManageNetworkItemStyle() }>
-							<span class={ deviceEmptyStyle() }>No extra discovery networks configured.</span>
+							<span class={ deviceEmptyStyle() }>No custom networks.</span>
 						</li>
 					} else {
 						for _, network := range data.DiscoveryNetworks {
 							<li class={ houseManageNetworkItemStyle() }>
 								<span>
 									if network.Label != "" {
-										<strong>{ network.Label }</strong> · { network.CIDR }
+										<strong>{ network.Label }</strong> · <span class="house-network-cidr">{ network.CIDR }</span>
 									} else {
-										{ network.CIDR }
+										<span class="house-network-cidr">{ network.CIDR }</span>
 									}
 								</span>
 								if data.CanManageHouse {
 									<form method="post" action={ houseDiscoveryNetworkDeletePath(data.House.ID, network.ID) }>
-										<button class="material-danger" type="submit">Remove</button>
+										<button class="material-icon-button material-danger" type="submit" aria-label={ "Remove network " + network.CIDR } title="Remove network">@deleteIcon()</button>
 									</form>
 								}
 							</li>
 						}
 					}
 				</ul>
+				</div>
 				if data.CanManageHouse {
+					<details class="house-network-add">
+					<summary>Add network</summary>
 					<form class={ houseManageInlineFormStyle() } method="post" action={ houseDiscoveryNetworksPath(data.House.ID) }>
 						<label for="discovery-network-cidr">CIDR
-							<input id="discovery-network-cidr" name="cidr" type="text" placeholder="192.168.1.0/24" required/>
+							<input id="discovery-network-cidr" name="cidr" type="text" placeholder="192.168.1.0/24" aria-describedby="discovery-network-cidr-help" required/>
+							<small id="discovery-network-cidr-help">Example: 192.168.1.0/24 scans 192.168.1.*.</small>
 						</label>
 						<label for="discovery-network-label">Label
 							<input id="discovery-network-label" name="label" type="text" placeholder="Main WiFi"/>
 						</label>
-						<button type="submit">Add</button>
+						<button type="submit">Add network</button>
 					</form>
+					</details>
 				} else {
 					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Only house admins can change discovery networks.</p>
 				}
