@@ -2,56 +2,132 @@ package webui
 
 css devicePageScreenStyle() {
 	display: grid;
-	gap: 1rem;
+	gap: var(--space-6);
 }
 
 css devicePageGridStyle() {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-	gap: 1rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: var(--space-4);
+	align-items: start;
+	min-width: 0;
 }
 
 css devicePanelStyle() {
 	display: grid;
-	gap: 0.75rem;
-	padding: 1rem;
+	gap: var(--space-4);
+	min-width: 0;
+	padding: var(--space-6);
 	border: 1px solid var(--border);
-	border-radius: 0.75rem;
-	background: #282828;
+	border-radius: var(--radius-card);
+	background: var(--surface);
+	box-shadow: var(--elevation-card);
 }
 
 css deviceFactListStyle() {
 	display: grid;
-	grid-template-columns: max-content 1fr;
-	gap: 0.5rem 0.75rem;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: var(--space-3) var(--space-4);
 	margin: 0;
 }
 
 css deviceFactNameStyle() {
 	color: var(--muted);
+	overflow-wrap: anywhere;
 }
 
 css deviceFactValueStyle() {
 	margin: 0;
-	word-break: break-word;
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 css deviceMetadataStyle() {
 	margin: 0;
+	min-width: 0;
 	white-space: pre-wrap;
-	word-break: break-word;
-	padding: 0.75rem;
+	overflow-wrap: anywhere;
+	padding: var(--space-4);
 	border: 1px solid var(--border);
-	border-radius: 0.5rem;
-	background: #1d2021;
+	border-radius: var(--radius-medium);
+	background: var(--surface-high);
 	color: var(--text);
+	font-size: var(--font-size-small);
+	line-height: var(--line-height-body);
+	tab-size: 2;
 }
 
 css deviceActionsRowStyle() {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem;
+	gap: var(--space-4) var(--space-6);
 	align-items: center;
+}
+
+templ devicePageStyles() {
+	<style>
+		body:has(.device-details-screen) [data-house-selector] {
+			max-width: calc(55vw - 1.5rem);
+		}
+		body:has(.device-details-screen) [data-house-selector] summary {
+			max-width: 100%;
+			min-height: 3rem;
+			padding: 0.65rem var(--space-4);
+			border-color: transparent;
+			font-size: var(--font-size-small);
+		}
+		body:has(.device-details-screen) > a[href="/me"] {
+			max-width: calc(45vw - 1.5rem);
+		}
+		body:has(.device-details-screen) [data-house-selector] summary:hover {
+			background: var(--surface-high);
+		}
+		body:has(.device-details-screen) [data-house-selector] :focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 3px;
+		}
+		.device-details-screen .screen-header {
+			margin-bottom: 0;
+		}
+		.device-details-screen :is(h2, h3) {
+			font-weight: var(--font-weight-medium);
+			line-height: var(--line-height-title);
+		}
+		.device-details-screen [role="status"] {
+			margin: 0;
+			padding: var(--space-4);
+			border-radius: var(--radius-medium);
+			background: var(--primary-container);
+			color: var(--text);
+			overflow-wrap: anywhere;
+		}
+		.device-details-screen [role="alert"] {
+			margin: 0;
+		}
+		.device-details-screen .device-status-badge {
+			max-width: 100%;
+			font-size: var(--font-size-caption);
+			font-weight: var(--font-weight-medium);
+			letter-spacing: var(--tracking-badge);
+		}
+		.device-details-screen .device-status-on {
+			color: var(--status-on-text);
+			border-color: var(--status-on-border);
+			background: var(--status-on-bg);
+		}
+		.device-details-screen .device-status-off {
+			color: var(--muted);
+			background: var(--status-off-bg);
+		}
+		.device-details-screen .device-status-offline {
+			color: var(--danger);
+			border-color: var(--status-offline-border);
+			background: var(--status-offline-bg);
+		}
+		.device-details-screen .device-status-unknown {
+			color: var(--muted);
+		}
+	</style>
 }
 
 templ DevicePage(data DevicePageData) {
@@ -59,7 +135,8 @@ templ DevicePage(data DevicePageData) {
 		@HouseSelector(data.HeaderHouses, data.ActiveHouseID, data.Device.DetailsURL)
 		@UserBadge(data.DisplayName)
 		<main>
-			<div class={ "dev-screen", devicePageScreenStyle() }>
+			<div class={ "dev-screen device-details-screen material-screen material-workspace", devicePageScreenStyle() }>
+				@devicePageStyles()
 				@ScreenHeader(data.Device.Name, "Device details")
 				if data.ReloadMessage != "" {
 					<p role="status">{ data.ReloadMessage }</p>
@@ -69,7 +146,7 @@ templ DevicePage(data DevicePageData) {
 				}
 				<div class={ deviceActionsRowStyle() }>
 					<form method="post" action={ templ.SafeURL(data.ReloadURL) }>
-						<button type="submit">Reload info</button>
+						<button class="material-button" type="submit">Reload info</button>
 					</form>
 					<a href="/app">Back to app</a>
 					<a href={ templ.SafeURL(houseManagePath(data.House.ID)) }>Manage house</a>
