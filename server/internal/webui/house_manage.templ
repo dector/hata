@@ -159,6 +159,28 @@ templ houseManagePageStyles() {
 			overflow-wrap: anywhere;
 		}
 		.house-settings-screen .screen-header { margin-bottom: 0; }
+		.house-settings-heading {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			flex-wrap: wrap;
+			gap: var(--space-4);
+		}
+		.house-settings-columns {
+			display: grid;
+			gap: var(--space-6);
+			align-items: start;
+			min-width: 0;
+		}
+		.house-settings-columns > section { min-width: 0; }
+		.house-settings-networks form label { flex-basis: 100%; }
+		.house-settings-networks h2 { font-size: 1.2rem; }
+		.house-settings-networks form > button { width: 100%; }
+		@media (min-width: 64rem) {
+			.house-settings-columns {
+				grid-template-columns: minmax(0, 1.8fr) minmax(20rem, 1fr);
+			}
+		}
 		.house-settings-screen :is(h2, p) { min-width: 0; }
 		.house-settings-screen [hidden] { display: none; }
 		.house-settings-screen label {
@@ -208,15 +230,12 @@ templ HouseManagePage(data HouseManagePageData) {
 		<main>
 		<div class="app-screen house-settings-screen material-screen material-workspace material-controls">
 			@houseManagePageStyles()
-			@ScreenHeader("House Settings", "Manage devices and discovery networks.")
-			<div class={ houseManageHeroStyle() }>
-				<div class={ houseManageHeroTextStyle() }>
-					<strong>House Settings</strong>
-					<span class={ discoveryStatusStyle() }>Manage devices and discovery networks.</span>
-				</div>
+			<div class="house-settings-heading">
+				@ScreenHeader("House Settings", "Manage devices and discovery networks.")
 				<span class={ houseManageRoleBadgeStyle() }>{ data.House.Role }</span>
 			</div>
 
+			<div class="house-settings-columns">
 			<section class={ "material-panel", houseManageSectionStyle() } data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
 				<div class={ houseManageSectionHeaderStyle() }>
 					<h2 class={ appFlushBlockStyle() }>{ houseDevicesTitle(data.House) }</h2>
@@ -267,7 +286,7 @@ templ HouseManagePage(data HouseManagePageData) {
 				</div>
 			</section>
 
-			<section class={ "material-panel", houseManageSectionStyle() }>
+			<section class={ "material-panel", "house-settings-networks", houseManageSectionStyle() }>
 				<div class={ houseManageSectionHeaderStyle() }>
 					<h2 class={ appFlushBlockStyle() }>Discovery networks</h2>
 				</div>
@@ -324,7 +343,8 @@ templ HouseManagePage(data HouseManagePageData) {
 				}
 			</section>
 
-			<p><a href="/app">← Back to app</a></p>
+			</div>
+			<p class={ appFlushBlockStyle() }><a href="/app">← Back to app</a></p>
 			<script>
 				(() => {
 					const addButton = document.getElementById('device-add-button');
