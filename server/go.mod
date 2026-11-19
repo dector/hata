@@ -27,7 +27,7 @@ require (
 	github.com/clipperhouse/stringish v0.1.1 // indirect
 	github.com/clipperhouse/uax29/v2 v2.4.0 // indirect
 	github.com/coder/websocket v1.8.13 // indirect
-	github.com/dector/gust v0.0.0-20260926135713-26215170c0b2 // indirect
+	github.com/dector/gust v0.0.0-20261013133243-24a644c007ca // indirect
 	github.com/dector/nettw v0.1.1 // indirect
 	github.com/dector/serv v0.8.4-0.20260923002515-7a5ec94db582 // indirect
 	github.com/dustin/go-humanize v1.0.1 // indirect

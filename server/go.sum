@@ -38,6 +38,8 @@ github.com/dector/go-devices v0.0.0-20260419130626-8ae1de3f1d26 h1:25xi/aFsWE4R8
 github.com/dector/go-devices v0.0.0-20260419130626-8ae1de3f1d26/go.mod h1:fhf4nQaEIXOsKXjSsDoz6IfG/WsMDpakv5YvjXpNTLA=
 github.com/dector/gust v0.0.0-20260926135713-26215170c0b2 h1:biHulKtIKlPZXBxMgO61Fyit51NSaVCdyx1Oe15cIjM=
 github.com/dector/gust v0.0.0-20260926135713-26215170c0b2/go.mod h1:hQRJOzguQxYme4e1osGrvBxQ7jCdxgQW63tFSSW59BU=
+github.com/dector/gust v0.0.0-20261013133243-24a644c007ca h1:QJ7+YHwt3Pz5DjHIWRevPF1WACelFy8q1QhMadXrKm4=
+github.com/dector/gust v0.0.0-20261013133243-24a644c007ca/go.mod h1:glbdyOz1UI8z+hpa+zw8J0u6Vyrb7G8DYavEPsFaoIY=
 github.com/dector/nettw v0.1.1 h1:1MytuOXz+4tEh66/X7UcQpLzc0ARYw15IRDcheEUsUQ=
 github.com/dector/nettw v0.1.1/go.mod h1:sHdOmodQnFnaXnqc83tgiGGvwKGijFOg0Q3xqX1Hqmw=
 github.com/dector/serv v0.8.4-0.20260923002515-7a5ec94db582 h1:6fJUGa8cbwlCqbo3xQjwg5hrMLMUWAP9zJCoBmxNJF4=
