@@ -29,11 +29,11 @@ templ LoginPage(data LoginPageData) {
 
 templ LogoutPage(data LogoutPageData) {
 	@WebPage("Sign out · Hata") {
-		<main id="logout-shell">
-			<h1>Sign out</h1>
-			<p>This clears your auth cookie for this browser.</p>
-			<form method="post" action="/auth/logout" data-on-submit__prevent="@post('/auth/logout', {contentType: 'form'})">
-				<button type="submit">Sign out</button>
+		<main class="material-screen material-card" id="logout-shell">
+			<h1 class="material-heading">Sign out</h1>
+			<p class="material-description">This clears your auth cookie for this browser.</p>
+			<form class="material-form" method="post" action="/auth/logout" data-on-submit__prevent="@post('/auth/logout', {contentType: 'form'})">
+				<button class="material-button" type="submit">Sign out</button>
 			</form>
 		</main>
 	}
