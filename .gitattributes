@@ -1,0 +1,13 @@
+server/**/*.[hH][eE][iI][fF] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[jJ][pP][gG] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[gG][iI][fF] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[wW][eE][bB][pP] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[aA][vV][iI][fF] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[bB][mM][pP] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[tT][iI][fF] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[pP][nN][gG] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[jJ][pP][eE][gG] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[tT][iI][fF][fF] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[iI][cC][oO] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[sS][vV][gG] filter=lfs diff=lfs merge=lfs -text
+server/**/*.[hH][eE][iI][cC] filter=lfs diff=lfs merge=lfs -text
