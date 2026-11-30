@@ -4,14 +4,21 @@ task build {
     cmd "VERSION=\"$(./scripts/git_version.sh)\"; go build -ldflags \"-X hata/version.Version=${VERSION}\" -o out/hata ./cmd/hata/"
 }
 
+task gen {
+    description "Generate Templ code"
+
+    cmd "go tool templ generate ./internal/webui"
+}
+
 task dev:server {
     description "Run project (live reload with Tailscale Serve, no proxy)"
 
     cmd #"""
       go tool gust \
-        -e 'HATA_DEV=1 go run -ldflags "-X hata/version.Version=$(./scripts/git_version.sh)" ./cmd/hata' \
-        -p 4501 -T \
-        --e.before 'go tool templ generate ./internal/webui' \
+        -e 'HATA_DEV=1 exec ./out/hata' \
+        -p 4501 -T -h /health \
+        --e.before 'ror gen' \
+        --e.before 'ror build' \
         --exclude data \
         --exclude docs \
         --exclude out \
@@ -25,9 +32,10 @@ task dev {
 
     cmd #"""
       go tool gust \
-        -e 'HATA_DEV=1 go run -ldflags "-X hata/version.Version=$(./scripts/git_version.sh)" ./cmd/hata' \
-        -p 4501:4500 -T \
-        --e.before 'go tool templ generate ./internal/webui' \
+        -e 'HATA_DEV=1 exec ./out/hata' \
+        -p 4501:4500 -T -h /health \
+        --e.before 'ror gen' \
+        --e.before 'ror build' \
         --exclude data \
         --exclude docs \
         --exclude out \
