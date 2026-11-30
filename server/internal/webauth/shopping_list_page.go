@@ -131,6 +131,16 @@ func (h *Handler) userShoppingListForRequest(w http.ResponseWriter, r *http.Requ
 }
 
 func (h *Handler) findUserShoppingList(r *http.Request, listID string, activeMembership *db.HouseMembershipData, memberships []*db.HouseMembershipData) (*db.ShoppingListData, *db.HouseMembershipData, error) {
+	// Dashboard links explicitly identify their house; never fall back for shared UIDs.
+	if r.URL.Query().Has("house") {
+		houseID := r.URL.Query().Get("house")
+		membership := findMembership(memberships, houseID)
+		if membership == nil {
+			return nil, nil, nil
+		}
+		list, err := h.repos.ShoppingList().GetByHouseAndUID(r.Context(), houseID, listID)
+		return list, membership, err
+	}
 	if activeMembership != nil {
 		list, err := h.repos.ShoppingList().GetByHouseAndUID(r.Context(), activeMembership.HouseID, listID)
 		if err != nil {

@@ -224,6 +224,9 @@ type ShoppingItemRepository interface {
 
 	// SoftDelete marks shopping item as deleted.
 	SoftDelete(ctx context.Context, houseID, listUID, itemUID string, deletedAt time.Time) error
+
+	// ClearChecked soft-deletes only currently completed, non-deleted items.
+	ClearChecked(ctx context.Context, houseID, listUID string, deletedAt time.Time) error
 }
 
 // UserData represents user information.

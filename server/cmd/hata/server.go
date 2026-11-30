@@ -128,6 +128,7 @@ func startServer(database db.DB, ctx context.Context) {
 	r.With(webauth.RequirePageAuth(database.Repos())).Get("/d/{deviceId}", webAuthHandler.DevicePage)
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/d/{deviceId}/reload", webAuthHandler.ReloadDeviceInfo)
 	r.With(webauth.RequirePageAuth(database.Repos())).Get("/sl/{listId}", webAuthHandler.ShoppingListPage)
+	r.With(webauth.RequirePageAuth(database.Repos())).Post("/app/houses/{houseId}/shopping/{listId}/{action}", webAuthHandler.AppShoppingAction)
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/sl/{listId}/items", webAuthHandler.AddShoppingItem)
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/sl/{listId}/items/{itemId}/check", webAuthHandler.SetShoppingItemChecked)
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/sl/{listId}/items/{itemId}/rename", webAuthHandler.RenameShoppingItem)

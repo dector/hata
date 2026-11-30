@@ -208,6 +208,22 @@ func (r *ShoppingItemRepo) SoftDelete(ctx context.Context, houseID, listUID, ite
 	return nil
 }
 
+// ClearChecked clears completed items atomically within one house and list.
+func (r *ShoppingItemRepo) ClearChecked(ctx context.Context, houseID, listUID string, deletedAt time.Time) error {
+	_, err := r.client.ShoppingItem.Update().
+		Where(
+			shoppingitem.HasListWith(shoppinglist.HouseIDEQ(houseID), shoppinglist.UIDEQ(listUID)),
+			shoppingitem.CheckedAtNotNil(),
+			shoppingitem.DeletedAtIsNil(),
+		).
+		SetDeletedAt(deletedAt).
+		Save(ctx)
+	if err != nil {
+		return fmt.Errorf("failed clearing completed shopping items: %w", err)
+	}
+	return nil
+}
+
 func (r *ShoppingItemRepo) nextPositionInList(ctx context.Context, listID int) (int, error) {
 	last, err := r.client.ShoppingItem.Query().
 		Where(shoppingitem.ListIDEQ(listID)).

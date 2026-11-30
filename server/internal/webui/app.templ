@@ -2,13 +2,40 @@ package webui
 
 templ AppPage(data AppPageData) {
 	@WebPage("App · Hata") {
-		@HouseSelector(data.HeaderHouses, data.ActiveHouseID, "/app")
-		@UserBadge(data.DisplayName)
+		<aside class="dashboard-sidebar" aria-label="House navigation">
+			<a class="dashboard-brand" href="/app" aria-label="Hata home">
+				<span class="dashboard-brand-icon">@dashboardHomeIcon()</span>
+				<span>Hata</span>
+			</a>
+			<nav class="dashboard-side-nav" aria-label="Main navigation">
+				<a class="dashboard-nav-active" href="/app" aria-current="page">@dashboardHomeIcon() Home</a>
+			</nav>
+			<div class="dashboard-settings">
+				if data.ActiveHouseID != "" {
+					<a href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) } aria-label="Settings">@manageHouseIcon() <span>Settings</span></a>
+				} else {
+					<a href="/me" aria-label="Settings">@manageHouseIcon() <span>Settings</span></a>
+				}
+			</div>
+		</aside>
+		<header class="dashboard-topbar">
+			if len(data.HeaderHouses) > 0 {
+				<div class="dashboard-house-selector">
+					@HouseSelector(data.HeaderHouses, data.ActiveHouseID, "/app")
+					<span class="dashboard-house-selector-icon">@dashboardBuildingIcon()</span>
+				</div>
+			}
+			<nav class="dashboard-tabs" aria-label="Dashboard navigation">
+				<a class="dashboard-nav-active" href="/app" aria-current="page">Overview</a>
+			</nav>
+			<div class="dashboard-account">
+				@UserBadge(data.DisplayName)
+			</div>
+		</header>
 		<main>
 			<div class="app-screen">
 				@appPageStyles()
 				<header class="dashboard-header">
-					<p class="dashboard-eyebrow">HATA · SMART HOME</p>
 					<h1 data-greeting data-display-name={ data.DisplayName }>
 						if data.DisplayName != "" {
 							Hello, { data.DisplayName }
@@ -17,7 +44,9 @@ templ AppPage(data AppPageData) {
 						}
 					</h1>
 				</header>
-				@AppHouseGrid(data.Houses)
+				<section class="dashboard-content" aria-label="House devices and essentials">
+					@AppHouseGrid(data.Houses)
+				</section>
 				@appPageScript()
 			</div>
 		</main>

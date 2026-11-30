@@ -58,13 +58,3 @@ templ AppWeatherCard(weather AppWeatherData) {
 		<span class={ weatherMetaStyle() }>{ weatherUpdatedLabel(weather) }</span>
 	</li>
 }
-
-templ AppShoppingListCard(list ShoppingListData) {
-	<li class={ "device-card", deviceCardStyle() }>
-		<span class={ deviceNameStyle() }>
-			<span class={ deviceTitleStyle() }>
-				<a href={ templ.SafeURL(ShoppingListPath(list.ID)) }>Shopping List</a>
-			</span>
-		</span>
-	</li>
-}

@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -37,7 +38,7 @@ func (h *Handler) AddShoppingItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID))
+	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID, r))
 }
 
 func (h *Handler) SetShoppingItemChecked(w http.ResponseWriter, r *http.Request) {
@@ -71,7 +72,7 @@ func (h *Handler) SetShoppingItemChecked(w http.ResponseWriter, r *http.Request)
 		http.Error(w, "failed to update shopping item", http.StatusInternalServerError)
 		return
 	}
-	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID))
+	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID, r))
 }
 
 func (h *Handler) RenameShoppingItem(w http.ResponseWriter, r *http.Request) {
@@ -90,14 +91,14 @@ func (h *Handler) RenameShoppingItem(w http.ResponseWriter, r *http.Request) {
 	itemUID := strings.TrimSpace(chi.URLParam(r, "itemId"))
 	name := strings.TrimSpace(r.FormValue("name"))
 	if itemUID == "" || name == "" {
-		redirectAfterPost(w, r, shoppingListRedirectPath(list.UID))
+		redirectAfterPost(w, r, shoppingListRedirectPath(list.UID, r))
 		return
 	}
 	if err := h.repos.ShoppingItem().UpdateName(r.Context(), membership.HouseID, list.UID, itemUID, name); err != nil {
 		http.Error(w, "failed to rename shopping item", http.StatusInternalServerError)
 		return
 	}
-	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID))
+	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID, r))
 }
 
 func (h *Handler) DeleteShoppingItem(w http.ResponseWriter, r *http.Request) {
@@ -118,11 +119,16 @@ func (h *Handler) DeleteShoppingItem(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to delete shopping item", http.StatusInternalServerError)
 		return
 	}
-	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID))
+	redirectAfterPost(w, r, shoppingListRedirectPath(list.UID, r))
 }
 
-func shoppingListRedirectPath(listUID string) string {
-	return "/sl/" + listUID
+func shoppingListRedirectPath(listUID string, r *http.Request) string {
+	path := "/sl/" + url.PathEscape(listUID)
+	// Keep explicit house identity after mutations, even if another tab changed the cookie.
+	if r.URL.Query().Has("house") {
+		path += "?house=" + url.QueryEscape(r.URL.Query().Get("house"))
+	}
+	return path
 }
 
 func generateShoppingItemUID() (string, error) {

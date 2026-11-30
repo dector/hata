@@ -63,7 +63,7 @@ func (h *Handler) AppPage(w http.ResponseWriter, r *http.Request) {
 			DisplayName:   activeMembership.DisplayName,
 			Role:          activeMembership.Role,
 			Devices:       make([]webui.AppDeviceData, 0, len(devices)),
-			ShoppingLists: make([]webui.ShoppingListData, 0, len(shoppingLists)),
+			ShoppingLists: make([]webui.AppShoppingListData, 0, len(shoppingLists)),
 		}
 		for _, provider := range h.extensions.HouseCards() {
 			card, err := provider.HouseCard(r.Context(), activeMembership.HouseID, r)
@@ -77,7 +77,12 @@ func (h *Handler) AppPage(w http.ResponseWriter, r *http.Request) {
 		}
 		for _, list := range shoppingLists {
 			if list.UID == repo.DefaultShoppingListUID {
-				activeHouse.ShoppingLists = append(activeHouse.ShoppingLists, webui.ShoppingListData{ID: list.UID, Name: list.Name})
+				card, err := h.appShoppingListData(r.Context(), activeHouseID, list.UID, canManageHouse(activeMembership.Role))
+				if err != nil {
+					http.Error(w, "failed to load shopping list items", http.StatusInternalServerError)
+					return
+				}
+				activeHouse.ShoppingLists = append(activeHouse.ShoppingLists, card)
 			}
 		}
 		for _, d := range devices {

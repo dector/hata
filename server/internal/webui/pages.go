@@ -44,7 +44,7 @@ type AppHouseData struct {
 	Role          string
 	Cards         []templ.Component
 	Devices       []AppDeviceData
-	ShoppingLists []ShoppingListData
+	ShoppingLists []AppShoppingListData
 }
 
 // AppWeatherData contains weather shown on the app page.
@@ -118,6 +118,16 @@ type ShoppingListPageData struct {
 	List           ShoppingListData
 	Items          []ShoppingItemData
 	PageURL        string
+	CanManageHouse bool
+}
+
+// AppShoppingListData is the house-scoped dashboard preview.
+type AppShoppingListData struct {
+	ID             string
+	HouseID        string
+	Items          []ShoppingItemData
+	Total          int
+	Completed      int
 	CanManageHouse bool
 }
 
