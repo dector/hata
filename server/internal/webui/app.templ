@@ -9,8 +9,13 @@ templ AppPage(data AppPageData) {
 				@appPageStyles()
 				<header class="dashboard-header">
 					<p class="dashboard-eyebrow">HATA · SMART HOME</p>
-					<h1>Your home, at a glance</h1>
-					<p>Devices, weather, and everyday essentials.</p>
+					<h1 data-greeting data-display-name={ data.DisplayName }>
+						if data.DisplayName != "" {
+							Hello, { data.DisplayName }
+						} else {
+							Hello
+						}
+					</h1>
 				</header>
 				@AppHouseGrid(data.Houses)
 				@appPageScript()

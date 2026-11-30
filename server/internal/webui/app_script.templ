@@ -2,6 +2,16 @@ package webui
 
 templ appPageScript() {
 	<script>
+		function updateGreeting() {
+			const heading = document.querySelector('[data-greeting]');
+			if (!heading) return;
+			const hour = new Date().getHours();
+			const greeting = hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening';
+			const name = heading.dataset.displayName.trim();
+			heading.textContent = name ? `${greeting}, ${name}` : greeting;
+		}
+		updateGreeting();
+		setInterval(updateGreeting, 60000);
 		const deviceStatusClasses = ['device-status-on', 'device-status-off', 'device-status-offline', 'device-status-unknown'];
 		function applyDeviceStatusClass(element, statusClass) {
 			if (!element) return;
