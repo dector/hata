@@ -10,7 +10,7 @@ task dev:server {
     cmd #"""
       go tool gust \
         -e 'HATA_DEV=1 go run -ldflags "-X hata/version.Version=$(./scripts/git_version.sh)" ./cmd/hata' \
-        -T \
+        -p 4501 -T \
         --e.before 'go tool templ generate ./internal/webui' \
         --exclude data \
         --exclude docs \
@@ -21,9 +21,19 @@ task dev:server {
 }
 
 task dev {
-    description "Run project (live reload with Tailscale Serve)"
+    description "Run project (live reload with Gust proxy and Tailscale Serve)"
 
-    cmd "bash ./scripts/dev_with_local_proxy.sh"
+    cmd #"""
+      go tool gust \
+        -e 'HATA_DEV=1 go run -ldflags "-X hata/version.Version=$(./scripts/git_version.sh)" ./cmd/hata' \
+        -p 4501:4500 -T \
+        --e.before 'go tool templ generate ./internal/webui' \
+        --exclude data \
+        --exclude docs \
+        --exclude out \
+        --exclude .jj \
+        --exclude.glob '*_templ.go'
+    """#
 }
 
 //region LLM-context
