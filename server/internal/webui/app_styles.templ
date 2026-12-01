@@ -423,6 +423,11 @@ templ appPageStyles() {
 			border-color: transparent;
 			border-radius: 2.25rem;
 		}
+		.app-screen .dashboard-device-card:hover,
+		.app-screen .dashboard-device-card.device-card-hovered {
+			background: color-mix(in srgb, var(--surface) 85%, var(--surface-high));
+			box-shadow: var(--elevation-card);
+		}
 		.dashboard-device-card .device-card-header {
 			display: flex;
 			align-items: center;
