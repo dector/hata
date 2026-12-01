@@ -19,6 +19,13 @@ type houseSelectorExample struct {
 
 var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 	{
+		Name: "App shell",
+		Items: []webui.ComponentGalleryNavigationItem{
+			{ID: "sidebar", Name: "Sidebar", Path: "/dev/components/sidebar"},
+			{ID: "topbar", Name: "Topbar", Path: "/dev/components/topbar"},
+		},
+	},
+	{
 		Name: "Navigation",
 		Items: []webui.ComponentGalleryNavigationItem{
 			{ID: "house-selector", Name: "HouseSelector", Path: "/dev/components/house-selector"},

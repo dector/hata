@@ -7,6 +7,15 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 			.gallery-preview { padding: 1rem; min-height: 100dvh; }
 			.gallery-preview__content { width: min(100%, 34rem); min-width: 0; }
 			.gallery-preview__content--narrow { width: min(100%, 16rem); }
+			.gallery-preview--shell { padding: 0; }
+			.gallery-preview--shell > .gallery-preview__content { width: 100%; }
+			.gallery-preview--shell > .gallery-preview__status { padding: 1rem; }
+			.gallery-preview__sidebar { min-height: 100dvh; }
+			.gallery-preview__sidebar .gallery-preview__status { padding: 1rem; }
+			.gallery-preview__topbar { --app-shell-gutter: 3.125rem; }
+			@media (max-width: 64rem) {
+				.gallery-preview__topbar { padding: 1rem; }
+			}
 			.gallery-preview .device-list { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; padding: 0; margin: 0; }
 			.gallery-preview .device-list > li { grid-column: auto; min-width: 0; }
 			.gallery-preview__navigation { max-width: 100%; overflow-x: auto; padding: .25rem; }
@@ -16,9 +25,19 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 			.gallery-preview dialog h3 { padding-right: 2rem; }
 			.gallery-preview__close { position: absolute; top: .5rem; right: .5rem; }
 		</style>
-		<main class="app-screen gallery-preview" data-demo-component={ componentID }>
+		<main class={ "app-screen gallery-preview", templ.KV("gallery-preview--shell", componentID == "sidebar" || componentID == "topbar") } data-demo-component={ componentID }>
 			<div class={ "gallery-preview__content", templ.KV("gallery-preview__content--narrow", example.ID == "narrow" || example.ID == "mobile") }>
 				switch componentID {
+					case "sidebar":
+						<div class="app-shell gallery-preview__sidebar" data-sidebar-persist="false" data-sidebar-collapsed?={ example.ID == "collapsed" }>
+							@appLayoutStyles()
+							@appSidebar(galleryDemoShell(example.ID))
+							<p class="gallery-preview__status">Page content alongside the sidebar.</p>
+						</div>
+					case "topbar":
+						<div class="gallery-preview__topbar">
+							@appTopbar(galleryDemoShell(example.ID))
+						</div>
 					case "device-card":
 						<ul class="device-list">
 							@AppDeviceCard(galleryDemoDevice(example.ID))
@@ -69,6 +88,12 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						dialog.prepend(close);
 					});
 					const submitDemo = form => {
+						if (form.matches('.house-selector-form')) {
+							const selector = form.closest('.house-selector');
+							report('Demo house selected. Navigation is disabled.');
+							if (selector) selector.open = false;
+							return;
+						}
 						if (form.matches('[data-light-state-form]')) {
 							form.closest('dialog').querySelector('[data-light-state-label]').textContent = form.elements.state.value;
 						}

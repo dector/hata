@@ -13,6 +13,19 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		examples = append(examples, ComponentGalleryExample{ID: id, Name: name, Description: description})
 	}
 	switch componentID {
+	case "sidebar":
+		add("expanded", "Expanded", "Desktop sidebar with Home active. Collapse and expand locally.")
+		add("collapsed", "Collapsed", "Icon-only desktop sidebar; expand to reveal labels.")
+		add("shopping", "Shopping active", "Shopping List is the current page.")
+		add("settings", "Settings active", "House settings is the current page.")
+		add("no-house", "No house selected", "Only Home and account settings are available.")
+		add("mobile", "Mobile", "Compact brand and settings link; desktop navigation is hidden.")
+	case "topbar":
+		add("desktop", "Desktop", "House selector, section navigation, and account link together.")
+		add("mobile", "Mobile", "House and account controls above the section navigation.")
+		add("long-names", "Long names", "Long house and account names in the desktop layout.")
+		add("mobile-long-names", "Mobile · long names", "Long labels in a phone-width viewport.")
+		add("no-navigation", "Without section navigation", "House and account controls without center tabs.")
 	case "device-card":
 		add("on", "Light on", "Online light with brightness controls.")
 		add("off", "Light off", "Online light switched off.")
@@ -59,6 +72,33 @@ func GalleryComponentPreview(componentID, exampleID string) templ.Component {
 		}
 	}
 	return nil
+}
+
+func galleryDemoShell(exampleID string) AppLayoutData {
+	data := AppLayoutData{
+		DisplayName: "Alex", ActiveHouseID: "demo-home",
+		HeaderHouses: []AppHouseData{
+			{ID: "demo-home", DisplayName: "Home", Role: "owner"},
+			{ID: "demo-cabin", DisplayName: "Cabin", Role: "member"},
+		},
+		SelectorReturnPath: "#demo-house", ActiveNavigation: AppLayoutNavigationApp,
+		SectionNavigation: appSectionNavigation(galleryDemoSections("overview"), true),
+	}
+	switch exampleID {
+	case "shopping":
+		data.ActiveNavigation = AppLayoutNavigationShopping
+	case "settings":
+		data.ActiveNavigation = AppLayoutNavigationSettings
+	case "no-house":
+		data.ActiveHouseID = ""
+		data.HeaderHouses = nil
+	case "long-names", "mobile-long-names":
+		data.DisplayName = "Alexandra Montgomery-Wellington"
+		data.HeaderHouses[0].DisplayName = "Our family home with a very long household name"
+	case "no-navigation":
+		data.SectionNavigation = nil
+	}
+	return data
 }
 
 func galleryDemoDevice(exampleID string) AppDeviceData {
