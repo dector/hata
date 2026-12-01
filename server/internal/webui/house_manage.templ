@@ -348,9 +348,9 @@ templ HouseManagePage(data HouseManagePageData) {
 			</div>
 
 			<div class="house-settings-columns">
-			<section class={ houseManageSectionStyle() } aria-label="Connected devices" data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
+			<section class={ houseManageSectionStyle() } aria-label="Connected devices" data-device-status-scope data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
 				<div class={ houseManageSectionHeaderStyle() }>
-					@houseManageStatusFilters(data.House.Devices)
+					@DeviceStatusFilters(data.House.Devices, "all")
 					<a id="device-add-button" class="manage-add-device" href={ templ.SafeURL(houseManageScanPath(data.House.ID)) }>+ Add device</a>
 				</div>
 				<nav class="manage-room-filters" aria-label="Room filter">
@@ -363,12 +363,12 @@ templ HouseManagePage(data HouseManagePageData) {
 				if len(data.House.Devices) == 0 {
 					<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
 				} else {
-					<ul class="manage-device-grid">
+					<ul class="manage-device-grid" data-device-status-list>
 						for _, device := range data.House.Devices {
 							@ManagementDeviceCard(device, data.CanManageHouse)
 						}
 					</ul>
-					<p id="manage-filter-empty" class={ appFlushBlockStyle(), deviceEmptyStyle() } role="status" hidden>No devices match this filter.</p>
+					<p data-device-status-empty class={ appFlushBlockStyle(), deviceEmptyStyle() } role="status" hidden>No devices match this filter.</p>
 				}
 
 			</section>
@@ -464,21 +464,6 @@ templ HouseManagePage(data HouseManagePageData) {
 					const section = document.querySelector('[data-discover-url]');
 					let source;
 					let completed = false;
-
-					const cards = [...document.querySelectorAll('[data-manage-device]')];
-					document.querySelectorAll('[data-manage-filter]').forEach((button) => {
-						button.addEventListener('click', () => {
-							const filter = button.dataset.manageFilter;
-							document.querySelectorAll('[data-manage-filter]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-							cards.forEach((card) => {
-								card.hidden = filter === 'on'
-									? card.dataset.state !== 'on' || card.dataset.availability !== 'online'
-									: filter === 'offline' && card.dataset.availability !== 'offline';
-							});
-							const empty = document.getElementById('manage-filter-empty');
-							if (empty) empty.hidden = cards.some((card) => !card.hidden);
-						});
-					});
 
 					document.querySelectorAll('[data-manage-control]').forEach((form) => {
 						let pending = false;

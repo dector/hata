@@ -1,0 +1,55 @@
+package webui
+
+import "fmt"
+
+// DeviceStatusFilters filters the list in the nearest data-device-status-scope.
+// That scope supplies data-device-status-list and an optional data-device-status-empty.
+templ DeviceStatusFilters(devices []AppDeviceData, selected string) {
+	@deviceStatusFiltersStyles()
+	<div class="device-status-filters material-controls" role="group" aria-label="Device status filter">
+		<button type="button" data-manage-filter="all" aria-pressed={ fmt.Sprint(selected != "on" && selected != "offline") }>All ({ fmt.Sprint(len(devices)) })</button>
+		<button type="button" data-manage-filter="on" aria-pressed={ fmt.Sprint(selected == "on") }>On ({ fmt.Sprint(manageDeviceCount(devices, "on")) })</button>
+		<button type="button" data-manage-filter="offline" aria-pressed={ fmt.Sprint(selected == "offline") }>Offline ({ fmt.Sprint(manageDeviceCount(devices, "offline")) })</button>
+		<button type="button" disabled title="Battery data is not available">Low Battery (--)</button>
+		<script>
+			(() => {
+				const filters = document.currentScript.parentElement;
+				const scope = filters.closest('[data-device-status-scope]');
+				if (!scope) return;
+				const init = () => {
+					const list = scope.querySelector('[data-device-status-list]');
+					const empty = scope.querySelector('[data-device-status-empty]');
+					const buttons = [...filters.querySelectorAll('[data-manage-filter]')];
+					const apply = button => {
+						const filter = button.dataset.manageFilter;
+						buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+						const cards = list ? [...list.querySelectorAll('[data-manage-device]')] : [];
+						cards.forEach(card => {
+							card.hidden = filter === 'on'
+								? card.dataset.state !== 'on' || card.dataset.availability !== 'online'
+								: filter === 'offline' && card.dataset.availability !== 'offline';
+						});
+						if (empty) empty.hidden = cards.length === 0 || cards.some(card => !card.hidden);
+					};
+					buttons.forEach(button => button.addEventListener('click', () => apply(button)));
+					apply(buttons.find(button => button.getAttribute('aria-pressed') === 'true') || buttons[0]);
+				};
+				// The associated list may appear after these controls in the document.
+				if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+				else init();
+			})();
+		</script>
+	</div>
+}
+
+templ deviceStatusFiltersStyles() {
+	<style>
+		.device-status-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+		.device-status-filters button { min-height: 2.25rem; border-radius: 999px; padding: .35rem .65rem; font-size: var(--font-size-caption); background: var(--primary-container); color: var(--accent); border-color: transparent; }
+		.device-status-filters button:hover:not(:disabled) { background: var(--primary-container); color: var(--accent); }
+		.device-status-filters button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+		.device-status-filters button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-hover); color: var(--bg); }
+		.device-status-filters button:disabled { opacity: .45; cursor: not-allowed; }
+		[data-device-status-list] [data-manage-device][hidden], [data-device-status-empty][hidden] { display: none; }
+	</style>
+}

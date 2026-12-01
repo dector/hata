@@ -9,27 +9,18 @@ templ houseManageDashboardStyles() {
 		.manage-dashboard-heading h1 { margin: var(--space-2) 0; font-size: clamp(1.7rem, 3vw, 2.3rem); }
 		.manage-dashboard-heading p { margin: 0; color: var(--muted); }
 		.manage-breadcrumb { color: var(--muted); font-size: var(--font-size-caption); text-transform: uppercase; letter-spacing: .1em; }
-		.manage-filters, .manage-room-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-		.house-settings-screen .manage-filters button, .house-settings-screen .manage-room-filters button { min-height: 2.25rem; border-radius: 999px; padding: .35rem .65rem; font-size: var(--font-size-caption); }
-		.house-settings-screen :is(.manage-filters, .manage-room-filters) button { background: var(--primary-container); color: var(--accent); border-color: transparent; }
-		.house-settings-screen :is(.manage-filters, .manage-room-filters) button:hover:not(:disabled) { background: var(--primary-container); color: var(--accent); }
-		.house-settings-screen :is(.manage-filters, .manage-room-filters) button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
-		.house-settings-screen :is(.manage-filters, .manage-room-filters) button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-hover); color: var(--bg); }
+		.manage-room-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+		.house-settings-screen .manage-room-filters button { min-height: 2.25rem; border-radius: 999px; padding: .35rem .65rem; font-size: var(--font-size-caption); }
+		.house-settings-screen .manage-room-filters button { background: var(--primary-container); color: var(--accent); border-color: transparent; }
+		.house-settings-screen .manage-room-filters button:hover:not(:disabled) { background: var(--primary-container); color: var(--accent); }
+		.house-settings-screen .manage-room-filters button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+		.house-settings-screen .manage-room-filters button[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent-hover); color: var(--bg); }
 		.house-settings-screen button:disabled, .house-settings-screen input:disabled, .house-settings-screen select:disabled { opacity: .45; cursor: not-allowed; }
 		.house-settings-screen .manage-device-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
 		.manage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-5, 1.25rem); padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
 		.manage-summary p { margin: var(--space-1) 0; color: var(--muted); font-size: var(--font-size-small); }
 		.manage-summary strong { font-size: 1.4rem; }
 	</style>
-}
-
-templ houseManageStatusFilters(devices []AppDeviceData) {
-	<div class="manage-filters" role="group" aria-label="Device status filter">
-		<button type="button" data-manage-filter="all" aria-pressed="true">All ({ fmt.Sprint(len(devices)) })</button>
-		<button type="button" data-manage-filter="on" aria-pressed="false">On ({ fmt.Sprint(manageDeviceCount(devices, "on")) })</button>
-		<button type="button" data-manage-filter="offline" aria-pressed="false">Offline ({ fmt.Sprint(manageDeviceCount(devices, "offline")) })</button>
-		<button type="button" disabled title="Battery data is not available">Low Battery (--)</button>
-	</div>
 }
 
 templ houseManageEnergySummary(devices []AppDeviceData) {

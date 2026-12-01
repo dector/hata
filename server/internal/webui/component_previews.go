@@ -42,6 +42,13 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("actions", "Admin actions", "Open action menu with Info, Rename, and Remove; actions stay local.")
 		add("member", "Member permissions", "Info only in the action menu; device controls retain current member behavior.")
 		add("narrow", "Narrow", "Management card in a compact container.")
+	case "device-status-filters":
+		add("mixed", "Mixed devices", "All devices, including an online light on, a light off, an offline light, and an unknown-state sensor.")
+		add("on", "On selected", "Only online devices switched on are shown.")
+		add("offline", "Offline selected", "Only offline devices are shown, even when their last state was on.")
+		add("no-matches", "No matching results", "On selected with only off and offline devices; switch to All to recover.")
+		add("empty", "Empty device list", "Zero counts and the house empty message.")
+		add("narrow", "Narrow", "Wrapping filters and a local device list in a compact container.")
 	case "weather-card":
 		add("full", "Full weather", "All supported readings, including high, low and air quality.")
 		add("missing", "Missing readings", "Unavailable location and optional readings.")
@@ -150,6 +157,42 @@ func galleryDemoManagementDevice(exampleID string) AppDeviceData {
 		device.IntegrationID = "integration-with-a-very-long-identifier-for-the-upstairs-landing"
 	}
 	return device
+}
+
+func galleryDemoStatusDevices(exampleID string) []AppDeviceData {
+	if exampleID == "empty" {
+		return nil
+	}
+	states := []string{"on", "off", "offline", "non-light"}
+	if exampleID == "no-matches" {
+		states = []string{"off", "offline"}
+	}
+	devices := make([]AppDeviceData, 0, len(states))
+	for _, state := range states {
+		device := galleryDemoManagementDevice(state)
+		device.ID = state
+		switch state {
+		case "on":
+			device.Name = "Reading light · on"
+		case "off":
+			device.Name = "Desk light · off"
+		case "offline":
+			device.Name = "Porch light · offline (last on)"
+		}
+		devices = append(devices, device)
+	}
+	return devices
+}
+
+func galleryDemoStatusFilter(exampleID string) string {
+	switch exampleID {
+	case "on", "no-matches":
+		return "on"
+	case "offline":
+		return "offline"
+	default:
+		return "all"
+	}
 }
 
 func galleryDemoWeather(exampleID string) AppWeatherData {

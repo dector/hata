@@ -48,6 +48,21 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<ul class="device-list">
 							@ManagementDeviceCard(galleryDemoManagementDevice(example.ID), example.ID != "member")
 						</ul>
+					case "device-status-filters":
+						@managementDeviceCardStyles()
+						<section data-device-status-scope aria-label="Demo connected devices">
+							@DeviceStatusFilters(galleryDemoStatusDevices(example.ID), galleryDemoStatusFilter(example.ID))
+							if example.ID == "empty" {
+								<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
+							} else {
+								<ul class="device-list" data-device-status-list>
+									for _, device := range galleryDemoStatusDevices(example.ID) {
+										@ManagementDeviceCard(device, false)
+									}
+								</ul>
+								<p class={ appFlushBlockStyle(), deviceEmptyStyle() } data-device-status-empty role="status" hidden>No devices match this filter.</p>
+							}
+						</section>
 					case "weather-card":
 						<ul class="device-list">
 							@AppWeatherCard(galleryDemoWeather(example.ID))
