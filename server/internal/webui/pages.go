@@ -233,6 +233,10 @@ func weatherSunTimeLabel(value *string) string {
 	return *value
 }
 
+func weatherShowFeelsLike(weather AppWeatherData) bool {
+	return weather.FeelsLike != nil && math.Abs(*weather.FeelsLike-weather.Temperature) > 1
+}
+
 func weatherOptionalTemperatureLabel(value *float64, weather AppWeatherData) string {
 	if value == nil {
 		return "--"

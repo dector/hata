@@ -98,7 +98,9 @@ templ AppWeatherCard(weather AppWeatherData) {
 							--
 						}
 					</span>
-					<span class="weather-feels-like">Feels like { weatherOptionalTemperatureLabel(weather.FeelsLike, weather) }</span>
+					if weatherShowFeelsLike(weather) {
+						<span class="weather-feels-like">Feels like { weatherOptionalTemperatureLabel(weather.FeelsLike, weather) }</span>
+					}
 				</div>
 			</div>
 			<div class="weather-current-summary">
