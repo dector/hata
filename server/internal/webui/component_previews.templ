@@ -40,6 +40,15 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<div class="gallery-preview__topbar">
 							@appTopbar(galleryDemoShell(example.ID))
 						</div>
+					case "screen-header":
+						switch example.ID {
+							case "title-subtitle":
+								@ScreenHeader("Profile & Preferences", "Your profile, home memberships, and personal preferences.")
+							case "title-only":
+								@ScreenHeader("Profile & Preferences", "")
+							default:
+								@ScreenHeader("Family home and upstairs garden workshop preferences", "Your profile, home memberships, and personal preferences for the family home and upstairs garden workshop overlooking the neighborhood.")
+						}
 					case "device-card":
 						<ul class="device-list">
 							@AppDeviceCard(galleryDemoDevice(example.ID))

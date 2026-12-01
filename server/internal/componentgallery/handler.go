@@ -23,6 +23,7 @@ var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 		Items: []webui.ComponentGalleryNavigationItem{
 			{ID: "sidebar", Name: "Sidebar", Path: "/dev/components/sidebar"},
 			{ID: "topbar", Name: "Topbar", Path: "/dev/components/topbar"},
+			{ID: "screen-header", Name: "ScreenHeader", Path: "/dev/components/screen-header"},
 		},
 	},
 	{

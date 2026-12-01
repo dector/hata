@@ -26,6 +26,11 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("long-names", "Long names", "Long house and account names in the desktop layout.")
 		add("mobile-long-names", "Mobile · long names", "Long labels in a phone-width viewport.")
 		add("no-navigation", "Without section navigation", "House and account controls without center tabs.")
+	case "screen-header":
+		add("title-subtitle", "Title and subtitle", "Page heading and supporting text using the shared production header.")
+		add("title-only", "Title only", "An empty subtitle preserves the production header markup.")
+		add("long-text", "Long title and subtitle", "Long page heading and supporting text wrapping without truncation.")
+		add("narrow", "Narrow", "Long title and subtitle in a compact container and phone-width viewport.")
 	case "device-card":
 		add("on", "Light on", "Online light with brightness controls.")
 		add("off", "Light off", "Online light switched off.")
