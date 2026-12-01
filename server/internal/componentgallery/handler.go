@@ -19,15 +19,25 @@ type houseSelectorExample struct {
 
 var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 	{
-		Name: "Components",
+		Name: "Navigation",
 		Items: []webui.ComponentGalleryNavigationItem{
 			{ID: "house-selector", Name: "HouseSelector", Path: "/dev/components/house-selector"},
-			{ID: "device-card", Name: "DeviceCard", Path: "/dev/components/device-card"},
-			{ID: "weather-card", Name: "WeatherCard", Path: "/dev/components/weather-card"},
-			{ID: "shopping-list-card", Name: "ShoppingListCard", Path: "/dev/components/shopping-list-card"},
 			{ID: "account-link", Name: "AccountLink", Path: "/dev/components/account-link"},
 			{ID: "section-navigation", Name: "SectionNavigation", Path: "/dev/components/section-navigation"},
+		},
+	},
+	{
+		Name: "Devices",
+		Items: []webui.ComponentGalleryNavigationItem{
+			{ID: "device-card", Name: "DeviceCard", Path: "/dev/components/device-card"},
 			{ID: "light-dialog", Name: "LightDialog", Path: "/dev/components/light-dialog"},
+		},
+	},
+	{
+		Name: "Dashboard",
+		Items: []webui.ComponentGalleryNavigationItem{
+			{ID: "weather-card", Name: "WeatherCard", Path: "/dev/components/weather-card"},
+			{ID: "shopping-list-card", Name: "ShoppingListCard", Path: "/dev/components/shopping-list-card"},
 			{ID: "rooms-card", Name: "RoomsCard", Path: "/dev/components/rooms-card"},
 		},
 	},
