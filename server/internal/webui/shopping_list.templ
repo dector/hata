@@ -4,6 +4,8 @@ css shoppingListScreenStyle() {
 	display: grid;
 	gap: var(--space-6);
 	min-width: 0;
+	max-width: 52rem;
+	margin: 0 auto;
 }
 
 css shoppingListMetaStyle() {
@@ -16,7 +18,6 @@ css shoppingListAddFormStyle() {
 	gap: 0.5rem;
 	align-items: center;
 }
-
 
 css shoppingListItemsStyle() {
 	display: grid;
@@ -74,80 +75,139 @@ css shoppingListIconFormStyle() {
 }
 
 templ ShoppingListPage(data ShoppingListPageData) {
-	@WebPage(data.List.Name + " · Hata") {
-		@HouseSelector(data.HeaderHouses, data.ActiveHouseID, data.PageURL)
-		@UserBadge(data.DisplayName)
-		<main>
-			<div class={ "sl-screen material-screen material-workspace material-controls", shoppingListScreenStyle() }>
+	@AppLayout(AppLayoutData{
+		DocumentTitle:      data.List.Name + " · Hata",
+		DisplayName:        data.DisplayName,
+		HeaderHouses:       data.HeaderHouses,
+		ActiveHouseID:      data.ActiveHouseID,
+		SelectorReturnPath: data.PageURL,
+		ActiveNavigation:   AppLayoutNavigationShopping,
+	}) {
+		<div class={ "sl-screen material-workspace material-controls", shoppingListScreenStyle() }>
+			<header class="sl-header">
+				<p class="sl-eyebrow">House essentials</p>
 				@ScreenHeader(data.List.Name, "Shopping list")
-				if data.CanManageHouse {
-					<p class={ shoppingListMetaStyle() }>{ data.House.DisplayName } · changes are saved automatically</p>
-				} else {
-					<p class={ shoppingListMetaStyle() }>{ data.House.DisplayName } · read-only</p>
-				}
-				<div class={ deviceActionsRowStyle() }>
-					<a href="/app">Back to app</a>
-				</div>
-				if data.CanManageHouse {
-					<form class={ "material-panel", shoppingListAddFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemsPath(data.List.ID), data.House.ID)) }>
-						<input type="text" name="name" placeholder="Add an item" aria-label="New shopping item" autocomplete="off" required/>
-						<button class={ "sl-add-button material-icon-button" } type="submit" aria-label="Add item" title="Add">
-							@addShoppingItemIcon()
-						</button>
-					</form>
-				}
-				if len(data.Items) == 0 {
-					<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No items in this shopping list.</p>
-				} else {
-					<ul class={ shoppingListItemsStyle() }>
-						for _, item := range data.Items {
-							<li class={ shoppingListItemStyle() }>
-								if data.CanManageHouse {
-									<form class={ shoppingListIconFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemCheckPath(data.List.ID, item.ID), data.House.ID)) }>
-										if item.Checked {
-											<input type="hidden" name="checked" value="false"/>
-											<button class={ shoppingListCheckButtonStyle() } type="submit" aria-label="Mark item not done">✓</button>
-										} else {
-											<input type="hidden" name="checked" value="true"/>
-											<button class={ shoppingListCheckButtonStyle() } type="submit" aria-label="Mark item done"></button>
-										}
+			</header>
+			if data.CanManageHouse {
+				<p class={ shoppingListMetaStyle() }>{ data.House.DisplayName } · changes are saved automatically</p>
+			} else {
+				<p class={ shoppingListMetaStyle() }>{ data.House.DisplayName } · read-only</p>
+			}
+			if data.CanManageHouse {
+				<form class={ "material-panel", shoppingListAddFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemsPath(data.List.ID), data.House.ID)) }>
+					<input type="text" name="name" placeholder="Add an item" aria-label="New shopping item" autocomplete="off" required/>
+					<button class={ "sl-add-button material-icon-button" } type="submit" aria-label="Add item" title="Add">
+						@addShoppingItemIcon()
+					</button>
+				</form>
+			}
+			if len(data.Items) == 0 {
+				<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No items in this shopping list.</p>
+			} else {
+				<ul class={ shoppingListItemsStyle() }>
+					for _, item := range data.Items {
+						<li class={ shoppingListItemStyle() }>
+							if data.CanManageHouse {
+								<form class={ shoppingListIconFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemCheckPath(data.List.ID, item.ID), data.House.ID)) }>
+									if item.Checked {
+										<input type="hidden" name="checked" value="false"/>
+										<button class={ shoppingListCheckButtonStyle() } type="submit" aria-label="Mark item not done">✓</button>
+									} else {
+										<input type="hidden" name="checked" value="true"/>
+										<button class={ shoppingListCheckButtonStyle() } type="submit" aria-label="Mark item done"></button>
+									}
+								</form>
+							} else {
+								<span class={ shoppingListCheckButtonStyle() } aria-hidden="true">
+									if item.Checked {
+										<span>✓</span>
+									}
+								</span>
+							}
+							if item.Checked {
+								<span class={ shoppingListItemNameStyle(), shoppingListItemCheckedStyle() }>{ item.Name }</span>
+							} else {
+								<span class={ shoppingListItemNameStyle() }>{ item.Name }</span>
+							}
+							if data.CanManageHouse {
+								<div class={ shoppingListActionsStyle() }>
+									<form class={ "sl-rename-form", shoppingListIconFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemRenamePath(data.List.ID, item.ID), data.House.ID)) } data-current-name={ item.Name }>
+										<input type="hidden" name="name" value={ item.Name }/>
+										<button class="material-icon-button" type="submit" aria-label="Rename item">
+											<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>
+										</button>
 									</form>
-								} else {
-									<span class={ shoppingListCheckButtonStyle() } aria-hidden="true">
-										if item.Checked {
-											<span>✓</span>
-										}
-									</span>
-								}
-								if item.Checked {
-									<span class={ shoppingListItemNameStyle(), shoppingListItemCheckedStyle() }>{ item.Name }</span>
-								} else {
-									<span class={ shoppingListItemNameStyle() }>{ item.Name }</span>
-								}
-								if data.CanManageHouse {
-									<div class={ shoppingListActionsStyle() }>
-										<form class={ "sl-rename-form", shoppingListIconFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemRenamePath(data.List.ID, item.ID), data.House.ID)) } data-current-name={ item.Name }>
-											<input type="hidden" name="name" value={ item.Name }/>
-											<button class="material-icon-button" type="submit" aria-label="Rename item">
-												<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z"></path></svg>
-											</button>
-										</form>
-										<form class={ "sl-delete-form", shoppingListIconFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemDeletePath(data.List.ID, item.ID), data.House.ID)) } data-current-name={ item.Name }>
-											<button class="material-icon-button material-danger" type="submit" aria-label="Remove item">
-												<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"></path></svg>
-											</button>
-										</form>
-									</div>
-								}
-							</li>
-						}
-					</ul>
-				}
-			</div>
-		</main>
+									<form class={ "sl-delete-form", shoppingListIconFormStyle() } method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemDeletePath(data.List.ID, item.ID), data.House.ID)) } data-current-name={ item.Name }>
+										<button class="material-icon-button material-danger" type="submit" aria-label="Remove item">
+											<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"></path></svg>
+										</button>
+									</form>
+								</div>
+							}
+						</li>
+					}
+				</ul>
+			}
+		</div>
 		<style>
-			.sl-screen .screen-header { margin-bottom: 0; }
-			.sl-screen > p { overflow-wrap: anywhere; }
+			.sl-screen .screen-header {
+				margin-bottom: 0;
+			}
+			.sl-screen .screen-header h1 {
+				overflow-wrap: anywhere;
+			}
+			.sl-screen > p {
+				overflow-wrap: anywhere;
+			}
+			.sl-header {
+				display: grid;
+				gap: var(--space-2);
+			}
+			.sl-eyebrow {
+				margin: 0;
+				color: var(--accent);
+				font-size: var(--font-size-small);
+				letter-spacing: 0.12em;
+				text-transform: uppercase;
+			}
+			.sl-screen form {
+				margin: 0;
+			}
+			.sl-screen input:not([type="hidden"]) {
+				flex: 1 1 0;
+				width: 100%;
+				color: var(--text);
+				border: 1px solid var(--border);
+			}
+			.sl-screen input::placeholder {
+				color: var(--muted);
+			}
+			.sl-screen .sl-add-button {
+				background: var(--primary-container);
+				border-color: var(--accent-border);
+			}
+			.sl-screen .sl-add-button:hover {
+				background: var(--accent-surface);
+			}
+			.sl-screen
+				li
+				button:not(.material-icon-button)[aria-label="Mark item not done"] {
+				background: var(--primary-container);
+				border-color: var(--accent-border);
+			}
+			.sl-screen li button:not(.material-icon-button):hover {
+				background: var(--primary-container);
+			}
+			.sl-screen li button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
+			}
+			.sl-screen > p:last-child {
+				padding: var(--space-6);
+				border: 1px dashed var(--border);
+				border-radius: var(--radius-card);
+				color: var(--muted);
+			}
 			.sl-screen li button:not(.material-icon-button) {
 				padding: 0;
 				border: 1px solid var(--border);
@@ -156,16 +216,22 @@ templ ShoppingListPage(data ShoppingListPageData) {
 				color: var(--accent);
 			}
 			@media (max-width: 30rem) {
-				.sl-screen li { flex-wrap: wrap; }
-				.sl-screen li > div { margin-left: auto; }
-				.sl-screen .material-panel { padding: var(--space-4); }
+				.sl-screen li {
+					flex-wrap: wrap;
+				}
+				.sl-screen li > div {
+					margin-left: auto;
+				}
+				.sl-screen .material-panel {
+					padding: var(--space-4);
+				}
 			}
 		</style>
 		<script>
-			document.querySelectorAll('.sl-rename-form').forEach((form) => {
-				form.addEventListener('submit', (event) => {
-					const currentName = form.dataset.currentName || '';
-					const nextName = prompt('New item name:', currentName);
+			document.querySelectorAll(".sl-rename-form").forEach((form) => {
+				form.addEventListener("submit", (event) => {
+					const currentName = form.dataset.currentName || "";
+					const nextName = prompt("New item name:", currentName);
 					if (nextName === null) {
 						event.preventDefault();
 						return;
@@ -178,9 +244,9 @@ templ ShoppingListPage(data ShoppingListPageData) {
 					form.querySelector('input[name="name"]').value = trimmed;
 				});
 			});
-			document.querySelectorAll('.sl-delete-form').forEach((form) => {
-				form.addEventListener('submit', (event) => {
-					const currentName = form.dataset.currentName || 'this item';
+			document.querySelectorAll(".sl-delete-form").forEach((form) => {
+				form.addEventListener("submit", (event) => {
+					const currentName = form.dataset.currentName || "this item";
 					if (!confirm(`Remove ${currentName}?`)) {
 						event.preventDefault();
 					}
