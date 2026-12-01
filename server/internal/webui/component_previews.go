@@ -19,18 +19,15 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("shopping", "Shopping active", "Shopping List is the current page.")
 		add("settings", "Settings active", "House settings is the current page.")
 		add("no-house", "No house selected", "Only Home and account settings are available.")
-		add("mobile", "Mobile", "Compact brand and settings link; desktop navigation is hidden.")
 	case "topbar":
 		add("desktop", "Desktop", "House selector, section navigation, and account link together.")
-		add("mobile", "Mobile", "House and account controls above the section navigation.")
 		add("long-names", "Long names", "Long house and account names in the desktop layout.")
-		add("mobile-long-names", "Mobile · long names", "Long labels in a phone-width viewport.")
 		add("no-navigation", "Without section navigation", "House and account controls without center tabs.")
 	case "screen-header":
 		add("title-subtitle", "Title and subtitle", "Page heading and supporting text using the shared production header.")
 		add("title-only", "Title only", "An empty subtitle preserves the production header markup.")
 		add("long-text", "Long title and subtitle", "Long page heading and supporting text wrapping without truncation.")
-		add("narrow", "Narrow", "Long title and subtitle in a compact container and phone-width viewport.")
+		add("narrow", "Narrow", "Long title and subtitle in a compact container.")
 	case "device-card":
 		add("on", "Light on", "Online light with brightness controls.")
 		add("off", "Light off", "Online light switched off.")
@@ -89,11 +86,11 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("all-completed", "All completed", "Nothing left to buy; completed items can be cleared locally.")
 		add("read-only", "Read only", "Progress remains visible without a clear action.")
 		add("long-text", "Long text", "Long list and household names wrap without truncation.")
-		add("narrow", "Narrow", "Long names and progress in a phone-width viewport.")
+		add("narrow", "Narrow", "Long names and progress in a compact container.")
 	case "shopping-add-item-form":
 		add("empty", "Empty", "Blank item name and quantity one; native validation and local-only submission.")
 		add("long-text", "Long text", "Long grocery item name in the real text input.")
-		add("narrow", "Narrow", "Long item name and add controls in a phone-width viewport.")
+		add("narrow", "Narrow", "Long item name and add controls in a compact container.")
 		add("read-only", "Read only", "Members without management permission have no add-item form.")
 	case "shopping-item-row":
 		add("unchecked", "Unchecked", "Editable item with local quantity, check, rename, and remove actions.")
@@ -101,7 +98,7 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("read-only", "Read only", "Unchecked item without management forms.")
 		add("read-only-checked", "Read only · checked", "Completed item without management forms.")
 		add("long-name", "Long name", "Long item name wrapping without changing the controls.")
-		add("narrow", "Narrow", "Long item name and actions in a phone-width viewport.")
+		add("narrow", "Narrow", "Long item name and actions in a compact container.")
 		add("error", "Quantity save error", "Simulated failed quantity save restores the previous quantity and reports the production message.")
 		add("unconfirmed", "Quantity recovery error", "Unconfirmed quantity leaves quantity controls blocked until reload.")
 	case "shopping-list-card":
@@ -185,7 +182,7 @@ func galleryDemoShell(exampleID string) AppLayoutData {
 	case "no-house":
 		data.ActiveHouseID = ""
 		data.HeaderHouses = nil
-	case "long-names", "mobile-long-names":
+	case "long-names":
 		data.DisplayName = "Alexandra Montgomery-Wellington"
 		data.HeaderHouses[0].DisplayName = "Our family home with a very long household name"
 	case "no-navigation":
