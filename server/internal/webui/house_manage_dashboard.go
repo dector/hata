@@ -2,6 +2,10 @@ package webui
 
 import "strconv"
 
+func houseManageScanPath(houseID string) string {
+	return houseManagePath(houseID) + "?tab=scan"
+}
+
 func manageDeviceCount(devices []AppDeviceData, filter string) int {
 	count := 0
 	for _, device := range devices {

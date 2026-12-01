@@ -1,0 +1,86 @@
+package webui
+
+templ houseManageScanStyles() {
+	<style>
+		.manage-tab-content { display: grid; gap: var(--space-6); min-width: 0; }
+		.manage-add-device { padding: .65rem 1.1rem; border-radius: 999px; background: var(--accent); color: var(--primary-container); text-decoration: none; font-weight: var(--font-weight-semibold); }
+		.manage-add-device:hover { filter: brightness(1.1); }
+		.manage-scan-actions, .manage-scan-protocols { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+		.manage-scan-actions button { border-radius: 999px; }
+		.manage-scan-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-5, 1.25rem); padding: var(--space-6); border-radius: var(--radius-card); background: var(--surface); border: 1px solid var(--border); }
+		.manage-scan-status { display: flex; align-items: center; gap: var(--space-4); min-width: 0; flex: 1 1 22rem; }
+		.manage-scan-symbol { display: grid; place-items: center; flex: 0 0 3.5rem; height: 3.5rem; border-radius: 50%; color: var(--accent); background: var(--primary-container); }
+		.manage-scan-symbol svg { width: 1.75rem; height: 1.75rem; }
+		.manage-scan-banner:has([data-state="scanning"]) .manage-scan-symbol { animation: discovery-pulse 1.6s ease-in-out infinite; }
+		@keyframes discovery-pulse { 50% { box-shadow: 0 0 0 .65rem var(--primary-container); } }
+		@media (prefers-reduced-motion: reduce) { .manage-scan-banner:has([data-state="scanning"]) .manage-scan-symbol { animation: none; } }
+		.manage-scan-status h2 { margin: var(--space-2) 0; font-size: 1.2rem; }
+		.manage-scan-status p { margin: 0; color: var(--muted); }
+		.manage-scan-status .manage-breadcrumb { color: var(--accent); }
+		.manage-scan-protocols span { padding: .5rem .85rem; border-radius: 999px; background: var(--surface-high); font-size: var(--font-size-small); }
+		.manage-scan-protocols [aria-disabled="true"] { opacity: .45; }
+		.house-settings-screen #device-discovery-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-4); }
+		.house-settings-screen #device-discovery-results li { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-6); border-radius: var(--radius-card); gap: var(--space-4); }
+		.discovery-card-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+		.discovery-card-signal { color: var(--muted); font-size: var(--font-size-caption); }
+		.discovery-card-name { margin: 0; font-size: 1.15rem; }
+		.discovery-card-meta { display: grid; gap: var(--space-2); color: var(--muted); font-size: var(--font-size-small); }
+		.house-settings-screen #device-discovery-results .discovery-result-form { display: block; margin: auto 0 0; }
+		.discovery-result-form button { width: 100%; border-radius: 999px; }
+		.manage-scan-help { padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+		.manage-scan-help h2 { margin: 0 0 var(--space-2); font-size: 1.3rem; }
+		.manage-scan-help p { color: var(--muted); }
+		.manage-scan-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--space-3); margin: var(--space-4) 0; padding: 0; list-style: none; }
+		.manage-scan-tips li { padding: var(--space-4); border-radius: var(--radius-medium); background: var(--surface-high); }
+		@media (max-width: 64rem) {
+			.dashboard-topbar .dashboard-management-tabs { display: flex; grid-column: 1 / -1; grid-row: 2; justify-self: center; margin-bottom: var(--space-3); }
+		}
+	</style>
+}
+
+templ houseManageScanHeader() {
+	<div class="manage-dashboard-heading">
+		<div>
+			<span class="manage-breadcrumb">Smart Home / Devices / Add Device</span>
+			<h1>Add a New Device</h1>
+			<p>Scan your configured local networks for WiZ devices.</p>
+		</div>
+		<div class="manage-scan-actions">
+			<button type="button" disabled title="Manual setup is not available">Manual Setup</button>
+			<button id="device-scan-button" type="button">Scan</button>
+		</div>
+	</div>
+	<section class="manage-scan-banner" aria-label="Discovery status">
+		<div class="manage-scan-status">
+			<span class="manage-scan-symbol" aria-hidden="true">@dashboardBuildingIcon()</span>
+			<div>
+				<span class="manage-breadcrumb">Device Discovery</span>
+				<h2 id="device-discovery-status" role="status" aria-live="polite">Ready to scan</h2>
+				<p>Keep your device powered on and connected to a network reachable by the server.</p>
+			</div>
+		</div>
+		<div class="manage-scan-protocols" aria-label="Discovery protocols">
+			<span>WiZ / Local network</span>
+			<span aria-disabled="true" title="Not supported">Matter / Thread: --</span>
+			<span aria-disabled="true" title="Not supported">Zigbee: --</span>
+		</div>
+	</section>
+	<section class={ houseManageSectionStyle() } aria-label="Discovered devices">
+		<div class={ houseManageSectionHeaderStyle() }>
+			<h2 class={ appFlushBlockStyle() }>Discovered Devices</h2>
+			<span id="device-discovery-count" class={ discoveryStatusStyle() }>0 found</span>
+		</div>
+		<p id="device-discovery-empty" class={ appFlushBlockStyle(), discoveryStatusStyle() }>Devices will appear here as they are found.</p>
+		<ul id="device-discovery-results" class={ discoveryResultsStyle() }></ul>
+	</section>
+	<section class="manage-scan-help">
+		<h2>Can't find your device?</h2>
+		<p>Check these steps, then rescan your networks.</p>
+		<ul class="manage-scan-tips">
+			<li>Ensure your WiZ device is powered on and connected to Wi-Fi.</li>
+			<li>Check that the server can reach the device's network.</li>
+			<li>Check the discovery networks configured below.</li>
+		</ul>
+		<button type="button" disabled title="QR code setup is not available">Scan QR Code</button>
+	</section>
+}

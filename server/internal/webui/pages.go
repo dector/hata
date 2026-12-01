@@ -92,6 +92,7 @@ type LightPresetData struct {
 }
 
 type HouseManagePageData struct {
+	Scan                     bool
 	DisplayName              string
 	House                    AppHouseData
 	HeaderHouses             []AppHouseData

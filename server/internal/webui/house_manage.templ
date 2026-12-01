@@ -397,10 +397,14 @@ templ HouseManagePage(data HouseManagePageData) {
 		ActiveHouseID:              data.ActiveHouseID,
 		SelectorReturnPathForHouse: houseManagePath,
 		ActiveNavigation:           AppLayoutNavigationSettings,
+		ManagementTabs:             true,
+		ManagementScan:             data.Scan,
 	}) {
 		<div class="house-settings-screen material-workspace material-controls">
 			@houseManagePageStyles()
 			@houseManageDashboardStyles()
+			@houseManageScanStyles()
+			<div class="manage-tab-content" hidden?={ data.Scan }>
 			<div class="manage-dashboard-heading">
 				<div>
 					<span class="manage-breadcrumb">Smart Home / Management</span>
@@ -414,7 +418,7 @@ templ HouseManagePage(data HouseManagePageData) {
 			<section class={ houseManageSectionStyle() } aria-label="Connected devices" data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
 				<div class={ houseManageSectionHeaderStyle() }>
 					@houseManageStatusFilters(data.House.Devices)
-					<button id="device-add-button" type="button" aria-expanded="false" aria-controls="device-add-panel">+ Add device</button>
+					<a id="device-add-button" class="manage-add-device" href={ templ.SafeURL(houseManageScanPath(data.House.ID)) }>+ Add device</a>
 				</div>
 				<nav class="manage-room-filters" aria-label="Room filter">
 					<button type="button" aria-pressed="true">All Devices</button>
@@ -422,17 +426,6 @@ templ HouseManagePage(data HouseManagePageData) {
 					<button type="button" disabled title="Device categories are not available">Climate &amp; Sensors</button>
 					<button type="button" disabled title="Device categories are not available">Security</button>
 				</nav>
-
-				<div id="device-add-panel" class={ houseManageAddPanelStyle() } hidden>
-					<div class="house-discovery-heading">
-						<strong>Discover devices</strong>
-						<button id="device-discovery-close" class="material-icon-button" type="button" aria-label="Close discovery panel">×</button>
-					</div>
-					<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Scan your configured networks, then add a device from the results.</p>
-					<button id="device-scan-button" type="button">Start scan</button>
-					<p id="device-discovery-status" class={ appFlushBlockStyle(), discoveryStatusStyle() } role="status" aria-live="polite"></p>
-					<ul id="device-discovery-results" class={ discoveryResultsStyle() }></ul>
-				</div>
 
 				if len(data.House.Devices) == 0 {
 					<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
@@ -448,7 +441,11 @@ templ HouseManagePage(data HouseManagePageData) {
 			</section>
 
 			@houseManageEnergySummary(data.House.Devices)
+			</div>
+			</div>
 
+			<div id="manage-scan" class="manage-tab-content" hidden?={ !data.Scan } data-scan-active={ fmt.Sprint(data.Scan) }>
+			@houseManageScanHeader()
 			<details class="material-panel house-settings-networks">
 				<summary>
 					<span>Discovery networks</span>
@@ -528,8 +525,6 @@ templ HouseManagePage(data HouseManagePageData) {
 			</div>
 			<script>
 				(() => {
-					const addButton = document.getElementById('device-add-button');
-					const panel = document.getElementById('device-add-panel');
 					const scanButton = document.getElementById('device-scan-button');
 					const status = document.getElementById('device-discovery-status');
 					const results = document.getElementById('device-discovery-results');
@@ -578,16 +573,6 @@ templ HouseManagePage(data HouseManagePageData) {
 								pending = false;
 							}
 						});
-					});
-
-					addButton?.addEventListener('click', () => {
-						panel.hidden = !panel.hidden;
-						addButton.setAttribute('aria-expanded', String(!panel.hidden));
-					});
-					document.getElementById('device-discovery-close')?.addEventListener('click', () => {
-						panel.hidden = true;
-						addButton.setAttribute('aria-expanded', 'false');
-						addButton.focus();
 					});
 
 					const actionMenus = document.querySelectorAll('.house-device-actions');
@@ -657,6 +642,10 @@ templ HouseManagePage(data HouseManagePageData) {
 							source.close();
 						}
 						results.replaceChildren();
+						document.getElementById('device-discovery-count').textContent = '0 found';
+						const empty = document.getElementById('device-discovery-empty');
+						empty.hidden = false;
+						empty.textContent = 'Devices will appear here as they are found.';
 						status.dataset.state = 'scanning';
 						status.textContent = 'Starting discovery…';
 						scanButton.disabled = true;
@@ -676,24 +665,50 @@ templ HouseManagePage(data HouseManagePageData) {
 						source.addEventListener('device', (event) => {
 							const device = JSON.parse(event.data);
 							const item = document.createElement('li');
-							const label = document.createElement('span');
-							label.textContent = `[${device.integration}] ${device.name || 'Unnamed device'} at ${device.ip}`;
-							item.append(label);
+							const heading = document.createElement('div');
+							heading.className = 'discovery-card-heading';
+							const icon = document.createElement('span');
+							icon.className = 'manage-card-icon';
+							icon.setAttribute('aria-hidden', 'true');
+							icon.textContent = 'WiZ';
+							const signal = document.createElement('span');
+							signal.className = 'discovery-card-signal';
+							signal.textContent = 'Signal: --';
+							heading.append(icon, signal);
+							const name = document.createElement('h3');
+							name.className = 'discovery-card-name';
+							name.textContent = device.name || 'Unnamed device';
+							const meta = document.createElement('div');
+							meta.className = 'discovery-card-meta';
+							const integration = document.createElement('span');
+							integration.textContent = device.integration || '--';
+							const address = document.createElement('span');
+							address.className = 'house-device-address';
+							address.textContent = 'IP ' + (device.ip || '--');
+							meta.append(integration, address);
+							item.append(heading, name, meta);
 
 							if (device.ipChanged && device.updateUrl) {
 								const existing = document.createElement('span');
-								existing.textContent = ` · matches ${device.existingDeviceName || device.existingDeviceId}; IP changed ${device.existingIp} → ${device.ip}`;
+								existing.textContent = `Matches ${device.existingDeviceName || device.existingDeviceId}; IP changed ${device.existingIp} → ${device.ip}`;
 								item.append(existing);
 								item.append(deviceDiscoveryForm(device.updateUrl, 'Update', {integration: device.integration, ip: device.ip, mac: device.mac || '', state: device.state || ''}));
 							} else if (device.inHouse) {
 								const existing = document.createElement('span');
-								existing.textContent = ' · already in this house';
+								existing.textContent = 'Already in this house';
 								item.append(existing);
+								const added = document.createElement('button');
+								added.type = 'button';
+								added.disabled = true;
+								added.textContent = 'Added';
+								item.append(added);
 							} else if (device.addUrl) {
 								item.append(deviceDiscoveryForm(device.addUrl, 'Add', {integration: device.integration, name: device.name || '', ip: device.ip, mac: device.mac || '', state: device.state || ''}));
 							}
 
 							results.append(item);
+							document.getElementById('device-discovery-empty').hidden = true;
+							document.getElementById('device-discovery-count').textContent = results.children.length + ' found';
 						});
 
 						source.addEventListener('done', (event) => {
@@ -703,8 +718,9 @@ templ HouseManagePage(data HouseManagePageData) {
 								? 'Scan complete. No devices found. Check your discovery networks and try again.'
 								: (event.data || 'Scan complete. Choose a device below to add it.');
 							scanButton.disabled = false;
-							scanButton.textContent = 'Scan again';
+							scanButton.textContent = 'Rescan';
 							results.setAttribute('aria-busy', 'false');
+							if (results.children.length === 0) document.getElementById('device-discovery-empty').textContent = 'No devices found. Check the tips and discovery networks below.';
 							source.close();
 						});
 
@@ -714,11 +730,13 @@ templ HouseManagePage(data HouseManagePageData) {
 								status.textContent = 'Scan interrupted. Check your connection and try again.';
 							}
 							scanButton.disabled = false;
-							scanButton.textContent = 'Scan again';
+							scanButton.textContent = 'Rescan';
 							results.setAttribute('aria-busy', 'false');
 							source?.close();
 						};
 					});
+					window.addEventListener('pagehide', () => source?.close());
+					if (document.getElementById('manage-scan').dataset.scanActive === 'true') scanButton.click();
 				})();
 			</script>
 		</div>

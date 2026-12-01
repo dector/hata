@@ -15,6 +15,8 @@ type AppLayoutData struct {
 	SelectorReturnPath         string
 	SelectorReturnPathForHouse func(string) string
 	ActiveNavigation           AppLayoutNavigation
+	ManagementTabs             bool
+	ManagementScan             bool
 }
 
 templ AppLayout(data AppLayoutData) {
@@ -72,14 +74,19 @@ templ AppLayout(data AppLayoutData) {
 					</span>
 				</div>
 			}
-			<nav class="dashboard-tabs" aria-label="Dashboard navigation">
-				<a
-					class={ templ.KV("dashboard-nav-active", data.ActiveNavigation == AppLayoutNavigationApp) }
-					href="/app"
-					if data.ActiveNavigation == AppLayoutNavigationApp {
-						aria-current="page"
-					}
-				>Overview</a>
+			<nav class={ "dashboard-tabs", templ.KV("dashboard-management-tabs", data.ManagementTabs) } aria-label="Dashboard navigation">
+				if data.ManagementTabs {
+					<a class={ templ.KV("dashboard-nav-active", !data.ManagementScan) } href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) } if !data.ManagementScan { aria-current="page" }>Overview</a>
+					<a class={ templ.KV("dashboard-nav-active", data.ManagementScan) } href={ templ.SafeURL(houseManageScanPath(data.ActiveHouseID)) } if data.ManagementScan { aria-current="page" }>Scan</a>
+				} else {
+					<a
+						class={ templ.KV("dashboard-nav-active", data.ActiveNavigation == AppLayoutNavigationApp) }
+						href="/app"
+						if data.ActiveNavigation == AppLayoutNavigationApp {
+							aria-current="page"
+						}
+					>Overview</a>
+				}
 			</nav>
 			<div class="dashboard-account">
 				@UserBadge(data.DisplayName)
