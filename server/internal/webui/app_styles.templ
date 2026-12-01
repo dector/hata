@@ -271,6 +271,12 @@ templ appPageStyles() {
 			color: var(--text);
 			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 		}
+		body:has(.app-shell):has(.dashboard-content) {
+			--dashboard-gutter: 1.5rem;
+		}
+		body:has(.app-shell) main:has(.dashboard-content) {
+			padding: 1.5rem;
+		}
 		.dashboard-content {
 			container-type: inline-size;
 		}
@@ -301,9 +307,28 @@ templ appPageStyles() {
 			font-size: var(--font-size-body);
 		}
 		.app-screen .device-list {
-			grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-			gap: var(--space-6);
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1rem;
 			align-items: start;
+		}
+		@container (min-width: 36rem) {
+			.app-screen .device-list {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+			.app-screen .dashboard-essential-list {
+				grid-template-columns: minmax(0, 1fr);
+			}
+		}
+		@container (min-width: 56rem) {
+			.app-screen .device-list {
+				grid-template-columns: repeat(6, minmax(0, 1fr));
+			}
+			.app-screen .dashboard-device-card {
+				grid-column: span 2;
+			}
+			.app-screen .dashboard-essential-list > li {
+				grid-column: span 3;
+			}
 		}
 		.app-screen a {
 			color: var(--text);
@@ -396,7 +421,7 @@ templ appPageStyles() {
 		.app-screen .dashboard-device-card {
 			min-width: 0;
 			min-height: 10.3125rem;
-			padding: 1.5rem;
+			padding: 1.25rem;
 			gap: 2rem;
 			border-color: transparent;
 			border-radius: 2.25rem;
@@ -515,26 +540,51 @@ templ appPageStyles() {
 		.app-screen .device-brightness input:disabled {
 			cursor: not-allowed;
 		}
-		@container (min-width: 42rem) {
-			.app-screen .weather-card {
-				grid-column: span 2;
-			}
-		}
 		.app-screen .weather-card {
 			container: weather-card / inline-size;
 			width: 100%;
-			max-width: 29.625rem;
 			min-width: 0;
 			color: var(--text);
 			grid-template-rows: auto auto;
 			align-content: space-between;
 			gap: 2rem;
 			min-height: 16.625rem;
-			padding: 1.875rem;
+			padding: 1.5rem;
 			border: 0;
 			border-radius: 2.25rem;
 			background: var(--surface);
 			box-shadow: none;
+		}
+		.app-screen .dashboard-rooms-card {
+			display: flex;
+			flex-direction: column;
+			min-width: 0;
+			min-height: 16.625rem;
+			padding: 1.5rem;
+			border-radius: 2.25rem;
+			box-shadow: none;
+		}
+		.dashboard-rooms-heading {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+		}
+		.dashboard-rooms-heading h2 {
+			margin: 0;
+			font-size: 1.25rem;
+			font-weight: var(--font-weight-medium);
+		}
+		.dashboard-rooms-heading > span {
+			color: var(--muted);
+			font-size: var(--font-size-small);
+		}
+		.dashboard-rooms-empty {
+			display: grid;
+			place-items: center;
+			flex: 1;
+			margin: 1rem 0 0;
+			color: var(--muted);
 		}
 		.weather-icon-tile {
 			display: grid;

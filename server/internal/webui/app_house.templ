@@ -13,23 +13,34 @@ templ AppHouseGrid(houses []AppHouseData) {
 }
 
 templ AppDeviceList(house AppHouseData) {
-	if !hasHouseCards(house) && len(house.Devices) == 0 {
-		<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
-	} else {
+	<ul class={ "device-list", "dashboard-essential-list", deviceListStyle() }>
+		for _, card := range house.Cards {
+			@card
+		}
+		@AppRoomsCard()
+	</ul>
+	if len(house.Devices) > 0 {
 		<ul class={ "device-list", deviceListStyle() }>
-			for _, card := range house.Cards {
-				@card
-			}
 			for _, device := range house.Devices {
 				@AppDeviceCard(device)
-				@AppLightDialog(device)
 			}
-			// Shopping lists are accessible from the sidebar instead of dashboard cards.
-			// for _, list := range house.ShoppingLists {
-			// 	@AppShoppingListCard(list)
-			// }
 		</ul>
+		for _, device := range house.Devices {
+			@AppLightDialog(device)
+		}
+	} else {
+		<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
 	}
+}
+
+templ AppRoomsCard() {
+	<li class="device-card dashboard-rooms-card">
+		<header class="dashboard-rooms-heading">
+			<h2>Rooms</h2>
+			<span>0 rooms</span>
+		</header>
+		<p class="dashboard-rooms-empty">No rooms yet</p>
+	</li>
 }
 
 templ weatherDetail(icon string, label string, value string) {
