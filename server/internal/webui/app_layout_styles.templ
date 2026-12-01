@@ -22,8 +22,9 @@ templ appLayoutStyles() {
 		}
 		@media (max-width: 64rem) {
 			.app-shell {
+				position: relative;
 				display: grid;
-				grid-template-columns: minmax(0, 1fr) auto;
+				grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 				align-content: start;
 				align-items: center;
 				gap: 0 .75rem;
