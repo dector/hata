@@ -49,6 +49,14 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("no-matches", "No matching results", "On selected with only off and offline devices; switch to All to recover.")
 		add("empty", "Empty device list", "Zero counts and the house empty message.")
 		add("narrow", "Narrow", "Wrapping filters and a local device list in a compact container.")
+	case "discovery-networks":
+		add("built-in", "Built-in networks", "Configured built-in ranges with no custom networks; expand the panel to inspect them.")
+		add("server-local", "Server-local fallback", "No built-in ranges configured; discovery uses server local networks, even with custom ranges present.")
+		add("custom", "Custom networks", "Labeled and unlabeled custom ranges; add and remove demo networks locally.")
+		add("empty", "Empty custom list", "Server-local fallback and no custom ranges; adding a demo network stays local.")
+		add("member", "Read-only member", "Built-in and custom ranges without add or remove controls.")
+		add("long-text", "Long text", "Long custom labels and IPv6 ranges wrapping in the panel.")
+		add("narrow", "Narrow", "Long labels, ranges, and the add form in a compact container.")
 	case "weather-card":
 		add("full", "Full weather", "All supported readings, including high, low and air quality.")
 		add("missing", "Missing readings", "Unavailable location and optional readings.")
@@ -271,6 +279,32 @@ func galleryDemoHomeMemberships(exampleID string) HomeMembershipsCardData {
 		card.Memberships[1].DisplayName = "A-very-long-unbroken-household-name-for-the-countryside-cabin"
 	}
 	return card
+}
+
+func galleryDemoDiscoveryNetworks(exampleID string) DiscoveryNetworksData {
+	data := DiscoveryNetworksData{
+		HouseID:                  "demo-home",
+		DefaultDiscoveryNetworks: []string{"192.0.2.0/24", "198.51.100.0/24"},
+		DiscoveryNetworks: []HouseDiscoveryNetworkData{
+			{ID: 1, CIDR: "203.0.113.0/24", Label: "Garden WiFi"},
+			{ID: 2, CIDR: "2001:db8:1::/64"},
+		},
+		CanManageHouse: exampleID != "member",
+	}
+	switch exampleID {
+	case "built-in":
+		data.DiscoveryNetworks = nil
+	case "server-local":
+		data.DefaultDiscoveryNetworks = nil
+	case "empty":
+		data.DefaultDiscoveryNetworks = nil
+		data.DiscoveryNetworks = nil
+	case "long-text", "narrow":
+		data.DiscoveryNetworks[0].Label = "Upstairs family apartment and garden workshop wireless network"
+		data.DiscoveryNetworks[1].Label = "A-very-long-unbroken-custom-network-label-for-the-countryside-cabin"
+		data.DiscoveryNetworks[1].CIDR = "2001:db8:1234:5678:abcd:ef01:2345:6789/128"
+	}
+	return data
 }
 
 func galleryDemoSections(exampleID string) []appSectionLink {

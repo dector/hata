@@ -1,0 +1,188 @@
+package webui
+
+import "fmt"
+
+type DiscoveryNetworksData struct {
+	HouseID                  string
+	DefaultDiscoveryNetworks []string
+	DiscoveryNetworks        []HouseDiscoveryNetworkData
+	CanManageHouse           bool
+}
+
+css houseManageInlineFormStyle() {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.75rem;
+}
+
+css houseManageNetworkListStyle() {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding-left: 0;
+	list-style: none;
+}
+
+css houseManageNetworkItemStyle() {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	min-width: 0;
+	padding: var(--space-4);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-medium);
+	background: var(--surface-high);
+}
+
+templ discoveryNetworksStyles() {
+	<style>
+		.house-settings-networks { min-width: 0; overflow-wrap: anywhere; }
+		.house-settings-networks > summary {
+			cursor: pointer;
+			font-weight: var(--font-weight-semibold);
+		}
+		.house-settings-networks > summary:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 4px;
+		}
+		.house-settings-networks > summary > span { margin-left: var(--space-2); }
+		.house-settings-networks > summary small {
+			float: right;
+			color: var(--muted);
+			font-weight: normal;
+		}
+		.house-settings-networks > .house-network-content {
+			display: grid;
+			gap: var(--space-4);
+			margin-top: var(--space-6);
+		}
+		.house-settings-networks form label {
+			display: grid;
+			gap: var(--space-2);
+			flex: 1 1 15rem;
+			min-width: 0;
+			flex-basis: 100%;
+		}
+		.house-settings-networks li > span { min-width: 0; }
+		.house-settings-networks h2 { font-size: 1.2rem; }
+		.house-network-group {
+			display: grid;
+			gap: var(--space-2);
+		}
+		.house-network-group h3 {
+			margin: 0;
+			color: var(--muted);
+			font-size: var(--font-size-caption);
+			font-weight: var(--font-weight-medium);
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+		.house-network-group li {
+			padding: var(--space-2) 0;
+			border: 0;
+			border-radius: 0;
+			background: transparent;
+		}
+		.house-network-group li + li { border-top: 1px solid var(--border); }
+		.house-network-cidr { font-family: ui-monospace, monospace; }
+		.house-network-add {
+			border-top: 1px solid var(--border);
+			padding-top: var(--space-4);
+		}
+		.house-network-add summary {
+			color: var(--accent);
+			cursor: pointer;
+			padding: var(--space-2) 0;
+		}
+		.house-network-add summary:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px;
+		}
+		.house-network-add form { margin-top: var(--space-4); }
+		.house-network-add small {
+			color: var(--muted);
+			font-size: var(--font-size-caption);
+			font-weight: normal;
+		}
+		.house-settings-networks .house-network-add form > button { width: 100%; }
+		@media (max-width: 42rem) {
+			.material-workspace .house-settings-networks { padding: var(--space-4); }
+		}
+	</style>
+}
+
+templ DiscoveryNetworks(data DiscoveryNetworksData) {
+	@discoveryNetworksStyles()
+	<details class="material-panel house-settings-networks" data-discovery-networks data-default-network-count={ fmt.Sprint(len(data.DefaultDiscoveryNetworks)) }>
+		<summary>
+			<span>Discovery networks</span>
+			<small data-network-summary>
+				if len(data.DefaultDiscoveryNetworks) == 0 {
+					Server local networks
+				} else {
+					{ fmt.Sprint(len(data.DefaultDiscoveryNetworks) + len(data.DiscoveryNetworks)) } configured
+				}
+			</small>
+		</summary>
+		<div class="house-network-content">
+			<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Network ranges checked during device discovery.</p>
+			<div class="house-network-group">
+				<h3>Built-in networks</h3>
+				<ul class={ houseManageNetworkListStyle() }>
+					if len(data.DefaultDiscoveryNetworks) == 0 {
+						<li class={ houseManageNetworkItemStyle() }><span>Server local networks</span></li>
+					} else {
+						for _, cidr := range data.DefaultDiscoveryNetworks {
+							<li class={ houseManageNetworkItemStyle() }><span class="house-network-cidr">{ cidr }</span></li>
+						}
+					}
+				</ul>
+			</div>
+			<div class="house-network-group">
+				<h3>Custom networks</h3>
+				<ul class={ houseManageNetworkListStyle() } data-custom-networks>
+					if len(data.DiscoveryNetworks) == 0 {
+						<li class={ houseManageNetworkItemStyle() } data-network-empty><span class={ deviceEmptyStyle() }>No custom networks.</span></li>
+					} else {
+						for _, network := range data.DiscoveryNetworks {
+							<li class={ houseManageNetworkItemStyle() }>
+								<span>
+									if network.Label != "" {
+										<strong>{ network.Label }</strong> · <span class="house-network-cidr">{ network.CIDR }</span>
+									} else {
+										<span class="house-network-cidr">{ network.CIDR }</span>
+									}
+								</span>
+								if data.CanManageHouse {
+									<form method="post" action={ houseDiscoveryNetworkDeletePath(data.HouseID, network.ID) } data-network-remove>
+										<button class="material-icon-button material-danger" type="submit" aria-label={ "Remove network " + network.CIDR } title="Remove network">@deleteIcon()</button>
+									</form>
+								}
+							</li>
+						}
+					}
+				</ul>
+			</div>
+			if data.CanManageHouse {
+				<details class="house-network-add">
+					<summary>Add network</summary>
+					<form class={ houseManageInlineFormStyle() } method="post" action={ houseDiscoveryNetworksPath(data.HouseID) } data-network-add>
+						<label for="discovery-network-cidr">CIDR
+							<input id="discovery-network-cidr" name="cidr" type="text" placeholder="192.168.1.0/24" aria-describedby="discovery-network-cidr-help" required/>
+							<small id="discovery-network-cidr-help">Example: 192.168.1.0/24 scans 192.168.1.*.</small>
+						</label>
+						<label for="discovery-network-label">Label
+							<input id="discovery-network-label" name="label" type="text" placeholder="Main WiFi"/>
+						</label>
+						<button type="submit">Add network</button>
+					</form>
+				</details>
+			} else {
+				<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Only house admins can change discovery networks.</p>
+			}
+		</div>
+	</details>
+}
