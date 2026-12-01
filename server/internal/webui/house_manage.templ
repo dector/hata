@@ -391,7 +391,7 @@ templ houseManagePageStyles() {
 
 templ HouseManagePage(data HouseManagePageData) {
 	@AppLayout(AppLayoutData{
-		DocumentTitle:              "House Settings · Hata",
+		DocumentTitle:              "Connected Devices · House Settings · Hata",
 		DisplayName:                data.DisplayName,
 		HeaderHouses:               data.HeaderHouses,
 		ActiveHouseID:              data.ActiveHouseID,
@@ -400,17 +400,28 @@ templ HouseManagePage(data HouseManagePageData) {
 	}) {
 		<div class="house-settings-screen material-workspace material-controls">
 			@houseManagePageStyles()
-			<div class="house-settings-heading">
-				@ScreenHeader("House Settings", "Manage devices and discovery networks.")
+			@houseManageDashboardStyles()
+			<div class="manage-dashboard-heading">
+				<div>
+					<span class="manage-breadcrumb">Smart Home / Management</span>
+					<h1>Connected Devices</h1>
+					<p>Monitor, control, and organize { fmt.Sprint(len(data.House.Devices)) } devices in { data.House.DisplayName }.</p>
+				</div>
 				<span class={ houseManageRoleBadgeStyle() }>{ data.House.Role }</span>
 			</div>
 
 			<div class="house-settings-columns">
-			<section class={ "material-panel", houseManageSectionStyle() } data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
+			<section class={ houseManageSectionStyle() } aria-label="Connected devices" data-discover-url={ houseManageDiscoverPath(data.House.ID) }>
 				<div class={ houseManageSectionHeaderStyle() }>
-					<h2 class={ appFlushBlockStyle() }>{ houseDevicesTitle(data.House) }</h2>
-					<button id="device-add-button" type="button" aria-expanded="false" aria-controls="device-add-panel">Discover devices</button>
+					@houseManageStatusFilters(data.House.Devices)
+					<button id="device-add-button" type="button" aria-expanded="false" aria-controls="device-add-panel">+ Add device</button>
 				</div>
+				<nav class="manage-room-filters" aria-label="Room filter">
+					<button type="button" aria-pressed="true">All Devices</button>
+					<button type="button" disabled title="Rooms are not configured">Rooms: --</button>
+					<button type="button" disabled title="Device categories are not available">Climate &amp; Sensors</button>
+					<button type="button" disabled title="Device categories are not available">Security</button>
+				</nav>
 
 				<div id="device-add-panel" class={ houseManageAddPanelStyle() } hidden>
 					<div class="house-discovery-heading">
@@ -426,46 +437,17 @@ templ HouseManagePage(data HouseManagePageData) {
 				if len(data.House.Devices) == 0 {
 					<p class={ appFlushBlockStyle(), deviceEmptyStyle() }>No devices in this house.</p>
 				} else {
-					<ul class={ "house-device-list", deviceListStyle() }>
+					<ul class="manage-device-grid">
 						for _, device := range data.House.Devices {
-							<li class={ houseManageDeviceCardStyle() }>
-								<div class={ houseManageDeviceInfoStyle() }>
-									<div class="house-device-heading">
-										<a class={ deviceNameStyle() } href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
-									</div>
-									<span class={ houseManageDeviceMetaStyle() }>
-										<span>{ device.IntegrationID }</span>
-										if device.IntegrationIP != "" {
-											<span class="house-device-address">{ device.IntegrationIP }</span>
-										}
-									</span>
-								</div>
-								<div class={ houseManageDeviceActionsStyle() }>
-									if device.Availability != "" {
-										<span class="house-device-status" data-availability={ device.Availability }>{ device.Availability }</span>
-									}
-									<details class="house-device-actions">
-										<summary aria-label={ "Actions for " + device.Name } title="Device actions">⋮</summary>
-										<div class="house-device-menu">
-											<a href={ templ.SafeURL(device.DetailsURL) }>@infoIcon() Info</a>
-											if data.CanManageHouse {
-												<form class="device-rename-form" method="post" action={ houseDeviceRenamePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
-													<input type="hidden" name="name"/>
-													<button type="submit" aria-label={ "Rename " + device.Name }>@editIcon() Rename</button>
-												</form>
-												<form class="device-delete-form" method="post" action={ houseDeviceDeletePath(data.House.ID, device.ID) } data-current-name={ device.Name }>
-													<button class="material-danger" type="submit" aria-label={ "Remove " + device.Name }>@deleteIcon() Remove</button>
-												</form>
-											}
-										</div>
-									</details>
-								</div>
-							</li>
+							@houseManageDashboardCard(device, data.CanManageHouse)
 						}
 					</ul>
+					<p id="manage-filter-empty" class={ appFlushBlockStyle(), deviceEmptyStyle() } role="status" hidden>No devices match this filter.</p>
 				}
 
 			</section>
+
+			@houseManageEnergySummary(data.House.Devices)
 
 			<details class="material-panel house-settings-networks">
 				<summary>
@@ -554,6 +536,49 @@ templ HouseManagePage(data HouseManagePageData) {
 					const section = document.querySelector('[data-discover-url]');
 					let source;
 					let completed = false;
+
+					const cards = [...document.querySelectorAll('[data-manage-device]')];
+					document.querySelectorAll('[data-manage-filter]').forEach((button) => {
+						button.addEventListener('click', () => {
+							const filter = button.dataset.manageFilter;
+							document.querySelectorAll('[data-manage-filter]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+							cards.forEach((card) => {
+								card.hidden = filter === 'on'
+									? card.dataset.state !== 'on' || card.dataset.availability !== 'online'
+									: filter === 'offline' && card.dataset.availability !== 'offline';
+							});
+							const empty = document.getElementById('manage-filter-empty');
+							if (empty) empty.hidden = cards.some((card) => !card.hidden);
+						});
+					});
+
+					document.querySelectorAll('[data-manage-control]').forEach((form) => {
+						let pending = false;
+						form.addEventListener('input', (event) => {
+							if (event.target.type === 'range') form.querySelector('output').textContent = event.target.value + '%';
+						});
+						form.addEventListener('change', () => form.requestSubmit());
+						form.addEventListener('submit', async (event) => {
+							event.preventDefault();
+							if (pending) return;
+							pending = true;
+							const body = new FormData(form);
+							const controls = [...form.querySelectorAll('button, input, select')];
+							controls.forEach((control) => control.disabled = true);
+							const error = form.closest('[data-manage-device]').querySelector('.manage-control-error');
+							error.hidden = true;
+							try {
+								const response = await fetch(form.action, { method: 'POST', body });
+								if (!response.ok || !response.redirected || new URL(response.url).pathname !== '/app') throw new Error('Command failed');
+								window.location.reload();
+							} catch {
+								error.textContent = 'Could not update device. Refresh to check its state, then try again.';
+								error.hidden = false;
+								controls.forEach((control) => control.disabled = false);
+								pending = false;
+							}
+						});
+					});
 
 					addButton?.addEventListener('click', () => {
 						panel.hidden = !panel.hidden;

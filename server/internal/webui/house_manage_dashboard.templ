@@ -1,0 +1,126 @@
+package webui
+
+import "fmt"
+
+templ houseManageDashboardStyles() {
+	<style>
+		.manage-dashboard-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); }
+		.manage-dashboard-heading h1 { margin: var(--space-2) 0; font-size: clamp(1.7rem, 3vw, 2.3rem); }
+		.manage-dashboard-heading p { margin: 0; color: var(--muted); }
+		.manage-breadcrumb { color: var(--muted); font-size: var(--font-size-caption); text-transform: uppercase; letter-spacing: .1em; }
+		.manage-filters, .manage-room-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+		.manage-filters button, .manage-room-filters button { border-radius: 999px; padding: .5rem .85rem; font-size: var(--font-size-small); }
+		.manage-filters button[aria-pressed="true"], .manage-room-filters button[aria-pressed="true"] { background: var(--primary-container); color: var(--accent); border-color: transparent; }
+		.house-settings-screen button:disabled, .house-settings-screen input:disabled, .house-settings-screen select:disabled { opacity: .45; cursor: not-allowed; }
+		.house-settings-screen .manage-device-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+		.manage-device-card { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5, 1.25rem); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); min-width: 0; }
+		.manage-card-heading { display: flex; align-items: start; gap: var(--space-3); }
+		.manage-card-icon { display: grid; place-items: center; flex: 0 0 2.75rem; height: 2.75rem; border-radius: var(--radius-medium); background: var(--surface-high); color: var(--muted); }
+		.manage-device-card[data-state="on"][data-availability="online"] .manage-card-icon { background: var(--primary-container); color: var(--accent); }
+		.manage-card-name { flex: 1; min-width: 0; display: grid; gap: var(--space-2); }
+		.manage-card-name a { color: var(--text); font-weight: var(--font-weight-semibold); text-decoration: none; }
+		.manage-card-name a:hover { color: var(--accent); }
+		.manage-device-card form { margin: 0; }
+		.manage-device-card .manage-power-switch { display: block; position: relative; width: 2.75rem; height: 1.5rem; min-height: 0; padding: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-high); }
+		.manage-power-switch span { position: absolute; top: .15rem; left: .15rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--muted); }
+		.manage-device-card .manage-power-switch[aria-checked="true"] { background: var(--accent); }
+		.manage-power-switch[aria-checked="true"] span { left: 1.4rem; background: var(--primary-container); }
+		.manage-light-control { display: grid; gap: var(--space-3); }
+		.manage-device-card .manage-light-control label { display: flex; align-items: center; justify-content: space-between; flex-basis: auto; color: var(--muted); font-size: var(--font-size-small); }
+		.manage-light-control output { color: var(--accent); }
+		.manage-device-card input[type="range"] { width: 100%; padding: 0; accent-color: var(--accent); }
+		.manage-device-card select { width: 100%; min-width: 0; }
+		.manage-card-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin: 0; padding: var(--space-3); background: var(--surface-high); border-radius: var(--radius-medium); }
+		.manage-card-facts div { min-width: 0; }
+		.manage-card-facts dt { color: var(--muted); font-size: var(--font-size-caption); }
+		.manage-card-facts dd { margin: var(--space-1) 0 0; font-size: var(--font-size-small); }
+		.manage-card-footer { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin-top: auto; color: var(--muted); font-size: var(--font-size-caption); }
+		.manage-card-footer > div:first-child { display: grid; gap: var(--space-1); min-width: 0; }
+		.manage-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-5, 1.25rem); padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); }
+		.manage-summary p { margin: var(--space-1) 0; color: var(--muted); font-size: var(--font-size-small); }
+		.manage-summary strong { font-size: 1.4rem; }
+		.manage-control-error { color: var(--danger); }
+	</style>
+}
+
+templ houseManageStatusFilters(devices []AppDeviceData) {
+	<div class="manage-filters" role="group" aria-label="Device status filter">
+		<button type="button" data-manage-filter="all" aria-pressed="true">All ({ fmt.Sprint(len(devices)) })</button>
+		<button type="button" data-manage-filter="on" aria-pressed="false">On ({ fmt.Sprint(manageDeviceCount(devices, "on")) })</button>
+		<button type="button" data-manage-filter="offline" aria-pressed="false">Offline ({ fmt.Sprint(manageDeviceCount(devices, "offline")) })</button>
+		<button type="button" disabled title="Battery data is not available">Low Battery (--)</button>
+	</div>
+}
+
+templ houseManageDashboardCard(device AppDeviceData, canManage bool) {
+	<li class="manage-device-card" data-manage-device data-state={ device.State } data-availability={ device.Availability }>
+		<div class="manage-card-heading">
+			<span class="manage-card-icon" aria-hidden="true">
+				if device.IsLight {
+					@lampIcon("")
+				} else {
+					@controlsIcon()
+				}
+			</span>
+			<div class="manage-card-name">
+				<a href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
+				<span class="house-device-status" data-availability={ device.Availability }>{ manageAvailabilityLabel(device) } · { manageStateLabel(device) }</span>
+			</div>
+			<form method="post" action={ templ.SafeURL(device.ToggleURL) } data-manage-control>
+				<button class="manage-power-switch" type="submit" role="switch" aria-checked={ fmt.Sprint(device.State == "on") } aria-label={ "Toggle " + device.Name } disabled?={ !device.IsLight || device.Availability != "online" }><span></span></button>
+			</form>
+		</div>
+		if device.IsLight {
+			<form class="manage-light-control" method="post" action={ templ.SafeURL(device.LightURL) } data-manage-control>
+				<label>Brightness <output>{ manageBrightnessLabel(device) }</output></label>
+				<input type="range" name="brightness" min="0" max="100" step="5" value={ lightBrightnessValue(device) } aria-label={ "Brightness for " + device.Name } disabled?={ device.Availability != "online" }/>
+			</form>
+			<form class="manage-light-control" method="post" action={ templ.SafeURL(device.LightURL) } data-manage-control>
+				<label>Color preset
+					<select name="colorPreset" aria-label={ "Color preset for " + device.Name } disabled?={ device.Availability != "online" }>
+						<option value="" disabled selected?={ device.LightColorPreset == nil }>--</option>
+						for _, preset := range device.LightPresets {
+							<option value={ preset.ID } selected?={ lightPresetChecked(device, preset.ID) }>{ preset.Label }</option>
+						}
+					</select>
+				</label>
+			</form>
+		} else {
+			<p class={ appFlushBlockStyle(), discoveryStatusStyle() }>Device controls: --</p>
+			<button type="button" disabled>Controls unavailable</button>
+		}
+		<dl class="manage-card-facts">
+			<div><dt>Room</dt><dd>--</dd></div>
+			<div><dt>Power</dt><dd>--</dd></div>
+			<div><dt>Battery</dt><dd>--</dd></div>
+			<div><dt>Last active</dt><dd>--</dd></div>
+		</dl>
+		<p class="manage-control-error" role="status" aria-live="polite" hidden></p>
+		<div class="manage-card-footer">
+			<div><span>{ device.IntegrationID }</span><span class="house-device-address">IP { manageAddressLabel(device) }</span></div>
+			<details class="house-device-actions">
+				<summary aria-label={ "Actions for " + device.Name } title="Device actions">⋮</summary>
+				<div class="house-device-menu">
+					<a href={ templ.SafeURL(device.DetailsURL) }>@infoIcon() Info</a>
+					if canManage {
+						<form class="device-rename-form" method="post" action={ houseDeviceRenamePath(device.HouseID, device.ID) } data-current-name={ device.Name }>
+							<input type="hidden" name="name"/>
+							<button type="submit" aria-label={ "Rename " + device.Name }>@editIcon() Rename</button>
+						</form>
+						<form class="device-delete-form" method="post" action={ houseDeviceDeletePath(device.HouseID, device.ID) } data-current-name={ device.Name }>
+							<button class="material-danger" type="submit" aria-label={ "Remove " + device.Name }>@deleteIcon() Remove</button>
+						</form>
+					}
+				</div>
+			</details>
+		</div>
+	</li>
+}
+
+templ houseManageEnergySummary(devices []AppDeviceData) {
+	<aside class="manage-summary" aria-label="Energy overview and device alerts">
+		<div><p>ENERGY CONSUMPTION TODAY</p><strong>-- kWh</strong><p>Estimated cost: -- · vs yesterday: --</p></div>
+		<div><strong>{ fmt.Sprint(manageDeviceCount(devices, "offline")) } devices offline</strong><p>Last updated: --</p></div>
+		<button type="button" disabled title="Device diagnostics are not available">Troubleshoot</button>
+	</aside>
+}
