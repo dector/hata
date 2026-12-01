@@ -30,6 +30,10 @@ type CurrentRequest struct {
 // Current describes provider-independent current weather.
 type Current struct {
 	Temperature     float64
+	FeelsLike       *float64
+	TemperatureHigh *float64
+	TemperatureLow  *float64
+	EuropeanAQI     *float64
 	TemperatureUnit string
 	ConditionCode   int
 	ConditionText   string

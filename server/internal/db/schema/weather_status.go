@@ -31,6 +31,22 @@ func (WeatherStatus) Fields() []ent.Field {
 			Comment("Foreign key to House"),
 		field.Float("temperature").
 			Comment("Current temperature"),
+		field.Float("feels_like").
+			Optional().
+			Nillable().
+			Comment("Apparent temperature in the current temperature unit"),
+		field.Float("temperature_high").
+			Optional().
+			Nillable().
+			Comment("Today's high temperature in the location timezone"),
+		field.Float("temperature_low").
+			Optional().
+			Nillable().
+			Comment("Today's low temperature in the location timezone"),
+		field.Float("european_aqi").
+			Optional().
+			Nillable().
+			Comment("Current European Air Quality Index"),
 		field.String("temperature_unit").
 			NotEmpty().
 			Comment("Temperature unit"),

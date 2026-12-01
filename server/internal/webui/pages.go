@@ -2,6 +2,7 @@ package webui
 
 import (
 	"encoding/json"
+	"math"
 	"net/url"
 	"strconv"
 	"strings"
@@ -62,6 +63,10 @@ type AppWeatherData struct {
 	HumidityPercent *float64
 	WindSpeed       *float64
 	WindSpeedUnit   string
+	FeelsLike       *float64
+	TemperatureHigh *float64
+	TemperatureLow  *float64
+	EuropeanAQI     *float64
 	UpdatedAt       time.Time
 }
 
@@ -181,8 +186,16 @@ func weatherIconPath(icon string) string {
 	}
 }
 
+func weatherTemperatureValueLabel(value float64) string {
+	rounded := math.Round(value*2) / 2
+	if rounded == 0 {
+		return "0"
+	}
+	return strconv.FormatFloat(rounded, 'f', -1, 64)
+}
+
 func weatherTemperatureLabel(weather AppWeatherData) string {
-	return strconv.FormatFloat(weather.Temperature, 'f', 1, 64) + " " + weatherTemperatureUnitLabel(weather)
+	return weatherTemperatureValueLabel(weather.Temperature) + " " + weatherTemperatureUnitLabel(weather)
 }
 
 func weatherTemperatureUnitLabel(weather AppWeatherData) string {
@@ -209,6 +222,46 @@ func weatherReadingLabel(value *float64, unit string) string {
 		return label + "%"
 	}
 	return label + " " + unit
+}
+
+func weatherOptionalTemperatureLabel(value *float64, weather AppWeatherData) string {
+	if value == nil {
+		return "--"
+	}
+	return weatherTemperatureValueLabel(*value) + weatherTemperatureUnitLabel(weather)
+}
+
+func weatherAQICategory(value *float64) string {
+	if value == nil {
+		return ""
+	}
+	switch {
+	case *value <= 20:
+		return "Good"
+	case *value <= 40:
+		return "Fair"
+	case *value <= 60:
+		return "Moderate"
+	case *value <= 80:
+		return "Poor"
+	case *value <= 100:
+		return "Very poor"
+	default:
+		return "Extremely poor"
+	}
+}
+
+func weatherAQITone(value *float64) string {
+	if value == nil {
+		return "weather-air-unknown"
+	}
+	if *value <= 40 {
+		return "weather-air-good"
+	}
+	if *value <= 60 {
+		return "weather-air-moderate"
+	}
+	return "weather-air-poor"
 }
 
 func weatherUpdatedLabel(weather AppWeatherData) string {

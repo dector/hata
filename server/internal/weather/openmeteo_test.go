@@ -12,6 +12,10 @@ import (
 
 func TestOpenMeteoProviderCurrentSuccessMetric(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/air-quality" {
+			_, _ = w.Write([]byte(`{}`))
+			return
+		}
 		if got := r.URL.Query().Get("latitude"); got != "52.2297" {
 			t.Fatalf("latitude query = %q", got)
 		}
@@ -44,6 +48,7 @@ func TestOpenMeteoProviderCurrentSuccessMetric(t *testing.T) {
 
 	provider := NewOpenMeteoProvider(server.Client())
 	provider.BaseURL = server.URL
+	provider.AirQualityBaseURL = server.URL + "/air-quality"
 
 	current, err := provider.Current(context.Background(), CurrentRequest{
 		Location: Location{Latitude: 52.2297, Longitude: 21.0122},
@@ -72,6 +77,10 @@ func TestOpenMeteoProviderCurrentSuccessMetric(t *testing.T) {
 
 func TestOpenMeteoProviderCurrentSuccessImperial(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/air-quality" {
+			_, _ = w.Write([]byte(`{}`))
+			return
+		}
 		if got := r.URL.Query().Get("temperature_unit"); got != "fahrenheit" {
 			t.Fatalf("temperature_unit query = %q", got)
 		}
@@ -87,6 +96,7 @@ func TestOpenMeteoProviderCurrentSuccessImperial(t *testing.T) {
 
 	provider := NewOpenMeteoProvider(server.Client())
 	provider.BaseURL = server.URL
+	provider.AirQualityBaseURL = server.URL + "/air-quality"
 
 	current, err := provider.Current(context.Background(), CurrentRequest{
 		Location: Location{Latitude: 52.2297, Longitude: 21.0122},

@@ -7,15 +7,20 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync"
 	"time"
 )
 
-const defaultOpenMeteoBaseURL = "https://api.open-meteo.com/v1/forecast"
+const (
+	defaultOpenMeteoBaseURL           = "https://api.open-meteo.com/v1/forecast"
+	defaultOpenMeteoAirQualityBaseURL = "https://air-quality-api.open-meteo.com/v1/air-quality"
+)
 
 // OpenMeteoProvider fetches current weather from Open-Meteo.
 type OpenMeteoProvider struct {
-	Client  *http.Client
-	BaseURL string
+	Client            *http.Client
+	BaseURL           string
+	AirQualityBaseURL string
 }
 
 // NewOpenMeteoProvider creates an Open-Meteo backed weather provider.
@@ -70,6 +75,21 @@ func (p *OpenMeteoProvider) Current(ctx context.Context, req CurrentRequest) (*C
 	if err != nil {
 		return nil, err
 	}
+	// Optional endpoints must not turn a successful weather fetch into a failure.
+	// Fetch them concurrently with a short shared budget, bounded by the caller.
+	optionalCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	defer cancel()
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		current.TemperatureHigh, current.TemperatureLow = p.dailyTemperatures(optionalCtx, req)
+	}()
+	go func() {
+		defer wg.Done()
+		current.EuropeanAQI = p.europeanAQI(optionalCtx, req)
+	}()
+	wg.Wait()
 	return current, nil
 }
 
@@ -87,7 +107,7 @@ func (p *OpenMeteoProvider) currentURL(req CurrentRequest) (string, error) {
 	q := u.Query()
 	q.Set("latitude", strconv.FormatFloat(req.Location.Latitude, 'f', -1, 64))
 	q.Set("longitude", strconv.FormatFloat(req.Location.Longitude, 'f', -1, 64))
-	q.Set("current", "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m")
+	q.Set("current", "temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m")
 	q.Set("timezone", "UTC")
 
 	if req.Units == UnitSystemImperial {
@@ -100,6 +120,89 @@ func (p *OpenMeteoProvider) currentURL(req CurrentRequest) (string, error) {
 
 	u.RawQuery = q.Encode()
 	return u.String(), nil
+}
+
+// dailyTemperatures requests exactly today's daily bucket in the location's
+// timezone, independently of the UTC current-weather observation timestamp.
+func (p *OpenMeteoProvider) dailyTemperatures(ctx context.Context, req CurrentRequest) (*float64, *float64) {
+	endpoint, err := p.currentURL(req)
+	if err != nil {
+		return nil, nil
+	}
+	u, err := url.Parse(endpoint)
+	if err != nil {
+		return nil, nil
+	}
+	q := u.Query()
+	q.Del("current")
+	q.Set("daily", "temperature_2m_max,temperature_2m_min")
+	q.Set("timezone", "auto")
+	q.Set("forecast_days", "1")
+	u.RawQuery = q.Encode()
+	var payload struct {
+		Daily struct {
+			Time []string   `json:"time"`
+			High []*float64 `json:"temperature_2m_max"`
+			Low  []*float64 `json:"temperature_2m_min"`
+		} `json:"daily"`
+	}
+	if err := p.optionalJSON(ctx, u.String(), &payload); err != nil || len(payload.Daily.Time) != 1 {
+		return nil, nil
+	}
+	var high, low *float64
+	if len(payload.Daily.High) == 1 {
+		high = payload.Daily.High[0]
+	}
+	if len(payload.Daily.Low) == 1 {
+		low = payload.Daily.Low[0]
+	}
+	return high, low
+}
+
+func (p *OpenMeteoProvider) europeanAQI(ctx context.Context, req CurrentRequest) *float64 {
+	base := p.AirQualityBaseURL
+	if base == "" {
+		base = defaultOpenMeteoAirQualityBaseURL
+	}
+	u, err := url.Parse(base)
+	if err != nil {
+		return nil
+	}
+	q := u.Query()
+	q.Set("latitude", strconv.FormatFloat(req.Location.Latitude, 'f', -1, 64))
+	q.Set("longitude", strconv.FormatFloat(req.Location.Longitude, 'f', -1, 64))
+	q.Set("current", "european_aqi")
+	q.Set("timezone", "UTC")
+	u.RawQuery = q.Encode()
+	var payload struct {
+		Current *struct {
+			EuropeanAQI *float64 `json:"european_aqi"`
+		} `json:"current"`
+	}
+	if err := p.optionalJSON(ctx, u.String(), &payload); err != nil || payload.Current == nil {
+		return nil
+	}
+	return payload.Current.EuropeanAQI
+}
+
+func (p *OpenMeteoProvider) optionalJSON(ctx context.Context, endpoint string, payload any) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return err
+	}
+	client := p.Client
+	if client == nil {
+		client = http.DefaultClient
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
+		return fmt.Errorf("open-meteo returned status %d", resp.StatusCode)
+	}
+	return json.NewDecoder(resp.Body).Decode(payload)
 }
 
 type openMeteoResponse struct {
@@ -115,6 +218,7 @@ type openMeteoCurrentUnits struct {
 type openMeteoCurrent struct {
 	Time            string   `json:"time"`
 	Temperature     *float64 `json:"temperature_2m"`
+	FeelsLike       *float64 `json:"apparent_temperature"`
 	HumidityPercent *float64 `json:"relative_humidity_2m"`
 	WeatherCode     *int     `json:"weather_code"`
 	WindSpeed       *float64 `json:"wind_speed_10m"`
@@ -133,6 +237,7 @@ func (r openMeteoResponse) toCurrent() (*Current, error) {
 	text, icon := conditionFromWMOCode(*r.Current.WeatherCode)
 	return &Current{
 		Temperature:     *r.Current.Temperature,
+		FeelsLike:       r.Current.FeelsLike,
 		TemperatureUnit: r.CurrentUnits.Temperature,
 		ConditionCode:   *r.Current.WeatherCode,
 		ConditionText:   text,

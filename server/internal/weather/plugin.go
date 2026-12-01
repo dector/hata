@@ -34,6 +34,10 @@ type Status struct {
 	Status          StatusName
 	LocationLabel   string
 	Temperature     float64
+	FeelsLike       *float64
+	TemperatureHigh *float64
+	TemperatureLow  *float64
+	EuropeanAQI     *float64
 	TemperatureUnit string
 	ConditionCode   int
 	ConditionText   string
@@ -154,6 +158,10 @@ func (p *Plugin) RefreshHouse(ctx context.Context, houseID string) error {
 	_, err = p.Repos.WeatherStatus().UpsertByHouse(ctx, db.WeatherStatusData{
 		HouseID:         houseID,
 		Temperature:     current.Temperature,
+		FeelsLike:       current.FeelsLike,
+		TemperatureHigh: current.TemperatureHigh,
+		TemperatureLow:  current.TemperatureLow,
+		EuropeanAQI:     current.EuropeanAQI,
 		TemperatureUnit: current.TemperatureUnit,
 		ConditionCode:   current.ConditionCode,
 		ConditionText:   current.ConditionText,
@@ -236,6 +244,10 @@ func statusFromCache(cached *db.WeatherStatusData) *Status {
 	return &Status{
 		Status:          StatusOK,
 		Temperature:     cached.Temperature,
+		FeelsLike:       cached.FeelsLike,
+		TemperatureHigh: cached.TemperatureHigh,
+		TemperatureLow:  cached.TemperatureLow,
+		EuropeanAQI:     cached.EuropeanAQI,
 		TemperatureUnit: cached.TemperatureUnit,
 		ConditionCode:   cached.ConditionCode,
 		ConditionText:   cached.ConditionText,

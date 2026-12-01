@@ -37,6 +37,10 @@ func (r *WeatherStatusRepo) UpsertByHouse(ctx context.Context, data WeatherStatu
 		created, err := r.client.WeatherStatus.Create().
 			SetHouseID(data.HouseID).
 			SetTemperature(data.Temperature).
+			SetNillableFeelsLike(data.FeelsLike).
+			SetNillableTemperatureHigh(data.TemperatureHigh).
+			SetNillableTemperatureLow(data.TemperatureLow).
+			SetNillableEuropeanAqi(data.EuropeanAQI).
 			SetTemperatureUnit(data.TemperatureUnit).
 			SetConditionCode(data.ConditionCode).
 			SetConditionText(data.ConditionText).
@@ -61,6 +65,26 @@ func (r *WeatherStatusRepo) UpsertByHouse(ctx context.Context, data WeatherStatu
 		SetConditionIcon(data.ConditionIcon).
 		SetObservedAt(data.ObservedAt).
 		SetUpdatedAt(data.UpdatedAt)
+	if data.FeelsLike == nil {
+		update.ClearFeelsLike()
+	} else {
+		update.SetFeelsLike(*data.FeelsLike)
+	}
+	if data.TemperatureHigh == nil {
+		update.ClearTemperatureHigh()
+	} else {
+		update.SetTemperatureHigh(*data.TemperatureHigh)
+	}
+	if data.TemperatureLow == nil {
+		update.ClearTemperatureLow()
+	} else {
+		update.SetTemperatureLow(*data.TemperatureLow)
+	}
+	if data.EuropeanAQI == nil {
+		update.ClearEuropeanAqi()
+	} else {
+		update.SetEuropeanAqi(*data.EuropeanAQI)
+	}
 	if data.HumidityPercent == nil {
 		update.ClearHumidityPercent()
 	} else {
@@ -92,6 +116,10 @@ func weatherStatusDataFromEnt(status *orm.WeatherStatus) *WeatherStatusData {
 		ID:              status.ID,
 		HouseID:         status.HouseID,
 		Temperature:     status.Temperature,
+		FeelsLike:       status.FeelsLike,
+		TemperatureHigh: status.TemperatureHigh,
+		TemperatureLow:  status.TemperatureLow,
+		EuropeanAQI:     status.EuropeanAqi,
 		TemperatureUnit: status.TemperatureUnit,
 		ConditionCode:   status.ConditionCode,
 		ConditionText:   status.ConditionText,

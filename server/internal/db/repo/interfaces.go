@@ -285,6 +285,10 @@ type WeatherStatusData struct {
 	ID              int
 	HouseID         string
 	Temperature     float64
+	FeelsLike       *float64
+	TemperatureHigh *float64
+	TemperatureLow  *float64
+	EuropeanAQI     *float64
 	TemperatureUnit string
 	ConditionCode   int
 	ConditionText   string

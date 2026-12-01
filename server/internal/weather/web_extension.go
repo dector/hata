@@ -82,6 +82,10 @@ func appWeatherData(ctx context.Context, weatherPlugin *Plugin, houseID string) 
 		HumidityPercent: status.HumidityPercent,
 		WindSpeed:       status.WindSpeed,
 		WindSpeedUnit:   windUnit,
+		FeelsLike:       status.FeelsLike,
+		TemperatureHigh: status.TemperatureHigh,
+		TemperatureLow:  status.TemperatureLow,
+		EuropeanAQI:     status.EuropeanAQI,
 		UpdatedAt:       status.UpdatedAt,
 	}
 }
