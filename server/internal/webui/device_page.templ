@@ -118,6 +118,9 @@ templ DevicePage(data DevicePageData) {
 		ActiveHouseID:      data.ActiveHouseID,
 		SelectorReturnPath: data.Device.DetailsURL,
 		ActiveNavigation:   AppLayoutNavigationApp,
+		SectionNavigation: appSectionNavigation([]appSectionLink{
+			{Label: "Overview", Path: "/app", Active: true},
+		}, false),
 	}) {
 		<div class={ "dev-screen device-details-screen material-screen material-workspace", devicePageScreenStyle() }>
 			@devicePageStyles()

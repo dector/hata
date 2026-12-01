@@ -1,97 +1,5 @@
 package webui
 
-css houseSelectorStyle() {
-	position: fixed;
-	top: 1rem;
-	left: 1rem;
-	z-index: 10;
-	max-width: calc(100vw - 2rem);
-}
-
-css houseSelectorSummaryStyle() {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	max-width: min(22rem, calc(100vw - 2rem));
-	padding: 0.4rem 0.55rem;
-	border: 1px solid var(--border);
-	border-radius: 999px;
-	background: var(--surface);
-	color: var(--text);
-	font-size: 0.85rem;
-	cursor: pointer;
-	list-style: none;
-}
-
-css houseSelectorMenuStyle() {
-	display: grid;
-	gap: 0.25rem;
-	min-width: min(22rem, calc(100vw - 2rem));
-	margin-top: 0.45rem;
-	padding: 0.45rem;
-	border: 1px solid var(--border);
-	border-radius: 0.65rem;
-	background: var(--surface);
-	box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.28);
-}
-
-css houseSelectorItemStyle() {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	padding: 0.45rem 0.55rem;
-	border: 0;
-	border-radius: 0.45rem;
-	background: transparent;
-	color: var(--text);
-	text-align: left;
-	text-decoration: none;
-	font-size: 0.85rem;
-}
-
-css houseSelectorActiveStyle() {
-	color: var(--accent-hover);
-}
-
-css houseSelectorRoleStyle() {
-	color: var(--muted);
-}
-
-css houseSelectorDividerStyle() {
-	height: 1px;
-	margin: 0.25rem 0;
-	background: var(--border);
-}
-
-css userBadgeStyle() {
-	position: fixed;
-	top: 1rem;
-	right: 1rem;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	max-width: calc(100vw - 2rem);
-	padding: 0.4rem 0.55rem;
-	border: 1px solid var(--border);
-	border-radius: 999px;
-	background: var(--surface);
-	color: var(--text);
-	font-size: 0.85rem;
-	text-decoration: none;
-}
-
-css userBadgeIconStyle() {
-	flex: 0 0 auto;
-}
-
-css userBadgeTextStyle() {
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
 css screenHeaderStyle() {
 	display: flex;
 	align-items: end;
@@ -113,6 +21,12 @@ templ WebPage(title string) {
 }
 
 templ WebPageWithTheme(title string, theme string) {
+	@webPageDocument(title, theme, false) {
+		{ children... }
+	}
+}
+
+templ webPageDocument(title string, theme string, shell bool) {
 	<!doctype html>
 	<html lang="en">
 		<head>
@@ -136,14 +50,18 @@ templ WebPageWithTheme(title string, theme string) {
 					line-height: var(--line-height-body);
 				}
 
-				body {
-					min-height: 100dvh;
+				body { min-height: 100dvh; }
+
+				/* Visibility is authoritative, regardless of component display rules. */
+				[hidden] { display: none !important; }
+
+				body:not(.shell-document) {
 					display: grid;
 					place-items: center;
 					padding: 4rem 1.5rem 1.5rem;
 				}
 
-				main {
+				body:not(.shell-document) main {
 					width: min(100%, 36rem);
 					background: var(--surface);
 					border: 1px solid var(--border);
@@ -220,19 +138,8 @@ templ WebPageWithTheme(title string, theme string) {
 				}
 			</style>
 			<script type="module" src={ LocalDatastarScriptPath }></script>
-			<script>
-				document.addEventListener('click', (event) => {
-					document.querySelectorAll('[data-house-selector][open]').forEach((selector) => {
-						if (!selector.contains(event.target)) selector.removeAttribute('open');
-					});
-				});
-				document.addEventListener('keydown', (event) => {
-					if (event.key !== 'Escape') return;
-					document.querySelectorAll('[data-house-selector][open]').forEach((selector) => selector.removeAttribute('open'));
-				});
-			</script>
 		</head>
-		<body data-theme={ theme }>
+		<body data-theme={ theme } class={ templ.KV("shell-document", shell) }>
 			{ children... }
 		</body>
 	</html>
@@ -244,42 +151,17 @@ templ HouseSelector(houses []AppHouseData, activeHouseID string, then string) {
 
 templ houseSelectorWithReturnPath(houses []AppHouseData, activeHouseID string, returnPath func(string) string) {
 	if len(houses) > 0 {
-		<details class={ houseSelectorStyle() } data-house-selector>
-			<summary class={ houseSelectorSummaryStyle() }>
-				<span class={ userBadgeTextStyle() }>{ activeHouseName(houses, activeHouseID) }</span>
-				if activeHouseRole(houses, activeHouseID) != "" {
-					<span class={ houseSelectorRoleStyle() }>{ activeHouseRole(houses, activeHouseID) }</span>
-				}
-				<span aria-hidden="true">▾</span>
-			</summary>
-			<div class={ houseSelectorMenuStyle() }>
-				for _, house := range houses {
-					if house.ID == activeHouseID {
-						<div class={ houseSelectorItemStyle(), houseSelectorActiveStyle() } aria-current="true">
-							<span>{ house.DisplayName }</span>
-							<span aria-hidden="true">✓</span>
-						</div>
-					} else {
-						<form method="post" action={ templ.SafeURL(activeHousePath()) }>
-							<input type="hidden" name="house_id" value={ house.ID }/>
-							<input type="hidden" name="then" value={ returnPath(house.ID) }/>
-							<button class={ houseSelectorItemStyle() } type="submit">{ house.DisplayName }</button>
-						</form>
-					}
-				}
-				<div class={ houseSelectorDividerStyle() }></div>
-				<a class={ houseSelectorItemStyle() } href={ templ.SafeURL(houseManagePath(activeHouseID)) }>Manage house</a>
-			</div>
-		</details>
+		<div class="house-selector-fixed">
+			@AppHouseSelector(houses, activeHouseID, returnPath)
+		</div>
 	}
 }
 
 templ UserBadge(displayName string) {
 	if displayName != "" {
-		<a class={ userBadgeStyle() } href="/me" aria-label={ displayName }>
-			<svg class={ userBadgeIconStyle() } xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 21v-2a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/></svg>
-			<span class={ userBadgeTextStyle() }>{ displayName }</span>
-		</a>
+		<div class="account-link-fixed">
+			@AppAccountLink(displayName)
+		</div>
 	}
 }
 

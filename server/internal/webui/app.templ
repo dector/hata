@@ -8,6 +8,10 @@ templ AppPage(data AppPageData) {
 		ActiveHouseID:      data.ActiveHouseID,
 		SelectorReturnPath: "/app",
 		ActiveNavigation:   AppLayoutNavigationApp,
+		CompactContent:     true,
+		SectionNavigation: appSectionNavigation([]appSectionLink{
+			{Label: "Overview", Path: "/app", Active: true},
+		}, false),
 	}) {
 		<div class="app-screen">
 			@appPageStyles()

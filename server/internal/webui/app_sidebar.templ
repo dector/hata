@@ -1,0 +1,252 @@
+package webui
+
+import "hata/internal/db/repo"
+
+templ appSidebar(data AppLayoutData) {
+	<aside id="dashboard-sidebar" class="app-sidebar" aria-label="House navigation">
+		<a class="app-sidebar__brand" href="/app" aria-label="Hata home">
+			<span class="app-sidebar__brand-icon">
+				@dashboardHomeIcon()
+			</span>
+			<span class="app-sidebar__label">Hata</span>
+		</a>
+		<nav class="app-sidebar__nav" aria-label="Main navigation">
+			<a
+				class="app-sidebar__link"
+				href="/app"
+				aria-label="Home"
+				title="Home"
+				if data.ActiveNavigation == AppLayoutNavigationApp {
+					aria-current="page"
+				}
+			>
+				@dashboardHomeIcon()
+				<span class="app-sidebar__label">Home</span>
+			</a>
+			if data.ActiveHouseID != "" {
+				<a
+					class="app-sidebar__link"
+					href={ templ.SafeURL(shoppingListHousePath(ShoppingListPath(repo.DefaultShoppingListUID), data.ActiveHouseID)) }
+					aria-label="Shopping List"
+					title="Shopping List"
+					if data.ActiveNavigation == AppLayoutNavigationShopping {
+						aria-current="page"
+					}
+				>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path></svg>
+					<span class="app-sidebar__label">Shopping List</span>
+				</a>
+			}
+		</nav>
+		<button class="app-sidebar__toggle" type="button" aria-controls="dashboard-sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M19 12H5m7 7-7-7 7-7"></path>
+			</svg>
+			<span class="app-sidebar__label">Collapse</span>
+		</button>
+		<div class="app-sidebar__settings">
+			if data.ActiveHouseID != "" {
+				<a
+					class="app-sidebar__link"
+					href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) }
+					aria-label="Settings"
+					title="Settings"
+					if data.ActiveNavigation == AppLayoutNavigationSettings {
+						aria-current="page"
+					}
+				>
+					@manageHouseIcon()
+					<span class="app-sidebar__label">Settings</span>
+				</a>
+			} else {
+				<a class="app-sidebar__link" href="/me" aria-label="Settings" title="Settings">
+					@manageHouseIcon()
+					<span class="app-sidebar__label">Settings</span>
+				</a>
+			}
+		</div>
+		<style>
+			.app-sidebar {
+				position: fixed;
+				inset: 0 auto 0 0;
+				z-index: 20;
+				display: flex;
+				flex-direction: column;
+				box-sizing: border-box;
+				width: var(--app-sidebar-width, 20rem);
+				padding: 1.875rem 1.25rem;
+				overflow-y: auto;
+				background: var(--surface);
+				border-right: 1px solid var(--border);
+				font-family: var(--font-family);
+				line-height: var(--line-height-body);
+			}
+			.app-sidebar .app-sidebar__brand {
+				display: flex;
+				align-items: center;
+				gap: 0.9375rem;
+				min-width: 0;
+				min-height: 3.125rem;
+				margin: 0 0 2.5rem 0.9375rem;
+				color: var(--text);
+				font-size: 1.25rem;
+				font-weight: var(--font-weight-semibold);
+				text-decoration: none;
+			}
+			.app-sidebar .app-sidebar__brand:hover {
+				color: var(--accent);
+				text-decoration: none;
+			}
+			.app-sidebar .app-sidebar__brand-icon {
+				flex: 0 0 auto;
+				display: grid;
+				place-items: center;
+				box-sizing: border-box;
+				width: 3.125rem;
+				height: 3.125rem;
+				border: 1px solid var(--accent-border);
+				border-radius: var(--radius-round);
+				background: var(--primary-container);
+				color: var(--accent);
+			}
+			.app-sidebar .app-sidebar__nav {
+				display: grid;
+				gap: 0.5rem;
+			}
+			.app-sidebar .app-sidebar__toggle {
+				appearance: none;
+				margin: auto 0 1.25rem;
+				width: 100%;
+				border: 0;
+				font: inherit;
+				text-align: left;
+				cursor: pointer;
+				box-shadow: none;
+				transform: none;
+			}
+			.app-sidebar .app-sidebar__link,
+			.app-sidebar .app-sidebar__toggle {
+				display: flex;
+				box-sizing: border-box;
+				align-items: center;
+				gap: 1rem;
+				min-height: 3.75rem;
+				padding: 1rem 1.25rem;
+				border-radius: var(--radius-round);
+				background: transparent;
+				font-size: var(--font-size-body);
+				color: var(--muted);
+				text-decoration: none;
+			}
+			.app-sidebar .app-sidebar__brand-icon svg,
+			.app-sidebar .app-sidebar__link svg,
+			.app-sidebar .app-sidebar__toggle svg {
+				flex: 0 0 auto;
+				width: 1.5rem;
+				height: 1.5rem;
+			}
+			.app-sidebar .app-sidebar__link:hover,
+			.app-sidebar .app-sidebar__toggle:hover {
+				background: var(--surface-high);
+				color: var(--text);
+				text-decoration: none;
+				box-shadow: none;
+				transform: none;
+			}
+			.app-sidebar .app-sidebar__link[aria-current="page"] {
+				background: var(--primary-container);
+				color: var(--accent);
+			}
+			.app-sidebar .app-sidebar__brand:focus,
+			.app-sidebar .app-sidebar__link:focus,
+			.app-sidebar .app-sidebar__toggle:focus {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.app-sidebar .app-sidebar__settings {
+				margin-top: 0;
+				padding-top: 1.25rem;
+				border-top: 1px solid var(--border);
+			}
+			@media (min-width: 64.001rem) {
+				.app-shell[data-sidebar-collapsed] .app-sidebar {
+					padding-inline: 0.75rem;
+				}
+				.app-shell[data-sidebar-collapsed] .app-sidebar__label {
+					display: none;
+				}
+				.app-shell[data-sidebar-collapsed] .app-sidebar__brand {
+					justify-content: center;
+					margin-inline: 0;
+				}
+				.app-shell[data-sidebar-collapsed] .app-sidebar__link,
+				.app-shell[data-sidebar-collapsed] .app-sidebar__toggle {
+					justify-content: center;
+					padding-inline: 0;
+				}
+				.app-shell[data-sidebar-collapsed] .app-sidebar__toggle svg {
+					transform: rotate(180deg);
+				}
+			}
+			@media (max-width: 64rem) {
+				.app-sidebar {
+					display: contents;
+				}
+				.app-sidebar .app-sidebar__brand {
+					grid-column: 1;
+					grid-row: 1;
+					margin: 0;
+				}
+				.app-sidebar .app-sidebar__nav,
+				.app-sidebar .app-sidebar__toggle,
+				.app-sidebar .app-sidebar__settings .app-sidebar__label {
+					display: none;
+				}
+				.app-sidebar .app-sidebar__settings {
+					grid-column: 2;
+					grid-row: 1;
+					margin: 0;
+					padding: 0;
+					border: 0;
+				}
+				.app-sidebar .app-sidebar__settings .app-sidebar__link {
+					padding: 0.65rem;
+				}
+			}
+			@media (max-width: 42rem) {
+				.app-sidebar .app-sidebar__brand-icon {
+					width: 2.5rem;
+					height: 2.5rem;
+				}
+			}
+		</style>
+		<script>
+			(() => {
+				const sidebar = document.currentScript.closest(".app-sidebar");
+				const root = sidebar?.closest(".app-shell");
+				const toggle = sidebar?.querySelector(".app-sidebar__toggle");
+				if (!root || !toggle) return;
+				const storageKey = "hata.sidebarCollapsed";
+				const setCollapsed = (collapsed) => {
+					root.toggleAttribute("data-sidebar-collapsed", collapsed);
+					toggle.setAttribute("aria-expanded", String(!collapsed));
+					const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+					toggle.setAttribute("aria-label", label);
+					toggle.title = label;
+				};
+				try {
+					setCollapsed(localStorage.getItem(storageKey) === "true");
+				} catch {
+					setCollapsed(false);
+				}
+				toggle.addEventListener("click", () => {
+					const collapsed = !root.hasAttribute("data-sidebar-collapsed");
+					setCollapsed(collapsed);
+					try {
+						localStorage.setItem(storageKey, String(collapsed));
+					} catch {}
+				});
+			})();
+		</script>
+	</aside>
+}

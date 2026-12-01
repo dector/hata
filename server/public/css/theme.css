@@ -53,7 +53,7 @@
 	--lamp-glow: 0 0 0.35rem rgba(250, 189, 47, 0.7);
 }
 
-body:has(.material-screen) {
+body:not(.shell-document):has(.material-screen) {
 	font-family: var(--font-family);
 	line-height: var(--line-height-body);
 	padding: var(--space-8);
@@ -143,12 +143,12 @@ body:has(.material-screen) {
 }
 
 /* Wide pages opt in separately from the compact auth cards. */
-body:has(.material-workspace) {
+body:not(.shell-document):has(.material-workspace) {
 	place-items: start center;
 	padding: 6.5rem var(--space-8) var(--space-8);
 }
 
-body:has(.material-workspace) main {
+body:not(.shell-document):has(.material-workspace) main {
 	width: min(100%, 88rem);
 	min-height: 0;
 	padding: 0;
@@ -156,14 +156,14 @@ body:has(.material-workspace) main {
 	background: transparent;
 }
 
-body:has(.material-workspace) > a[href="/me"] {
+body:not(.shell-document):has(.material-workspace) > a[href="/me"] {
 	min-height: 3rem;
 	padding: 0.65rem var(--space-4);
 	border-color: transparent;
 	font-size: var(--font-size-small);
 }
 
-body:has(.material-workspace) > a[href="/me"]:hover {
+body:not(.shell-document):has(.material-workspace) > a[href="/me"]:hover {
 	background: var(--surface-high);
 }
 
@@ -275,11 +275,11 @@ body:has(.material-workspace) > a[href="/me"]:hover {
 	margin: 0;
 }
 
-body:has(.material-controls) [data-house-selector] {
+body:not(.shell-document):has(.material-controls) [data-house-selector] {
 	max-width: calc(55vw - 1.5rem);
 }
 
-body:has(.material-controls) [data-house-selector] summary {
+body:not(.shell-document):has(.material-controls) [data-house-selector] summary {
 	max-width: 100%;
 	min-height: 3rem;
 	padding: 0.65rem var(--space-4);
@@ -287,12 +287,12 @@ body:has(.material-controls) [data-house-selector] summary {
 	font-size: var(--font-size-small);
 }
 
-body:has(.material-controls) > a[href="/me"] {
+body:not(.shell-document):has(.material-controls) > a[href="/me"] {
 	max-width: calc(45vw - 1.5rem);
 }
 
 @media (max-width: 42rem) {
-	body:has(.material-screen) {
+	body:not(.shell-document):has(.material-screen) {
 		padding: var(--space-6) var(--space-4);
 	}
 
@@ -300,7 +300,7 @@ body:has(.material-controls) > a[href="/me"] {
 		padding: var(--space-6);
 	}
 
-	body:has(.material-workspace) {
+	body:not(.shell-document):has(.material-workspace) {
 		padding: 5.75rem var(--space-4) var(--space-6);
 	}
 }

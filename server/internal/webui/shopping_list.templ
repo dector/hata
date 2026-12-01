@@ -10,6 +10,9 @@ templ ShoppingListPage(data ShoppingListPageData) {
 		ActiveHouseID:      data.ActiveHouseID,
 		SelectorReturnPath: data.PageURL,
 		ActiveNavigation:   AppLayoutNavigationShopping,
+		SectionNavigation: appSectionNavigation([]appSectionLink{
+			{Label: "Shopping List", Path: shoppingListHousePath(data.PageURL, data.ActiveHouseID), Active: true},
+		}, false),
 	}) {
 		<div class="sl-screen material-workspace">
 			@shoppingListStyles()

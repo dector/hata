@@ -399,8 +399,10 @@ templ HouseManagePage(data HouseManagePageData) {
 		ActiveHouseID:              data.ActiveHouseID,
 		SelectorReturnPathForHouse: houseManagePath,
 		ActiveNavigation:           AppLayoutNavigationSettings,
-		ManagementTabs:             true,
-		ManagementScan:             data.Scan,
+		SectionNavigation: appSectionNavigation([]appSectionLink{
+			{Label: "Overview", Path: houseManagePath(data.ActiveHouseID), Active: !data.Scan},
+			{Label: "Scan", Path: houseManageScanPath(data.ActiveHouseID), Active: data.Scan},
+		}, true),
 	}) {
 		<div class="house-settings-screen material-workspace material-controls">
 			@houseManagePageStyles()

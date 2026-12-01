@@ -95,6 +95,9 @@ templ MePage(data MePageData) {
 		HeaderHouses:       data.HeaderHouses,
 		ActiveHouseID:      data.ActiveHouseID,
 		SelectorReturnPath: "/me",
+		SectionNavigation: appSectionNavigation([]appSectionLink{
+			{Label: "Overview", Path: "/app"},
+		}, false),
 	}) {
 		<div class="me-screen material-workspace material-controls">
 			@mePageStyles()
