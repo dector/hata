@@ -14,8 +14,9 @@ templ ShoppingListPage(data ShoppingListPageData) {
 			{Label: "Shopping List", Path: shoppingListHousePath(data.PageURL, data.ActiveHouseID), Active: true},
 		}, false),
 	}) {
-		<div class="sl-screen material-workspace">
+		<div class="sl-screen material-workspace" data-shopping-item-rows>
 			@shoppingListStyles()
+			@shoppingItemRowStyles()
 			<header class="sl-header">
 				<div class="sl-heading">
 					<p class="sl-eyebrow"><a href="/app">Home</a><span aria-hidden="true">›</span><span>Essentials</span></p>
@@ -64,7 +65,7 @@ templ ShoppingListPage(data ShoppingListPageData) {
 					<ul class="sl-items">
 						for _, item := range data.Items {
 							if !item.Checked {
-								@shoppingListRow(data, item)
+								@ShoppingItemRow(ShoppingItemRowData{ListID: data.List.ID, HouseID: data.House.ID, CanManageHouse: data.CanManageHouse}, item)
 							}
 						}
 					</ul>
@@ -76,7 +77,7 @@ templ ShoppingListPage(data ShoppingListPageData) {
 					<ul class="sl-items">
 						for _, item := range data.Items {
 							if item.Checked {
-								@shoppingListRow(data, item)
+								@ShoppingItemRow(ShoppingItemRowData{ListID: data.List.ID, HouseID: data.House.ID, CanManageHouse: data.CanManageHouse}, item)
 							}
 						}
 					</ul>
@@ -84,128 +85,12 @@ templ ShoppingListPage(data ShoppingListPageData) {
 			}
 			<p class="sl-empty" data-sl-no-results hidden>No matching items.</p>
 			<p class="sl-house" role="status" data-sl-quantity-status hidden></p>
+			@ShoppingItemRowsBehavior()
 		</div>
 		<script>
 			(() => {
 				const screen = document.querySelector(".sl-screen");
 				const search = screen.querySelector("[data-sl-search]");
-				const status = screen.querySelector("[data-sl-quantity-status]");
-				const saves = new Set();
-				const waiting = new WeakSet();
-				const showError = (message) => {
-					status.textContent = message;
-					status.hidden = false;
-				};
-				screen.querySelectorAll(".sl-quantity").forEach((form) => {
-					const label = form.querySelector("span");
-					const minus = form.querySelector('[value="-1"]');
-					const plus = form.querySelector('[value="1"]');
-					let confirmed = Number(label.textContent);
-					let queue = [];
-					let saving = false;
-					let blocked = false;
-					const render = () => {
-						const quantity = queue.reduce(
-							(value, delta) => Math.max(1, value + delta),
-							confirmed,
-						);
-						label.textContent = String(quantity);
-						label.setAttribute("aria-label", `Quantity: ${quantity}`);
-						minus.disabled = blocked || quantity <= 1;
-						plus.disabled = blocked || quantity >= Number.MAX_SAFE_INTEGER;
-					};
-					const request = async (delta) => {
-						const response = await fetch(form.action, {
-							method: delta === undefined ? "GET" : "POST",
-							headers: { Accept: "application/json" },
-							body:
-								delta === undefined
-									? undefined
-									: new URLSearchParams({ delta: String(delta) }),
-							credentials: "same-origin",
-							cache: "no-store",
-							redirect: "error",
-							signal: AbortSignal.timeout(15000),
-						});
-						if (!response.ok) throw new Error("Quantity update failed");
-						const data = await response.json();
-						if (!Number.isSafeInteger(data.quantity) || data.quantity < 1)
-							throw new Error("Invalid quantity");
-						return data.quantity;
-					};
-					const drain = async () => {
-						saving = true;
-						try {
-							while (queue.length) {
-								confirmed = await request(queue[0]);
-								queue.shift();
-								render();
-							}
-							return true;
-						} catch {
-							// Never replay an uncertain POST: it may already have reached the server.
-							queue = [];
-							blocked = true;
-							render();
-							try {
-								confirmed = await request();
-								blocked = false;
-								showError(
-									"Couldn't save all quantity changes. The saved quantity has been restored; please try again.",
-								);
-							} catch {
-								showError(
-									"Couldn't confirm the saved quantity. Reload the page before changing it again.",
-								);
-							}
-							render();
-							return false;
-						} finally {
-							saving = false;
-						}
-					};
-					form.addEventListener("submit", (event) => {
-						event.preventDefault();
-						const delta = Number(event.submitter?.value);
-						if (blocked || (delta !== -1 && delta !== 1)) return;
-						queue.push(delta);
-						render();
-						if (!saving) {
-							const pending = drain();
-							saves.add(pending);
-							pending.finally(() => saves.delete(pending));
-						}
-					});
-				});
-				// Let queued quantities finish before another form navigates away.
-				screen.addEventListener(
-					"submit",
-					async (event) => {
-						const form = event.target;
-						if (form.matches(".sl-quantity") || !saves.size) return;
-						event.preventDefault();
-						event.stopImmediatePropagation();
-						if (waiting.has(form)) return;
-						waiting.add(form);
-						const submitter = event.submitter;
-						try {
-							while (saves.size) {
-								if ((await Promise.all([...saves])).some((ok) => !ok)) return;
-							}
-							if (submitter) form.requestSubmit(submitter);
-							else form.requestSubmit();
-						} finally {
-							waiting.delete(form);
-						}
-					},
-					true,
-				);
-				window.addEventListener("beforeunload", (event) => {
-					if (saves.size) {
-						event.preventDefault();
-						event.returnValue = "";
-					}
-				});
 				search.addEventListener("input", () => {
 					const query = search.value.trim().toLocaleLowerCase();
 					let visible = 0;
@@ -220,23 +105,6 @@ templ ShoppingListPage(data ShoppingListPageData) {
 					const completed = screen.querySelector(".sl-completed");
 					if (query && completed) completed.open = true;
 				});
-				screen.querySelectorAll(".sl-rename-form").forEach((form) => {
-					form.addEventListener("submit", (event) => {
-						const current = form.dataset.currentName;
-						const name = prompt("New item name:", current);
-						if (name === null || !name.trim() || name.trim() === current) {
-							event.preventDefault();
-							return;
-						}
-						form.querySelector("input[name=name]").value = name.trim();
-					});
-				});
-				screen.querySelectorAll(".sl-delete-form").forEach((form) => {
-					form.addEventListener("submit", (event) => {
-						if (!confirm(`Remove ${form.dataset.currentName}?`))
-							event.preventDefault();
-					});
-				});
 				screen.querySelectorAll(".sl-clear-form").forEach((form) => {
 					form.addEventListener("submit", (event) => {
 						if (!confirm("Clear all completed shopping items?"))
@@ -246,56 +114,6 @@ templ ShoppingListPage(data ShoppingListPageData) {
 			})();
 		</script>
 	}
-}
-
-templ shoppingListRow(data ShoppingListPageData, item ShoppingItemData) {
-	<li class={ "sl-item", templ.KV("sl-item-done", item.Checked) } data-sl-item data-sl-name={ item.Name }>
-		if data.CanManageHouse {
-			<form method="post" action={ templ.SafeURL(shoppingItemActionPath(data, item, "check")) }>
-				<input type="hidden" name="checked" value={ strconv.FormatBool(!item.Checked) }/>
-				<button class="sl-check" type="submit" aria-label={ shoppingItemCheckLabel(item) } title={ shoppingItemCheckLabel(item) }>
-					if item.Checked {
-						<span aria-hidden="true">✓</span>
-					}
-				</button>
-			</form>
-		} else {
-			<span class="sl-check" role="img" aria-label={ shoppingItemStatusLabel(item) }>
-				if item.Checked {
-					<span aria-hidden="true">✓</span>
-				}
-			</span>
-		}
-		<span class="sl-item-name">{ item.Name }</span>
-		<div class="sl-item-actions">
-			if data.CanManageHouse && !item.Checked {
-				<form class="sl-quantity" method="post" action={ templ.SafeURL(shoppingItemActionPath(data, item, "quantity")) }>
-					<button type="submit" name="delta" value="-1" disabled?={ item.Quantity <= 1 } aria-label={ "Decrease quantity for " + item.Name }>−</button>
-					<span aria-label={ "Quantity: " + strconv.Itoa(item.Quantity) }>{ strconv.Itoa(item.Quantity) }</span>
-					<button type="submit" name="delta" value="1" aria-label={ "Increase quantity for " + item.Name }>+</button>
-				</form>
-			} else {
-				<span class="sl-quantity-label" aria-label={ "Quantity: " + strconv.Itoa(item.Quantity) }>{ strconv.Itoa(item.Quantity) }</span>
-			}
-			if data.CanManageHouse {
-				if item.Checked {
-					<form method="post" action={ templ.SafeURL(shoppingItemActionPath(data, item, "check")) }>
-						<input type="hidden" name="checked" value="false"/>
-						<button class="sl-text-button" type="submit" aria-label={ "Restore " + item.Name }>Undo</button>
-					</form>
-				}
-				<form class="sl-rename-form" method="post" action={ templ.SafeURL(shoppingItemActionPath(data, item, "rename")) } data-current-name={ item.Name }>
-					<input type="hidden" name="name" value={ item.Name }/>
-					<button class="sl-icon-button" type="submit" aria-label={ "Rename " + item.Name } title="Rename item">
-						@editIcon()
-					</button>
-				</form>
-				<form class="sl-delete-form" method="post" action={ templ.SafeURL(shoppingItemActionPath(data, item, "delete")) } data-current-name={ item.Name }>
-					<button class="sl-icon-button sl-remove" type="submit" aria-label={ "Remove " + item.Name } title="Remove item"><span aria-hidden="true">×</span></button>
-				</form>
-			}
-		</div>
-	</li>
 }
 
 templ shoppingListStyles() {
@@ -510,92 +328,6 @@ templ shoppingListStyles() {
 			margin: 0;
 			list-style: none;
 		}
-		.sl-item {
-			display: flex;
-			align-items: center;
-			gap: 0.9rem;
-			min-width: 0;
-			padding: 0.9rem 1rem;
-			border-radius: 0.85rem;
-			background: var(--surface);
-		}
-		.sl-item:hover {
-			background: color-mix(in srgb, var(--surface) 70%, var(--surface-high));
-		}
-		.sl-screen .sl-check {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			flex: 0 0 auto;
-			width: 2rem;
-			min-height: 2rem;
-			height: 2rem;
-			padding: 0;
-			border-radius: 50%;
-			border: 1px solid var(--border);
-			background: var(--surface-high);
-			color: var(--accent);
-		}
-		.sl-screen .sl-check:hover {
-			border-color: var(--border);
-			background: var(--surface-high);
-			color: var(--accent);
-		}
-		.sl-screen .sl-item-done .sl-check:hover {
-			background: var(--primary-container);
-			color: var(--accent);
-		}
-		.sl-item > form {
-			flex: 0 0 auto;
-		}
-		.sl-item-name {
-			flex: 1 1 0;
-			min-width: 0;
-			font-size: 0.95rem;
-			overflow-wrap: anywhere;
-		}
-		.sl-item-actions {
-			display: flex;
-			align-items: center;
-			gap: 0.25rem;
-			flex: 0 0 auto;
-		}
-		.sl-screen .sl-quantity {
-			display: flex;
-			align-items: center;
-			gap: 0;
-			padding: 0.1rem;
-			border-radius: 0.6rem;
-			background: var(--surface-high);
-		}
-		.sl-quantity > span,
-		.sl-quantity-label {
-			min-width: 2rem;
-			padding: 0 0.25rem;
-			text-align: center;
-			font-size: 0.8rem;
-			font-variant-numeric: tabular-nums;
-		}
-		.sl-screen .sl-quantity button {
-			width: 2.25rem;
-			min-height: 2.75rem;
-			padding: 0;
-		}
-		.sl-screen .sl-icon-button {
-			width: 2.75rem;
-			padding: 0.5rem;
-		}
-		.sl-icon-button svg {
-			width: 1rem;
-			height: 1rem;
-		}
-		.sl-screen .sl-remove {
-			font-size: 1.5rem;
-		}
-		.sl-screen .sl-remove:hover {
-			color: var(--danger);
-			background: var(--status-offline-bg);
-		}
 		.sl-screen .sl-text-button {
 			font-size: 0.8rem;
 			padding: 0.5rem 0.75rem;
@@ -628,17 +360,6 @@ templ shoppingListStyles() {
 		.sl-completed[open] .sl-chevron {
 			transform: none;
 		}
-		.sl-item-done {
-			background: transparent;
-			color: var(--muted);
-		}
-		.sl-item-done .sl-item-name {
-			text-decoration: line-through;
-		}
-		.sl-item-done .sl-check {
-			background: var(--primary-container);
-			border-color: var(--accent-border);
-		}
 		.sl-empty {
 			margin: 0;
 			padding: 1.5rem;
@@ -653,17 +374,6 @@ templ shoppingListStyles() {
 		@media (max-width: 42rem) {
 			.sl-screen {
 				gap: 1.25rem;
-			}
-			.sl-item {
-				flex-wrap: wrap;
-				gap: 0.65rem;
-				padding: 0.75rem;
-			}
-			.sl-item-actions {
-				margin-left: auto;
-			}
-			.sl-item-name {
-				flex-basis: calc(100% - 3rem);
 			}
 			.sl-screen .sl-add-form {
 				flex-wrap: wrap;

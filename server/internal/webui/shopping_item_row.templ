@@ -1,0 +1,95 @@
+package webui
+
+import "strconv"
+
+type ShoppingItemRowData struct {
+	ListID string
+	HouseID string
+	CanManageHouse bool
+}
+
+templ ShoppingItemRow(data ShoppingItemRowData, item ShoppingItemData) {
+	<li class={ "sl-item", templ.KV("sl-item-done", item.Checked) } data-sl-item data-sl-name={ item.Name }>
+		if data.CanManageHouse {
+			<form method="post" action={ templ.SafeURL(shoppingItemRowActionPath(data, item, "check")) }>
+				<input type="hidden" name="checked" value={ strconv.FormatBool(!item.Checked) }/>
+				<button class="sl-check" type="submit" aria-label={ shoppingItemCheckLabel(item) } title={ shoppingItemCheckLabel(item) }>
+					if item.Checked {
+						<span aria-hidden="true">✓</span>
+					}
+				</button>
+			</form>
+		} else {
+			<span class="sl-check" role="img" aria-label={ shoppingItemStatusLabel(item) }>
+				if item.Checked {
+					<span aria-hidden="true">✓</span>
+				}
+			</span>
+		}
+		<span class="sl-item-name">{ item.Name }</span>
+		<div class="sl-item-actions">
+			if data.CanManageHouse && !item.Checked {
+				<form class="sl-quantity" method="post" action={ templ.SafeURL(shoppingItemRowActionPath(data, item, "quantity")) }>
+					<button type="submit" name="delta" value="-1" disabled?={ item.Quantity <= 1 } aria-label={ "Decrease quantity for " + item.Name }>−</button>
+					<span aria-label={ "Quantity: " + strconv.Itoa(item.Quantity) }>{ strconv.Itoa(item.Quantity) }</span>
+					<button type="submit" name="delta" value="1" aria-label={ "Increase quantity for " + item.Name }>+</button>
+				</form>
+			} else {
+				<span class="sl-quantity-label" aria-label={ "Quantity: " + strconv.Itoa(item.Quantity) }>{ strconv.Itoa(item.Quantity) }</span>
+			}
+			if data.CanManageHouse {
+				if item.Checked {
+					<form method="post" action={ templ.SafeURL(shoppingItemRowActionPath(data, item, "check")) }>
+						<input type="hidden" name="checked" value="false"/>
+						<button class="sl-text-button" type="submit" aria-label={ "Restore " + item.Name }>Undo</button>
+					</form>
+				}
+				<form class="sl-rename-form" method="post" action={ templ.SafeURL(shoppingItemRowActionPath(data, item, "rename")) } data-current-name={ item.Name }>
+					<input type="hidden" name="name" value={ item.Name }/>
+					<button class="sl-icon-button" type="submit" aria-label={ "Rename " + item.Name } title="Rename item">
+						@editIcon()
+					</button>
+				</form>
+				<form class="sl-delete-form" method="post" action={ templ.SafeURL(shoppingItemRowActionPath(data, item, "delete")) } data-current-name={ item.Name }>
+					<button class="sl-icon-button sl-remove" type="submit" aria-label={ "Remove " + item.Name } title="Remove item"><span aria-hidden="true">×</span></button>
+				</form>
+			}
+		</div>
+	</li>
+}
+
+templ shoppingItemRowStyles() {
+	<style>
+		.sl-item, .sl-item *, .sl-item *::before, .sl-item *::after { box-sizing: border-box; }
+		.sl-item form { margin: 0; }
+		.sl-item button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; margin: 0; min-height: 2.75rem; padding: .5rem; border: 0; border-radius: .75rem; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+		.sl-item button:not(.sl-check):hover:not(:disabled) { background: var(--surface-high); color: var(--text); }
+		.sl-item button:disabled { opacity: .35; cursor: not-allowed; }
+		.sl-item button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+		.sl-item { display: flex; align-items: center; gap: .9rem; min-width: 0; padding: .9rem 1rem; border-radius: .85rem; background: var(--surface); }
+		.sl-item:hover { background: color-mix(in srgb, var(--surface) 70%, var(--surface-high)); }
+		.sl-item .sl-check { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 2rem; min-height: 2rem; height: 2rem; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-high); color: var(--accent); }
+		.sl-item .sl-check:hover { border-color: var(--border); background: var(--surface-high); color: var(--accent); }
+		.sl-item-done .sl-check:hover { background: var(--primary-container); color: var(--accent); }
+		.sl-item > form { flex: 0 0 auto; }
+		.sl-item-name { flex: 1 1 0; min-width: 0; font-size: .95rem; overflow-wrap: anywhere; }
+		.sl-item-actions { display: flex; align-items: center; gap: .25rem; flex: 0 0 auto; }
+		.sl-item .sl-quantity { display: flex; align-items: center; gap: 0; padding: .1rem; border-radius: .6rem; background: var(--surface-high); }
+		.sl-quantity > span, .sl-quantity-label { min-width: 2rem; padding: 0 .25rem; text-align: center; font-size: .8rem; font-variant-numeric: tabular-nums; }
+		.sl-item .sl-quantity button { width: 2.25rem; min-height: 2.75rem; padding: 0; }
+		.sl-item .sl-icon-button { width: 2.75rem; padding: .5rem; }
+		.sl-icon-button svg { width: 1rem; height: 1rem; }
+		.sl-item .sl-remove { font-size: 1.5rem; }
+		.sl-item .sl-remove:hover { color: var(--danger); background: var(--status-offline-bg); }
+		.sl-item .sl-text-button { font-size: .8rem; padding: .5rem .75rem; color: var(--accent); }
+		.sl-item-done { background: transparent; color: var(--muted); }
+		.sl-item-done .sl-item-name { text-decoration: line-through; }
+		.sl-item-done .sl-check { background: var(--primary-container); border-color: var(--accent-border); }
+		.sl-item[hidden] { display: none !important; }
+		@media (max-width: 42rem) {
+			.sl-item { flex-wrap: wrap; gap: .65rem; padding: .75rem; }
+			.sl-item-actions { margin-left: auto; }
+			.sl-item-name { flex-basis: calc(100% - 3rem); }
+		}
+	</style>
+}

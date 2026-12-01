@@ -63,6 +63,8 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 								<p class={ appFlushBlockStyle(), deviceEmptyStyle() } data-device-status-empty role="status" hidden>No devices match this filter.</p>
 							}
 						</section>
+					case "shopping-item-row":
+						@shoppingItemRowPreview(example.ID)
 					case "discovery-results":
 						<div class="material-workspace material-controls">
 							@DiscoveryResults()
@@ -162,7 +164,11 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						close.addEventListener('click', () => dialog.close());
 						dialog.prepend(close);
 					});
-					const submitDemo = form => {
+					const submitDemo = (form, submitter) => {
+						if (root.dataset.demoComponent === 'shopping-item-row') {
+							root.querySelector('[data-shopping-row-preview]').submitDemo(form, submitter);
+							return;
+						}
 						if (form.matches('.discovery-result-form')) {
 							const button = form.querySelector('button[type="submit"]');
 							button.textContent = form.elements.namedItem('name') ? 'Added locally' : 'Updated locally';
@@ -235,7 +241,7 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 							report('Demo link selected. Navigation is disabled.');
 						} else if (target.form && target.type === 'submit') {
 							event.preventDefault();
-							submitDemo(target.form);
+							submitDemo(target.form, target);
 						} else if (target.hasAttribute('data-light-open') || target.hasAttribute('data-demo-reopen')) {
 							openDialog(root.querySelector('dialog'));
 						} else if (target.matches('[aria-label="Add shopping item"]')) {
@@ -246,7 +252,7 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 					}, true);
 					document.addEventListener('submit', event => {
 						event.preventDefault();
-						submitDemo(event.target);
+						submitDemo(event.target, event.submitter);
 					}, true);
 					root.addEventListener('input', event => {
 						if (event.target.matches('.manage-light-control input[type="range"]')) {

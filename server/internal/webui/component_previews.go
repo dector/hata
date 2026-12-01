@@ -70,6 +70,15 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("missing", "Missing readings", "Unavailable location and optional readings.")
 		add("stale", "Stale weather", "Previously fetched readings with an old update time.")
 		add("long-location", "Long location", "A long location label wrapping in the card.")
+	case "shopping-item-row":
+		add("unchecked", "Unchecked", "Editable item with local quantity, check, rename, and remove actions.")
+		add("checked", "Checked", "Completed item with local check and Undo actions.")
+		add("read-only", "Read only", "Unchecked item without management forms.")
+		add("read-only-checked", "Read only · checked", "Completed item without management forms.")
+		add("long-name", "Long name", "Long item name wrapping without changing the controls.")
+		add("narrow", "Narrow", "Long item name and actions in a phone-width viewport.")
+		add("error", "Quantity save error", "Simulated failed quantity save restores the previous quantity and reports the production message.")
+		add("unconfirmed", "Quantity recovery error", "Unconfirmed quantity leaves quantity controls blocked until reload.")
 	case "shopping-list-card":
 		add("empty", "Empty", "Editable list with no items.")
 		add("mixed", "Mixed items", "Checked and unchecked items; changes stay local.")

@@ -1,0 +1,146 @@
+package webui
+
+// ShoppingItemRowsBehavior enhances rows inside a data-shopping-item-rows scope.
+// The scope also contains a data-sl-quantity-status element and navigation forms
+// that must wait for pending quantity saves. Previews use local handlers instead.
+templ ShoppingItemRowsBehavior() {
+	<script>
+		(() => {
+			const screen = document.currentScript.closest("[data-shopping-item-rows]");
+			const status = screen.querySelector("[data-sl-quantity-status]");
+			const saves = new Set();
+			const waiting = new WeakSet();
+			const showError = (message) => {
+				status.textContent = message;
+				status.hidden = false;
+			};
+			screen.querySelectorAll(".sl-quantity").forEach((form) => {
+				const label = form.querySelector("span");
+				const minus = form.querySelector('[value="-1"]');
+				const plus = form.querySelector('[value="1"]');
+				let confirmed = Number(label.textContent);
+				let queue = [];
+				let saving = false;
+				let blocked = false;
+				const render = () => {
+					const quantity = queue.reduce(
+						(value, delta) => Math.max(1, value + delta),
+						confirmed,
+					);
+					label.textContent = String(quantity);
+					label.setAttribute("aria-label", `Quantity: ${quantity}`);
+					minus.disabled = blocked || quantity <= 1;
+					plus.disabled = blocked || quantity >= Number.MAX_SAFE_INTEGER;
+				};
+				const request = async (delta) => {
+					const response = await fetch(form.action, {
+						method: delta === undefined ? "GET" : "POST",
+						headers: { Accept: "application/json" },
+						body:
+							delta === undefined
+								? undefined
+								: new URLSearchParams({ delta: String(delta) }),
+						credentials: "same-origin",
+						cache: "no-store",
+						redirect: "error",
+						signal: AbortSignal.timeout(15000),
+					});
+					if (!response.ok) throw new Error("Quantity update failed");
+					const data = await response.json();
+					if (!Number.isSafeInteger(data.quantity) || data.quantity < 1)
+						throw new Error("Invalid quantity");
+					return data.quantity;
+				};
+				const drain = async () => {
+					saving = true;
+					try {
+						while (queue.length) {
+							confirmed = await request(queue[0]);
+							queue.shift();
+							render();
+						}
+						return true;
+					} catch {
+						// Never replay an uncertain POST: it may already have reached the server.
+						queue = [];
+						blocked = true;
+						render();
+						try {
+							confirmed = await request();
+							blocked = false;
+							showError(
+								"Couldn't save all quantity changes. The saved quantity has been restored; please try again.",
+							);
+						} catch {
+							showError(
+								"Couldn't confirm the saved quantity. Reload the page before changing it again.",
+							);
+						}
+						render();
+						return false;
+					} finally {
+						saving = false;
+					}
+				};
+				form.addEventListener("submit", (event) => {
+					event.preventDefault();
+					const delta = Number(event.submitter?.value);
+					if (blocked || (delta !== -1 && delta !== 1)) return;
+					queue.push(delta);
+					render();
+					if (!saving) {
+						const pending = drain();
+						saves.add(pending);
+						pending.finally(() => saves.delete(pending));
+					}
+				});
+			});
+			// Let queued quantities finish before another form navigates away.
+			screen.addEventListener(
+				"submit",
+				async (event) => {
+					const form = event.target;
+					if (form.matches(".sl-quantity") || !saves.size) return;
+					event.preventDefault();
+					event.stopImmediatePropagation();
+					if (waiting.has(form)) return;
+					waiting.add(form);
+					const submitter = event.submitter;
+					try {
+						while (saves.size) {
+							if ((await Promise.all([...saves])).some((ok) => !ok)) return;
+						}
+						if (submitter) form.requestSubmit(submitter);
+						else form.requestSubmit();
+					} finally {
+						waiting.delete(form);
+					}
+				},
+				true,
+			);
+			window.addEventListener("beforeunload", (event) => {
+				if (saves.size) {
+					event.preventDefault();
+					event.returnValue = "";
+				}
+			});
+			screen.querySelectorAll(".sl-rename-form").forEach((form) => {
+				form.addEventListener("submit", (event) => {
+					const current = form.dataset.currentName;
+					const name = prompt("New item name:", current);
+					if (name === null || !name.trim() || name.trim() === current) {
+						event.preventDefault();
+						return;
+					}
+					form.querySelector("input[name=name]").value = name.trim();
+				});
+			});
+			screen.querySelectorAll(".sl-delete-form").forEach((form) => {
+				form.addEventListener("submit", (event) => {
+					if (!confirm(`Remove ${form.dataset.currentName}?`))
+						event.preventDefault();
+				});
+			});
+		})();
+	</script>
+}

@@ -1,0 +1,111 @@
+package webui
+
+func galleryDemoShoppingItem(exampleID string, checked bool) ShoppingItemData {
+	name := "Oat milk"
+	if exampleID == "long-name" || exampleID == "narrow" {
+		name = "Extra-large family-size breakfast cereal with a very-long-unbroken-shopping-item-name-and-no-artificial-colours"
+	}
+	return ShoppingItemData{ID: "demo-item", Name: name, Quantity: 2, Checked: checked}
+}
+
+func galleryDemoShoppingItemRow(exampleID string) ShoppingItemRowData {
+	return ShoppingItemRowData{ListID: "demo-list", HouseID: "demo-home", CanManageHouse: exampleID != "read-only" && exampleID != "read-only-checked"}
+}
+
+templ shoppingItemRowPreview(exampleID string) {
+	@shoppingItemRowStyles()
+	<style>
+		.shopping-row-preview ul { list-style: none; padding: 0; margin: 0; }
+		.shopping-row-preview__editor { margin-top: 1rem; }
+		.shopping-row-preview__editor input { width: 100%; }
+		.shopping-row-preview [hidden] { display: none !important; }
+		.shopping-row-preview__status { color: var(--muted); font-size: .75rem; margin: .65rem 0 0; }
+	</style>
+	<section class="shopping-row-preview" data-shopping-row-preview data-example={ exampleID } aria-label="Shopping item demo">
+		<ul data-demo-row>
+			@ShoppingItemRow(galleryDemoShoppingItemRow(exampleID), galleryDemoShoppingItem(exampleID, exampleID == "checked" || exampleID == "read-only-checked"))
+		</ul>
+		<template data-demo-unchecked>
+			@ShoppingItemRow(galleryDemoShoppingItemRow(exampleID), galleryDemoShoppingItem(exampleID, false))
+		</template>
+		<template data-demo-checked>
+			@ShoppingItemRow(galleryDemoShoppingItemRow(exampleID), galleryDemoShoppingItem(exampleID, true))
+		</template>
+		<div class="shopping-row-preview__editor" hidden>
+			<label>Demo item name <input type="text" data-demo-name/></label>
+			<button type="button" data-demo-save>Save name locally</button>
+		</div>
+		<p class="shopping-row-preview__status" role="status" data-sl-quantity-status hidden></p>
+		<script>
+			(() => {
+				const root = document.currentScript.closest('[data-shopping-row-preview]');
+				const list = root.querySelector('[data-demo-row]');
+				const status = root.querySelector('[data-sl-quantity-status]');
+				const editor = root.querySelector('.shopping-row-preview__editor');
+				const input = editor.querySelector('input');
+				let name = list.querySelector('[data-sl-item]').dataset.slName;
+				let quantity = 2;
+				let checked = list.querySelector('.sl-item-done') !== null;
+				let blocked = root.dataset.example === 'unconfirmed';
+				const report = message => { status.textContent = message; status.hidden = false; };
+				const render = () => {
+					list.replaceChildren(root.querySelector(checked ? '[data-demo-checked]' : '[data-demo-unchecked]').content.cloneNode(true));
+					const row = list.firstElementChild;
+					const original = row.dataset.slName;
+					row.dataset.slName = name;
+					row.querySelector('.sl-item-name').textContent = name;
+					row.querySelectorAll('[aria-label], [title]').forEach(control => {
+						for (const attribute of ['aria-label', 'title']) {
+							if (control.hasAttribute(attribute)) control.setAttribute(attribute, control.getAttribute(attribute).replace(original, name));
+						}
+					});
+					row.querySelectorAll('[data-current-name]').forEach(form => form.dataset.currentName = name);
+					const nameField = row.querySelector('input[name="name"]');
+					if (nameField) nameField.value = name;
+					const label = row.querySelector('.sl-quantity > span, .sl-quantity-label');
+					label.textContent = String(quantity);
+					label.setAttribute('aria-label', `Quantity: ${quantity}`);
+					const minus = row.querySelector('[value="-1"]');
+					const plus = row.querySelector('[value="1"]');
+					if (minus) minus.disabled = blocked || quantity <= 1;
+					if (plus) plus.disabled = blocked || quantity >= Number.MAX_SAFE_INTEGER;
+				};
+				root.submitDemo = (form, submitter) => {
+					if (form.matches('.sl-quantity')) {
+						if (blocked) return;
+						if (root.dataset.example === 'error') {
+							report("Couldn't save all quantity changes. The saved quantity has been restored; please try again.");
+							return;
+						}
+						const delta = Number(submitter?.value);
+						if (delta !== -1 && delta !== 1) return;
+						quantity = Math.max(1, Math.min(Number.MAX_SAFE_INTEGER, quantity + delta));
+					} else if (form.matches('.sl-rename-form')) {
+						input.value = name;
+						editor.hidden = false;
+						input.focus();
+						return;
+					} else if (form.matches('.sl-delete-form')) {
+						list.replaceChildren();
+						editor.hidden = true;
+						report('Item removed locally. Reload this preview to restore it.');
+						return;
+					} else {
+						checked = form.elements.checked.value === 'true';
+					}
+					render();
+					report('Demo item updated locally. No request was sent.');
+				};
+				root.querySelector('[data-demo-save]').addEventListener('click', () => {
+					if (!input.value.trim()) return;
+					name = input.value.trim();
+					editor.hidden = true;
+					render();
+					report('Item renamed locally.');
+				});
+				render();
+				if (blocked) report("Couldn't confirm the saved quantity. Reload the page before changing it again.");
+			})();
+		</script>
+	</section>
+}
