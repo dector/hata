@@ -545,15 +545,19 @@ templ appPageStyles() {
 			width: 100%;
 			min-width: 0;
 			color: var(--text);
-			grid-template-rows: auto auto;
-			align-content: space-between;
-			gap: 2rem;
-			min-height: 16.625rem;
-			padding: 1.5rem;
-			border: 0;
-			border-radius: 2.25rem;
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			padding: 1.25rem;
+			border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent);
+			border-radius: 1.5rem;
 			background: var(--surface);
-			box-shadow: none;
+			box-shadow: var(--elevation-card);
+			transition: border-color 0.2s ease;
+		}
+		.app-screen .weather-card:hover {
+			border-color: color-mix(in srgb, var(--accent) 30%, transparent);
 		}
 		.app-screen .dashboard-rooms-card {
 			display: flex;
@@ -586,19 +590,105 @@ templ appPageStyles() {
 			margin: 1rem 0 0;
 			color: var(--muted);
 		}
+		.weather-topline,
+		.weather-sync {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			min-width: 0;
+		}
+		.weather-topline {
+			justify-content: space-between;
+			flex-wrap: wrap;
+		}
+		.weather-location {
+			display: flex;
+			align-items: center;
+			gap: 0.375rem;
+			min-width: 0;
+			overflow-wrap: anywhere;
+			font-size: 0.875rem;
+			font-weight: 600;
+		}
+		.weather-sync {
+			margin-left: auto;
+			flex-shrink: 0;
+		}
+		.weather-freshness {
+			display: flex;
+			align-items: center;
+			gap: 0.375rem;
+			padding: 0.25rem 0.625rem;
+			border: 1px solid var(--border);
+			border-radius: 999px;
+			background: var(--bg);
+			color: var(--muted);
+			font-size: 0.6875rem;
+			white-space: nowrap;
+		}
+		.weather-sync-dot {
+			width: 0.375rem;
+			height: 0.375rem;
+			border-radius: 50%;
+			background: var(--muted);
+		}
+		.weather-freshness[data-fresh="true"] .weather-sync-dot {
+			background: var(--status-on-text);
+		}
+		.weather-sync form {
+			margin: 0;
+		}
+		.weather-current {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			margin: 1.25rem 0;
+		}
 		.weather-icon-tile {
 			display: grid;
 			place-items: center;
 			flex: 0 0 auto;
-			width: 4.375rem;
-			height: 4.375rem;
-			border-radius: 1.625rem;
-			background: var(--accent-surface);
+			width: 3.5rem;
+			height: 3.5rem;
+			border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
+			border-radius: 1rem;
+			background: linear-gradient(135deg, var(--primary-container), var(--surface));
+		}
+		.weather-icon-tile svg {
+			width: 2rem;
+			height: 2rem;
+		}
+		.weather-current-text {
+			min-width: 0;
+		}
+		.weather-temperature {
+			display: flex;
+			align-items: baseline;
+			gap: 0.25rem;
+			font-size: 2.5rem;
+			font-weight: 700;
+			line-height: 1.1;
+			letter-spacing: -0.04em;
+		}
+		.weather-temperature-unit {
+			font-size: 1.25rem;
+			font-weight: 600;
+			color: var(--accent);
+		}
+		.weather-condition {
+			display: block;
+			margin-top: 0.25rem;
+			font-size: 0.75rem;
+			color: var(--muted);
 		}
 		.app-screen button.weather-refresh-button {
-			width: 2.8125rem;
-			height: 2.8125rem;
+			width: 1.875rem;
+			height: 1.875rem;
+			padding: 0.375rem;
 			border: 0;
+			border-radius: 50%;
+			background: transparent;
+			color: var(--muted);
 		}
 		.app-screen
 			.weather-card
@@ -611,63 +701,107 @@ templ appPageStyles() {
 			height: 1.125rem;
 		}
 		.weather-location svg,
-		.weather-details svg {
+		.weather-details svg,
+		.weather-rain-icon svg {
 			flex: 0 0 auto;
 			color: var(--accent);
 		}
-		.weather-header form {
-			flex: 0 0 auto;
-		}
+		.weather-rain,
 		.weather-details {
 			display: grid;
-			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 0.5rem;
 			margin: 0;
-			padding-top: 2rem;
+			padding-top: 0.75rem;
 			border-top: 1px solid var(--border);
+		}
+		.weather-rain {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.weather-rain-tile {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			padding: 0.625rem;
+		}
+		.weather-rain-tile,
+		.weather-detail {
+			min-width: 0;
+			border: 1px solid var(--border);
+			border-radius: 0.75rem;
+			background: color-mix(in srgb, var(--text) 3%, transparent);
+		}
+		.weather-rain-next {
+			border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+		}
+		.weather-rain-icon {
+			display: grid;
+			place-items: center;
+			flex-shrink: 0;
+			width: 1.5rem;
+			height: 1.5rem;
+			border-radius: 0.5rem;
+			background: var(--primary-container);
+		}
+		.weather-rain dt,
+		.weather-detail dt {
+			color: var(--muted);
+			font-size: 0.625rem;
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+		.weather-rain dd {
+			margin: 0.125rem 0 0;
+			font-size: 0.75rem;
+			font-weight: 700;
+			color: var(--accent);
+		}
+		.weather-details {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			margin-top: 0.75rem;
 		}
 		.weather-detail {
 			display: flex;
 			flex-direction: column;
-			gap: 0.5rem;
-			min-width: 0;
+			align-items: center;
+			gap: 0.25rem;
+			padding: 0.5rem 0.25rem;
+			text-align: center;
 		}
 		.weather-detail dt {
-			order: 1;
-			color: var(--muted);
-			font-size: 0.875rem;
+			font-size: 0.5625rem;
 		}
 		.weather-detail dd {
 			display: flex;
 			align-items: center;
-			gap: 0.375rem;
+			justify-content: center;
+			flex-wrap: wrap;
+			gap: 0.25rem;
 			margin: 0;
-			font-size: 0.875rem;
-			font-weight: 500;
-			white-space: nowrap;
+			font-size: 0.6875rem;
+			font-weight: 600;
+			overflow-wrap: anywhere;
 		}
-		@container weather-card (max-width: 24rem) {
+		.weather-details svg {
+			width: 0.875rem;
+			height: 0.875rem;
+		}
+		@container weather-card (max-width: 19rem) {
+			.weather-detail {
+				padding-inline: 0.125rem;
+			}
+			.weather-detail dd {
+				gap: 0.1875rem;
+				font-size: 0.625rem;
+			}
+			.weather-details svg {
+				width: 0.75rem;
+				height: 0.75rem;
+			}
+		}
+		@container weather-card (max-width: 14rem) {
 			.weather-details {
 				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 1rem;
-			}
-			.weather-icon-tile {
-				width: 3.5rem;
-				height: 3.5rem;
-			}
-			.weather-card .weather-header {
-				gap: 0.75rem;
-			}
-			.weather-card .weather-temperature {
-				font-size: 2rem;
-			}
-		}
-		@container weather-card (max-width: 17rem) {
-			.weather-card .weather-header {
-				flex-wrap: wrap;
-			}
-			.weather-header form {
-				margin-left: 0;
 			}
 		}
 		.weather-card[data-refreshing="true"] {

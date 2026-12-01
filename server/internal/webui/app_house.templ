@@ -1,5 +1,7 @@
 package webui
 
+import "strconv"
+
 templ AppHouseGrid(houses []AppHouseData) {
 	if len(houses) == 0 {
 		<p>You don't have access to any houses yet.</p>
@@ -51,23 +53,22 @@ templ weatherDetail(icon string, label string, value string) {
 }
 
 templ AppWeatherCard(weather AppWeatherData) {
-	<li id={ weatherCardID(weather) } class={ "device-card", "weather-card", deviceCardStyle() }>
-		<div class={ "weather-header", weatherHeaderStyle() }>
-			<div class="weather-icon-tile">
-				@weatherConditionIcon(weather.ConditionIcon)
-			</div>
-			<div class={ weatherContentStyle() }>
-				<span class={ "weather-temperature", weatherTemperatureStyle() }>{ weatherTemperatureLabel(weather) }</span>
-				<span class={ weatherConditionStyle() }>{ weather.ConditionText }</span>
+	<li id={ weatherCardID(weather) } class="device-card weather-card">
+		<header class="weather-topline">
+			<span class="weather-location">
+				@weatherDetailIcon("location")
 				if weather.LocationLabel != "" {
-					<span class={ "weather-location", weatherLocationStyle() }>
-						@weatherDetailIcon("location")
-						{ weather.LocationLabel }
-					</span>
+					{ weather.LocationLabel }
+				} else {
+					--
 				}
-			</div>
+			</span>
+			<div class="weather-sync">
+				<span class="weather-freshness" data-fresh={ strconv.FormatBool(weather.Status == "ok" && !weather.UpdatedAt.IsZero()) } title={ weatherUpdatedLabel(weather) }>
+					<span class="weather-sync-dot" aria-hidden="true"></span>
+					{ weatherUpdatedLabel(weather) }
+				</span>
 			<form
-				class={ weatherRefreshFormStyle() }
 				method="post"
 				action={ templ.SafeURL(weather.RefreshURL) }
 				data-on-submit__prevent={ datastarPostFormAction(weather.RefreshURL, "#" + weatherCardID(weather)) }
@@ -78,8 +79,37 @@ templ AppWeatherCard(weather AppWeatherData) {
 					@refreshIcon()
 				</button>
 			</form>
-		</div>
-		<dl class="weather-details">
+			</div>
+		</header>
+		<section class="weather-current" aria-label="Current weather conditions">
+			<div class="weather-icon-tile">
+				@weatherConditionIcon(weather.ConditionIcon)
+			</div>
+			<div class="weather-current-text">
+				<div class="weather-temperature">
+					<span>{ strconv.FormatFloat(weather.Temperature, 'f', 1, 64) }</span>
+					<span class="weather-temperature-unit">{ weatherTemperatureUnitLabel(weather) }</span>
+				</div>
+				<span class="weather-condition">
+					if weather.ConditionText != "" {
+						{ weather.ConditionText }
+					} else {
+						--
+					}
+				</span>
+			</div>
+		</section>
+		<dl class="weather-rain" aria-label="Precipitation forecast">
+			<div class="weather-rain-tile">
+				<span class="weather-rain-icon">@weatherDetailIcon("humidity")</span>
+				<div><dt>Rain Today</dt><dd>--</dd></div>
+			</div>
+			<div class="weather-rain-tile weather-rain-next">
+				<span class="weather-rain-icon">@weatherDetailIcon("rain")</span>
+				<div><dt>Next Rain</dt><dd>--</dd></div>
+			</div>
+		</dl>
+		<dl class="weather-details" aria-label="Weather details">
 			@weatherDetail("humidity", "Humidity", weatherReadingLabel(weather.HumidityPercent, "%"))
 			@weatherDetail("wind", "Wind", weatherReadingLabel(weather.WindSpeed, weather.WindSpeedUnit))
 			@weatherDetail("sunrise", "Sunrise", "--")

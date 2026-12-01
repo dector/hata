@@ -182,14 +182,18 @@ func weatherIconPath(icon string) string {
 }
 
 func weatherTemperatureLabel(weather AppWeatherData) string {
+	return strconv.FormatFloat(weather.Temperature, 'f', 1, 64) + " " + weatherTemperatureUnitLabel(weather)
+}
+
+func weatherTemperatureUnitLabel(weather AppWeatherData) string {
 	unit := strings.TrimSpace(weather.TemperatureUnit)
 	if unit == "" {
 		unit = "°C"
 	}
 	if strings.HasPrefix(unit, "°") {
-		return strconv.FormatFloat(weather.Temperature, 'f', 1, 64) + " " + unit
+		return unit
 	}
-	return strconv.FormatFloat(weather.Temperature, 'f', 1, 64) + " °" + unit
+	return "°" + unit
 }
 
 func weatherReadingLabel(value *float64, unit string) string {
@@ -209,7 +213,7 @@ func weatherReadingLabel(value *float64, unit string) string {
 
 func weatherUpdatedLabel(weather AppWeatherData) string {
 	if weather.UpdatedAt.IsZero() {
-		return "updated unknown"
+		return "--"
 	}
 	age := time.Since(weather.UpdatedAt)
 	if age < 0 {
@@ -217,26 +221,17 @@ func weatherUpdatedLabel(weather AppWeatherData) string {
 	}
 	minutes := int(age.Minutes())
 	if minutes < 1 {
-		return "updated just now"
+		return "Updated just now"
 	}
 	if minutes < 60 {
-		if minutes == 1 {
-			return "updated 1 minute ago"
-		}
-		return "updated " + strconv.Itoa(minutes) + " minutes ago"
+		return "Updated " + strconv.Itoa(minutes) + "m ago"
 	}
 	hours := int(age.Hours())
 	if hours < 24 {
-		if hours == 1 {
-			return "updated 1 hour ago"
-		}
-		return "updated " + strconv.Itoa(hours) + " hours ago"
+		return "Updated " + strconv.Itoa(hours) + "h ago"
 	}
 	days := hours / 24
-	if days == 1 {
-		return "updated 1 day ago"
-	}
-	return "updated " + strconv.Itoa(days) + " days ago"
+	return "Updated " + strconv.Itoa(days) + "d ago"
 }
 
 func activeHouseName(houses []AppHouseData, activeHouseID string) string {
