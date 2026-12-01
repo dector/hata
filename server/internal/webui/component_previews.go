@@ -73,6 +73,11 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("brightness", "Brightness", "Native modal with local brightness and state controls.")
 		add("presets", "Color presets", "Preset selection stays inside the preview.")
 		add("long-name", "Long name", "Modal title wrapping and scrolling in a short frame.")
+	case "profile-card":
+		add("normal", "Normal", "Account identity with the active home's role and disabled Edit Profile action.")
+		add("long-text", "Long text", "Long display name, username, and role wrapping in the card.")
+		add("no-role", "No active house or role", "Account identity without an active home role badge.")
+		add("narrow", "Narrow", "Long account labels in a compact container; Edit Profile remains disabled.")
 	case "rooms-card":
 		add("normal", "Empty rooms", "The current real Rooms card is an empty placeholder.")
 		add("narrow", "Narrow empty rooms", "The same placeholder at a narrow width.")
@@ -232,6 +237,19 @@ func galleryDemoShopping(exampleID string) AppShoppingListData {
 		list.Total = 9
 	}
 	return list
+}
+
+func galleryDemoProfile(exampleID string) ProfileCardData {
+	profile := ProfileCardData{DisplayName: "Alex Morgan", Username: "alex", Role: "owner"}
+	switch exampleID {
+	case "long-text", "narrow":
+		profile.DisplayName = "Alexandra Montgomery-Wellington"
+		profile.Username = "alexandra.montgomery.wellington.with.a.long.account.name"
+		profile.Role = "Household administrator with a long role label"
+	case "no-role":
+		profile.Role = ""
+	}
+	return profile
 }
 
 func galleryDemoSections(exampleID string) []appSectionLink {

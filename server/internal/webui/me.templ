@@ -1,17 +1,14 @@
 package webui
 
-import "strings"
-
-func meInitials(name string) string {
-	parts := strings.Fields(name)
-	if len(parts) == 0 {
-		return "--"
+func meProfileCardData(data MePageData) ProfileCardData {
+	profile := ProfileCardData{DisplayName: data.DisplayName, Username: data.Username}
+	for _, house := range data.HeaderHouses {
+		if house.ID == data.ActiveHouseID {
+			profile.Role = house.Role
+			break
+		}
 	}
-	initials := string([]rune(parts[0])[0])
-	if len(parts) > 1 {
-		initials += string([]rune(parts[len(parts)-1])[0])
-	}
-	return strings.ToUpper(initials)
+	return profile
 }
 
 templ meCardHeading(title string, description string, icon string) {
@@ -52,12 +49,6 @@ templ mePageStyles() {
 		.me-screen { display: grid; gap: var(--space-6); min-width: 0; overflow-wrap: anywhere; }
 		.me-screen .screen-header { margin-bottom: 0; }
 		.me-eyebrow { margin: 0 0 var(--space-2); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); letter-spacing: 0.12em; text-transform: uppercase; }
-		.me-profile { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-6); }
-		.me-identity { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
-		.me-avatar { display: grid; place-items: center; flex: 0 0 5rem; width: 5rem; height: 5rem; border: 2px solid var(--border); border-radius: 50%; background: var(--primary-container); color: var(--accent); font-size: 1.5rem; font-weight: var(--font-weight-semibold); }
-		.me-name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
-		.me-name h2 { margin: 0; font-size: 1.5rem; }
-		.me-location { margin: var(--space-2) 0 0; color: var(--muted); }
 		.me-badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--primary-container); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-medium); }
 		.me-grid { display: grid; align-items: start; gap: var(--space-6); min-width: 0; }
 		.me-column, .me-card { display: grid; gap: var(--space-4); min-width: 0; }
@@ -105,23 +96,7 @@ templ MePage(data MePageData) {
 				<p class="me-eyebrow">Account / Settings</p>
 				@ScreenHeader("Profile & Preferences", "Your profile, home memberships, and personal preferences.")
 			</div>
-			<section class="material-panel me-profile" aria-label="Profile">
-				<div class="me-identity">
-					<div class="me-avatar" aria-hidden="true">{ meInitials(data.DisplayName) }</div>
-					<div>
-						<div class="me-name">
-							<h2>{ data.DisplayName }</h2>
-							for _, house := range data.HeaderHouses {
-								if house.ID == data.ActiveHouseID {
-									<span class="me-badge">{ house.Role }</span>
-								}
-							}
-						</div>
-						<p class="me-location">{ data.Username } · Location: --</p>
-					</div>
-				</div>
-				<button type="button" disabled>@editIcon() Edit Profile</button>
-			</section>
+			@ProfileCard(meProfileCardData(data))
 			<div class="me-grid">
 				<div class="me-column">
 					<section class="material-panel me-card">

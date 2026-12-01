@@ -48,6 +48,12 @@ var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 		},
 	},
 	{
+		Name: "Account",
+		Items: []webui.ComponentGalleryNavigationItem{
+			{ID: "profile-card", Name: "ProfileCard", Path: "/dev/components/profile-card"},
+		},
+	},
+	{
 		Name: "Dashboard",
 		Items: []webui.ComponentGalleryNavigationItem{
 			{ID: "weather-card", Name: "WeatherCard", Path: "/dev/components/weather-card"},

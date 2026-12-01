@@ -1,0 +1,51 @@
+package webui
+
+import "strings"
+
+type ProfileCardData struct {
+	DisplayName string
+	Username    string
+	Role        string
+}
+
+func profileInitials(name string) string {
+	parts := strings.Fields(name)
+	if len(parts) == 0 {
+		return "--"
+	}
+	initials := string([]rune(parts[0])[0])
+	if len(parts) > 1 {
+		initials += string([]rune(parts[len(parts)-1])[0])
+	}
+	return strings.ToUpper(initials)
+}
+
+templ ProfileCard(data ProfileCardData) {
+	<style>
+		.me-profile { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-6); min-width: 0; overflow-wrap: anywhere; }
+		.me-profile .me-identity { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+		.me-profile .me-identity > div { min-width: 0; }
+		.me-profile .me-avatar { display: grid; place-items: center; flex: 0 0 5rem; width: 5rem; height: 5rem; border: 2px solid var(--border); border-radius: 50%; background: var(--primary-container); color: var(--accent); font-size: 1.5rem; font-weight: var(--font-weight-semibold); }
+		.me-profile .me-name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+		.me-profile .me-name h2 { margin: 0; font-size: 1.5rem; }
+		.me-profile .me-location { margin: var(--space-2) 0 0; color: var(--muted); }
+		.me-profile .me-badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--primary-container); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-medium); }
+		.me-profile :disabled { opacity: 0.5; cursor: not-allowed; }
+		@media (max-width: 42rem) { .material-workspace .me-profile { padding: var(--space-4); } }
+	</style>
+	<section class="material-panel me-profile" aria-label="Profile">
+		<div class="me-identity">
+			<div class="me-avatar" aria-hidden="true">{ profileInitials(data.DisplayName) }</div>
+			<div>
+				<div class="me-name">
+					<h2>{ data.DisplayName }</h2>
+					if data.Role != "" {
+						<span class="me-badge">{ data.Role }</span>
+					}
+				</div>
+				<p class="me-location">{ data.Username } · Location: --</p>
+			</div>
+		</div>
+		<button type="button" disabled>@editIcon() Edit Profile</button>
+	</section>
+}

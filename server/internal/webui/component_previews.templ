@@ -84,6 +84,10 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 					case "light-dialog":
 						<button type="button" data-demo-reopen>Open light controls</button>
 						@AppLightDialog(galleryDemoDevice(example.ID))
+					case "profile-card":
+						<div class="material-workspace material-controls">
+							@ProfileCard(galleryDemoProfile(example.ID))
+						</div>
 					case "rooms-card":
 						<ul class="device-list">
 							@AppRoomsCard()
