@@ -400,7 +400,6 @@ templ HouseManagePage(data HouseManagePageData) {
 	}) {
 		<div class="house-settings-screen material-workspace material-controls">
 			@houseManagePageStyles()
-			<p class={ appFlushBlockStyle() }><a href="/app">← Back to app</a></p>
 			<div class="house-settings-heading">
 				@ScreenHeader("House Settings", "Manage devices and discovery networks.")
 				<span class={ houseManageRoleBadgeStyle() }>{ data.House.Role }</span>

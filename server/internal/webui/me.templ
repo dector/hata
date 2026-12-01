@@ -1,74 +1,168 @@
 package webui
 
-css meDetailsStyle() {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-	gap: var(--space-4);
-	margin: 0;
-	padding-left: 0;
-	list-style: none;
+import "strings"
+
+func meInitials(name string) string {
+	parts := strings.Fields(name)
+	if len(parts) == 0 {
+		return "--"
+	}
+	initials := string([]rune(parts[0])[0])
+	if len(parts) > 1 {
+		initials += string([]rune(parts[len(parts)-1])[0])
+	}
+	return strings.ToUpper(initials)
 }
 
-css meDetailsItemStyle() {
-	padding: var(--space-6);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-card);
-	background: var(--surface);
-	box-shadow: var(--elevation-card);
-	overflow-wrap: anywhere;
+templ meCardHeading(title string, description string, icon string) {
+	<div class="me-card-heading">
+		<span class="me-card-icon" aria-hidden="true">
+			if icon == "home" {
+				@dashboardHomeIcon()
+			} else if icon == "preferences" {
+				@controlsIcon()
+			} else if icon == "security" {
+				@infoIcon()
+			} else {
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"></path><path d="M10 21h4"></path></svg>
+			}
+		</span>
+		<div><h2>{ title }</h2><p>{ description }</p></div>
+	</div>
 }
 
-css meLogoutFormStyle() {
-	margin-top: var(--space-6);
-	width: fit-content;
+templ meUnavailablePreference(label string, description string, kind string) {
+	<div class="me-preference-row">
+		<div class="me-row-copy"><strong>{ label }</strong><small>{ description }</small></div>
+		<div class="me-row-control">
+			<span class="me-muted">--</span>
+			if kind == "switch" {
+				<input type="checkbox" role="switch" aria-label={ label + " (not available yet)" } disabled/>
+			} else if kind == "select" {
+				<select aria-label={ label + " (not available yet)" } disabled><option>--</option></select>
+			} else if kind == "action" {
+				<button type="button" disabled>{ label }</button>
+			}
+		</div>
+	</div>
 }
 
 templ mePageStyles() {
 	<style>
-		.me-screen .screen-header {
-			display: grid;
-			gap: var(--space-2);
-			border: 0;
-			padding: 0;
-			margin-bottom: var(--space-8);
-		}
-		.me-screen h1 {
-			font-size: var(--font-size-heading);
-			font-weight: var(--font-weight-medium);
-			line-height: var(--line-height-heading);
-			letter-spacing: var(--tracking-heading);
-		}
-		.me-screen button {
-			min-height: 3rem;
-			padding: var(--space-3) var(--space-6);
-			border-radius: var(--radius-round);
-			font-weight: var(--font-weight-medium);
-			color: var(--bg);
-		}
+		.me-screen { display: grid; gap: var(--space-6); min-width: 0; overflow-wrap: anywhere; }
+		.me-screen .screen-header { margin-bottom: 0; }
+		.me-eyebrow { margin: 0 0 var(--space-2); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); letter-spacing: 0.12em; text-transform: uppercase; }
+		.me-profile { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-6); }
+		.me-identity { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
+		.me-avatar { display: grid; place-items: center; flex: 0 0 5rem; width: 5rem; height: 5rem; border: 2px solid var(--border); border-radius: 50%; background: var(--primary-container); color: var(--accent); font-size: 1.5rem; font-weight: var(--font-weight-semibold); }
+		.me-name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+		.me-name h2 { margin: 0; font-size: 1.5rem; }
+		.me-location { margin: var(--space-2) 0 0; color: var(--muted); }
+		.me-badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--primary-container); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-medium); }
+		.me-grid { display: grid; align-items: start; gap: var(--space-6); min-width: 0; }
+		.me-column, .me-card { display: grid; gap: var(--space-4); min-width: 0; }
+		.me-column { gap: var(--space-6); }
+		.me-card-heading { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+		.me-card-heading h2 { margin: 0; font-size: 1.1rem; }
+		.me-card-heading p { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--font-size-caption); }
+		.me-card-icon { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--accent); }
+		.me-card-icon svg { width: 1.25rem; height: 1.25rem; }
+		.me-preference-row, .me-membership { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); }
+		.me-row-copy { display: grid; gap: var(--space-1); flex: 1 1 12rem; min-width: 0; }
+		.me-row-copy strong { font-size: var(--font-size-small); }
+		.me-row-copy small, .me-muted { color: var(--muted); }
+		.me-row-control { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+		.me-membership { color: var(--text); text-decoration: none; }
+		.me-membership[data-active="true"], .me-membership:hover { border-color: var(--accent); }
+		.me-membership:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+		.me-membership-name { display: grid; gap: var(--space-1); min-width: 0; }
+		.me-membership-name small { color: var(--muted); }
+		.me-note { margin: 0; color: var(--muted); font-size: var(--font-size-caption); }
+		.me-screen :disabled { opacity: 0.5; cursor: not-allowed; }
+		.me-screen .me-row-control input[role="switch"] { appearance: none; position: relative; flex: 0 0 3rem; width: 3rem; height: 1.65rem; min-height: 0; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-high); }
+		.me-row-control input[role="switch"]::before { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--muted); }
+		.me-row-control select { min-width: 4rem; max-width: 100%; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--muted); font: inherit; }
+		.me-signout { margin: 0; justify-self: start; }
+		@media (min-width: 70rem) { .me-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+		@media (max-width: 42rem) { .me-screen .material-panel { padding: var(--space-4); } }
 	</style>
 }
 
 templ MePage(data MePageData) {
 	@AppLayout(AppLayoutData{
-		DocumentTitle:      "Me · Hata",
+		DocumentTitle:      "Profile & Preferences · Hata",
 		DisplayName:        data.DisplayName,
 		HeaderHouses:       data.HeaderHouses,
 		ActiveHouseID:      data.ActiveHouseID,
 		SelectorReturnPath: "/me",
 	}) {
-		<div class="me-screen">
+		<div class="me-screen material-workspace material-controls">
 			@mePageStyles()
-			@ScreenHeader("My session", "Authenticated page.")
-			<ul class={ meDetailsStyle() }>
-				<li class={ meDetailsItemStyle() }>User ID: { data.UserID }</li>
-				<li class={ meDetailsItemStyle() }>Username: { data.Username }</li>
-				if data.HasSessionToken {
-					<li class={ meDetailsItemStyle() }>Session token: present</li>
-				} else {
-					<li class={ meDetailsItemStyle() }>Session token: missing</li>
-				}
-			</ul>
-			<form class={ meLogoutFormStyle() } method="post" action="/auth/logout">
+			<div>
+				<p class="me-eyebrow">Account / Settings</p>
+				@ScreenHeader("Profile & Preferences", "Your profile, home memberships, and personal preferences.")
+			</div>
+			<section class="material-panel me-profile" aria-label="Profile">
+				<div class="me-identity">
+					<div class="me-avatar" aria-hidden="true">{ meInitials(data.DisplayName) }</div>
+					<div>
+						<div class="me-name">
+							<h2>{ data.DisplayName }</h2>
+							for _, house := range data.HeaderHouses {
+								if house.ID == data.ActiveHouseID {
+									<span class="me-badge">{ house.Role }</span>
+								}
+							}
+						</div>
+						<p class="me-location">{ data.Username } · Location: --</p>
+					</div>
+				</div>
+				<button type="button" disabled>@editIcon() Edit Profile</button>
+			</section>
+			<div class="me-grid">
+				<div class="me-column">
+					<section class="material-panel me-card">
+						@meCardHeading("Home Membership & Access", "Your linked homes and access roles", "home")
+						if len(data.HeaderHouses) == 0 {
+							<p class="me-note">No home memberships yet.</p>
+						}
+						for _, house := range data.HeaderHouses {
+							<a class="me-membership" href={ templ.SafeURL(houseManagePath(house.ID)) } data-active={ house.ID == data.ActiveHouseID } aria-label={ "Manage " + house.DisplayName }>
+								<span class="me-membership-name"><strong>{ house.DisplayName }</strong><small>{ house.Role }</small></span>
+								if house.ID == data.ActiveHouseID {
+									<span class="me-badge">Active</span>
+								}
+							</a>
+						}
+						<button type="button" disabled>Invite Member</button>
+					</section>
+					<section class="material-panel me-card">
+						@meCardHeading("Security & Authentication", "Account protection and sign-in preferences", "security")
+						<p class="me-note">These controls are not available yet. Unknown values are shown as --.</p>
+						@meUnavailablePreference("Two-Factor Authentication", "Authenticator app setup", "switch")
+						@meUnavailablePreference("Passkey & Biometric Login", "Registered hardware devices: --", "switch")
+						@meUnavailablePreference("Change Password", "Password management", "action")
+					</section>
+				</div>
+				<div class="me-column">
+					<section class="material-panel me-card">
+						@meCardHeading("Notification Preferences", "Alerts and report delivery", "notifications")
+						<p class="me-note">Notification preferences are not available yet.</p>
+						@meUnavailablePreference("Security & Lock Alerts", "Door, window, and motion notifications", "switch")
+						@meUnavailablePreference("Low Battery Warnings", "Battery sensor notifications", "switch")
+						@meUnavailablePreference("Energy Summary Reports", "Report frequency", "select")
+						@meUnavailablePreference("Automation Triggers", "Routine execution notifications", "switch")
+					</section>
+					<section class="material-panel me-card">
+						@meCardHeading("Appearance & Preferences", "Display formats and interface styling", "preferences")
+						<p class="me-note">Personal display preferences are not available yet.</p>
+						@meUnavailablePreference("Temperature Unit", "Personal temperature display preference", "select")
+						@meUnavailablePreference("Time Format", "Personal time display preference", "select")
+						<div class="me-preference-row"><strong>Theme</strong><span class="me-badge">Current app theme</span></div>
+					</section>
+				</div>
+			</div>
+			<form class="me-signout" method="post" action="/auth/logout">
 				<button type="submit">Sign out</button>
 			</form>
 		</div>
