@@ -1,0 +1,82 @@
+package webui
+
+import "strconv"
+
+templ weatherDetail(icon string, label string, value string) {
+	<div class="weather-detail">
+		<dt>{ label }</dt>
+		<dd>@weatherDetailIcon(icon)<span>{ value }</span></dd>
+	</div>
+}
+
+templ AppWeatherCard(weather AppWeatherData) {
+	<li id={ weatherCardID(weather) } class="device-card weather-card">
+		<header class="weather-topline">
+			<span class="weather-location">
+				@weatherDetailIcon("location")
+				if weather.LocationLabel != "" {
+					{ weather.LocationLabel }
+				} else {
+					--
+				}
+			</span>
+			<div class="weather-sync">
+				<span class="weather-freshness" data-fresh={ strconv.FormatBool(weather.Status == "ok" && !weather.UpdatedAt.IsZero()) } title={ weatherUpdatedLabel(weather) }>
+					<span class="weather-sync-dot" aria-hidden="true"></span>
+					{ weatherUpdatedLabel(weather) }
+				</span>
+			<form
+				method="post"
+				action={ templ.SafeURL(weather.RefreshURL) }
+				data-on-submit__prevent={ datastarPostFormAction(weather.RefreshURL, "#" + weatherCardID(weather)) }
+				data-weather-refresh-form
+				data-weather-refresh-target={ "#" + weatherCardID(weather) }
+			>
+				<button class={ "weather-refresh-button", deviceIconToggleButtonStyle() } type="submit" aria-label="Refresh weather" title="Refresh weather">
+					@refreshIcon()
+				</button>
+			</form>
+			</div>
+		</header>
+		<section class="weather-current" aria-label="Current weather conditions">
+			<div class="weather-icon-tile">
+				@weatherConditionIcon(weather.ConditionIcon)
+			</div>
+			<div class="weather-current-text">
+				<div class="weather-temperature">
+					<span>{ weatherTemperatureValueLabel(weather.Temperature) }</span>
+					<span class="weather-temperature-unit">{ weatherTemperatureUnitLabel(weather) }</span>
+				</div>
+				<div class="weather-condition">
+					<span>
+						if weather.ConditionText != "" {
+							{ weather.ConditionText }
+						} else {
+							--
+						}
+					</span>
+					if weatherShowFeelsLike(weather) {
+						<span class="weather-feels-like">Feels like { weatherOptionalTemperatureLabel(weather.FeelsLike, weather) }</span>
+					}
+				</div>
+			</div>
+			<div class="weather-current-summary">
+				<div class="weather-high-low" aria-label="Today's high and low temperature">
+					<span title="Today's high"><span class="weather-summary-label" role="img" aria-label="High">@weatherSummaryIcon("high")</span> { weatherOptionalTemperatureLabel(weather.TemperatureHigh, weather) }</span>
+					<span title="Today's low"><span class="weather-summary-label" role="img" aria-label="Low">@weatherSummaryIcon("low")</span> { weatherOptionalTemperatureLabel(weather.TemperatureLow, weather) }</span>
+				</div>
+				<div class={ "weather-air-quality", weatherAQITone(weather.EuropeanAQI) } title="European Air Quality Index">
+					@weatherSummaryIcon("air-quality")
+					<span> AQI { weatherReadingLabel(weather.EuropeanAQI, "") } { weatherAQICategory(weather.EuropeanAQI) }</span>
+				</div>
+			</div>
+		</section>
+		<dl class="weather-details" aria-label="Weather details">
+			@weatherDetail("humidity", "Humidity", weatherReadingLabel(weather.HumidityPercent, "%"))
+			@weatherDetail("wind", "Wind", weatherReadingLabel(weather.WindSpeed, weather.WindSpeedUnit))
+			@weatherDetail("rain", "Next Rain", "--")
+			@weatherDetail("sunrise", "Sunrise", weatherSunTimeLabel(weather.Sunrise))
+			@weatherDetail("sunset", "Sunset", weatherSunTimeLabel(weather.Sunset))
+		</dl>
+	</li>
+}

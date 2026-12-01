@@ -13,8 +13,8 @@ type HouseSelectorPreviewData struct {
 	Narrow        bool
 }
 
-templ ComponentGalleryPage(examples []ComponentGalleryExample, groups []ComponentGalleryNavigationGroup) {
-	@componentGalleryLayout("HouseSelector", "house-selector", groups) {
+templ ComponentGalleryPage(componentID string, name string, examples []ComponentGalleryExample, groups []ComponentGalleryNavigationGroup) {
+	@componentGalleryLayout(name, componentID, groups) {
 		<style>
 			.component-gallery__eyebrow { color: var(--accent); font-size: var(--font-size-small); }
 			.component-gallery__examples { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
@@ -25,13 +25,13 @@ templ ComponentGalleryPage(examples []ComponentGalleryExample, groups []Componen
 			.component-gallery__frame { display: block; width: 100%; height: 28rem; border: 0; border-top: 1px solid var(--border); background: var(--bg); }
 		</style>
 			<header>
-				<p class="component-gallery__eyebrow">Components / HouseSelector</p>
-				<h1>HouseSelector</h1>
+				<p class="component-gallery__eyebrow">Components / { name }</p>
+				<h1>{ name }</h1>
 				<p>Real component, isolated previews, demo data only.</p>
 			</header>
-			<section aria-labelledby="house-selector-heading">
-				<h2 id="house-selector-heading">Examples</h2>
-				<p>Try opening the menu, switching houses, Tab navigation, Escape, and clicking outside. Changes stay inside each preview.</p>
+			<section aria-labelledby="examples-heading">
+				<h2 id="examples-heading">Examples</h2>
+				<p>Try the controls, keyboard navigation, and different states. Changes stay inside each preview.</p>
 				<div class="component-gallery__examples">
 					for _, example := range examples {
 						<article class="component-gallery__example">
@@ -39,7 +39,7 @@ templ ComponentGalleryPage(examples []ComponentGalleryExample, groups []Componen
 								<h3>{ example.Name }</h3>
 								<p>{ example.Description }</p>
 							</div>
-							<iframe class="component-gallery__frame" src={ templ.SafeURL("/dev/components/house-selector/" + example.ID) } title={ "HouseSelector: " + example.Name } sandbox="allow-scripts"></iframe>
+							<iframe class="component-gallery__frame" src={ templ.SafeURL("/dev/components/" + componentID + "/" + example.ID) } title={ name + ": " + example.Name } sandbox="allow-scripts"></iframe>
 						</article>
 					}
 				</div>

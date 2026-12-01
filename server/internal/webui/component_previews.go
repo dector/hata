@@ -1,0 +1,135 @@
+package webui
+
+import (
+	"time"
+
+	"github.com/a-h/templ"
+)
+
+// GalleryComponentExamples lists the isolated states available for a component.
+func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
+	var examples []ComponentGalleryExample
+	add := func(id, name, description string) {
+		examples = append(examples, ComponentGalleryExample{ID: id, Name: name, Description: description})
+	}
+	switch componentID {
+	case "device-card":
+		add("on", "Light on", "Online light with brightness controls.")
+		add("off", "Light off", "Online light switched off.")
+		add("offline", "Offline", "Unavailable light with disabled brightness.")
+		add("unknown", "Unknown state", "Online light without a known state.")
+		add("error", "Toggle error", "A failed toggle leaves the previous state visible.")
+		add("long-name", "Long name", "A long device label in a compact card.")
+	case "weather-card":
+		add("full", "Full weather", "All supported readings, including high, low and air quality.")
+		add("missing", "Missing readings", "Unavailable location and optional readings.")
+		add("stale", "Stale weather", "Previously fetched readings with an old update time.")
+		add("long-location", "Long location", "A long location label wrapping in the card.")
+	case "shopping-list-card":
+		add("empty", "Empty", "Editable list with no items.")
+		add("mixed", "Mixed items", "Checked and unchecked items; changes stay local.")
+		add("read-only", "Read only", "No add or clear controls; checkboxes are disabled.")
+		add("long-items", "Long items", "Long item names wrapping across lines.")
+		add("view-all", "View all", "Four visible items from a larger list.")
+	case "account-link":
+		add("short", "Short name", "Compact account label.")
+		add("long", "Long name", "Account name truncation at desktop widths.")
+		add("narrow", "Narrow", "Constrained account link; mobile viewports show the icon only.")
+	case "section-navigation":
+		add("overview", "Overview active", "Overview is the current tab.")
+		add("devices", "Devices active", "Devices is the current tab.")
+		add("mobile", "Mobile visible", "Navigation remains visible on small viewports.")
+		add("narrow", "Narrow", "Navigation in a constrained, horizontally scrollable area.")
+	case "light-dialog":
+		add("brightness", "Brightness", "Native modal with local brightness and state controls.")
+		add("presets", "Color presets", "Preset selection stays inside the preview.")
+		add("long-name", "Long name", "Modal title wrapping and scrolling in a short frame.")
+	case "rooms-card":
+		add("normal", "Empty rooms", "The current real Rooms card is an empty placeholder.")
+		add("narrow", "Narrow empty rooms", "The same placeholder at a narrow width.")
+	}
+	return examples
+}
+
+// GalleryComponentPreview returns a complete demo document, or nil for unknown IDs.
+func GalleryComponentPreview(componentID, exampleID string) templ.Component {
+	for _, example := range GalleryComponentExamples(componentID) {
+		if example.ID == exampleID {
+			return galleryComponentPreview(componentID, example)
+		}
+	}
+	return nil
+}
+
+func galleryDemoDevice(exampleID string) AppDeviceData {
+	brightness, preset := 65, "warm"
+	device := AppDeviceData{
+		HouseID: "demo", ID: "light", Name: "Reading light", State: "on", Availability: "online", IsLight: true,
+		DetailsURL: "#demo-device", ToggleURL: "#demo-toggle", StateURL: "#demo-state", LightURL: "#demo-light",
+		LightBrightness: &brightness, LightColorPreset: &preset,
+		LightPresets: []LightPresetData{{ID: "warm", Label: "Warm white", Hex: "#ffd39a"}, {ID: "cool", Label: "Cool white", Hex: "#d8ecff"}, {ID: "rose", Label: "Rose", Hex: "#f19aad"}, {ID: "blue", Label: "Blue", Hex: "#8ab4f8"}},
+	}
+	switch exampleID {
+	case "brightness":
+		brightness = 20
+	case "presets":
+		preset = "cool"
+	case "off":
+		device.State = "off"
+	case "offline":
+		device.Availability = "offline"
+	case "unknown":
+		device.State = "unknown"
+	case "error":
+		device.ToggleError = "The light did not respond. Try again."
+	case "long-name":
+		device.Name = "Living room reading light beside the very long bookcase and the upstairs landing"
+	}
+	return device
+}
+
+func galleryDemoWeather(exampleID string) AppWeatherData {
+	now := time.Now()
+	feels, high, low, humidity, wind, aqi := 20.0, 24.0, 14.0, 62.0, 12.0, 18.0
+	sunrise, sunset := "06:12", "20:34"
+	weather := AppWeatherData{
+		HouseID: "demo", RefreshURL: "#demo-refresh", Status: "ok", LocationLabel: "Kyiv", Temperature: 22,
+		TemperatureUnit: "°C", ConditionText: "Partly cloudy", ConditionIcon: "partly_cloudy",
+		FeelsLike: &feels, TemperatureHigh: &high, TemperatureLow: &low, HumidityPercent: &humidity,
+		WindSpeed: &wind, WindSpeedUnit: "km/h", EuropeanAQI: &aqi, Sunrise: &sunrise, Sunset: &sunset, UpdatedAt: now,
+	}
+	switch exampleID {
+	case "missing":
+		weather = AppWeatherData{HouseID: "demo", RefreshURL: "#demo-refresh", Status: "unavailable", TemperatureUnit: "°C"}
+	case "stale":
+		weather.Status = "stale"
+		weather.UpdatedAt = now.Add(-48 * time.Hour)
+	case "long-location":
+		weather.LocationLabel = "Saint-Rémy-en-Bouzemont-Saint-Genest-et-Isson, Grand Est, France"
+	}
+	return weather
+}
+
+func galleryDemoShopping(exampleID string) AppShoppingListData {
+	list := AppShoppingListData{ID: "demo-list", HouseID: "demo", CanManageHouse: exampleID != "read-only"}
+	if exampleID == "empty" {
+		return list
+	}
+	list.Items = []ShoppingItemData{{ID: "milk", Name: "Milk"}, {ID: "bread", Name: "Bread", Checked: true}, {ID: "apples", Name: "Apples"}, {ID: "tea", Name: "Tea", Checked: true}}
+	list.Total, list.Completed = 4, 2
+	if exampleID == "long-items" {
+		list.Items[0].Name = "Unsweetened oat milk with extra calcium for everyone's morning coffee"
+		list.Items[1].Name = "Fresh wholegrain sourdough bread from the little bakery around the corner"
+	}
+	if exampleID == "view-all" {
+		list.Total = 9
+	}
+	return list
+}
+
+func galleryDemoSections(exampleID string) []appSectionLink {
+	return []appSectionLink{
+		{Label: "Overview", Path: "#overview", Active: exampleID != "devices"},
+		{Label: "Devices", Path: "#devices", Active: exampleID == "devices"},
+	}
+}

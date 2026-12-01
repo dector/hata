@@ -22,6 +22,13 @@ var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 		Name: "Components",
 		Items: []webui.ComponentGalleryNavigationItem{
 			{ID: "house-selector", Name: "HouseSelector", Path: "/dev/components/house-selector"},
+			{ID: "device-card", Name: "DeviceCard", Path: "/dev/components/device-card"},
+			{ID: "weather-card", Name: "WeatherCard", Path: "/dev/components/weather-card"},
+			{ID: "shopping-list-card", Name: "ShoppingListCard", Path: "/dev/components/shopping-list-card"},
+			{ID: "account-link", Name: "AccountLink", Path: "/dev/components/account-link"},
+			{ID: "section-navigation", Name: "SectionNavigation", Path: "/dev/components/section-navigation"},
+			{ID: "light-dialog", Name: "LightDialog", Path: "/dev/components/light-dialog"},
+			{ID: "rooms-card", Name: "RoomsCard", Path: "/dev/components/rooms-card"},
 		},
 	},
 }
@@ -56,16 +63,44 @@ func RegisterRoutes(r chi.Router) {
 	r.Get("/dev/components", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/dev/components/house-selector", http.StatusFound)
 	})
-	r.Get("/dev/components/house-selector", houseSelectorPage)
-	r.Get("/dev/components/house-selector/{example}", houseSelectorPreview)
+	r.Get("/dev/components/{component}", componentPage)
+	r.Get("/dev/components/{component}/{example}", componentPreview)
 }
 
-func houseSelectorPage(w http.ResponseWriter, r *http.Request) {
-	examples := make([]webui.ComponentGalleryExample, 0, len(houseSelectorExamples))
-	for _, example := range houseSelectorExamples {
-		examples = append(examples, example.description)
+func componentPage(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "component")
+	for _, group := range navigationGroups {
+		for _, item := range group.Items {
+			if item.ID != id {
+				continue
+			}
+			examples := webui.GalleryComponentExamples(id)
+			if id == "house-selector" {
+				for _, example := range houseSelectorExamples {
+					examples = append(examples, example.description)
+				}
+			}
+			render(w, r, webui.ComponentGalleryPage(id, item.Name, examples, navigationGroups))
+			return
+		}
 	}
-	render(w, r, webui.ComponentGalleryPage(examples, navigationGroups))
+	http.NotFound(w, r)
+}
+
+func componentPreview(w http.ResponseWriter, r *http.Request) {
+	// Apply isolation even when a preview is opened outside its sandboxed iframe.
+	w.Header().Set("Content-Security-Policy", "sandbox allow-scripts; form-action 'none'; base-uri 'none'; connect-src 'none'")
+	id := chi.URLParam(r, "component")
+	if id == "house-selector" {
+		houseSelectorPreview(w, r)
+		return
+	}
+	component := webui.GalleryComponentPreview(id, chi.URLParam(r, "example"))
+	if component == nil {
+		http.NotFound(w, r)
+		return
+	}
+	render(w, r, component)
 }
 
 func houseSelectorPreview(w http.ResponseWriter, r *http.Request) {
@@ -80,8 +115,6 @@ func houseSelectorPreview(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 		}
-		// Keep previews non-mutating even when opened outside the gallery iframe.
-		w.Header().Set("Content-Security-Policy", "sandbox allow-scripts; form-action 'none'; base-uri 'none'")
 		render(w, r, webui.HouseSelectorPreview(webui.HouseSelectorPreviewData{
 			Example:       example.description,
 			Houses:        example.houses,

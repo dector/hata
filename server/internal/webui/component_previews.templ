@@ -1,0 +1,115 @@
+package webui
+
+templ galleryComponentPreview(componentID string, example ComponentGalleryExample) {
+	@webPageDocumentWithScripts(example.Name + " · Component preview", "warm", true, false) {
+		@appPageStyles()
+		<style>
+			.gallery-preview { padding: 1rem; min-height: 100dvh; }
+			.gallery-preview__content { width: min(100%, 34rem); min-width: 0; }
+			.gallery-preview__content--narrow { width: min(100%, 16rem); }
+			.gallery-preview .device-list { display: grid; grid-template-columns: minmax(0, 1fr); list-style: none; padding: 0; margin: 0; }
+			.gallery-preview .device-list > li { grid-column: auto; min-width: 0; }
+			.gallery-preview__navigation { max-width: 100%; overflow-x: auto; padding: .25rem; }
+			.gallery-preview .app-section-nav { width: max-content; }
+			.gallery-preview__status { font-size: .875rem; overflow-wrap: anywhere; }
+			.gallery-preview dialog { max-height: calc(100dvh - 2rem); overflow: auto; overflow-wrap: anywhere; }
+			.gallery-preview dialog h3 { padding-right: 2rem; }
+			.gallery-preview__close { position: absolute; top: .5rem; right: .5rem; }
+		</style>
+		<main class="app-screen gallery-preview" data-demo-component={ componentID }>
+			<div class={ "gallery-preview__content", templ.KV("gallery-preview__content--narrow", example.ID == "narrow" || example.ID == "mobile") }>
+				switch componentID {
+					case "device-card":
+						<ul class="device-list">
+							@AppDeviceCard(galleryDemoDevice(example.ID))
+						</ul>
+						@AppLightDialog(galleryDemoDevice(example.ID))
+					case "weather-card":
+						<ul class="device-list">
+							@AppWeatherCard(galleryDemoWeather(example.ID))
+						</ul>
+					case "shopping-list-card":
+						<ul class="device-list">
+							@AppShoppingListCard(galleryDemoShopping(example.ID))
+						</ul>
+					case "account-link":
+						if example.ID == "short" {
+							@AppAccountLink("Alex")
+						} else {
+							@AppAccountLink("Alexandra Montgomery-Wellington")
+						}
+					case "section-navigation":
+						<div class="gallery-preview__navigation">
+							@appSectionNavigation(galleryDemoSections(example.ID), true)
+						</div>
+					case "light-dialog":
+						<button type="button" data-demo-reopen>Open light controls</button>
+						@AppLightDialog(galleryDemoDevice(example.ID))
+					case "rooms-card":
+						<ul class="device-list">
+							@AppRoomsCard()
+						</ul>
+				}
+			</div>
+			<p class="gallery-preview__status" role="status" aria-live="polite">Demo only. Controls never contact the application.</p>
+			<script>
+				(() => {
+					const root = document.currentScript.closest('.gallery-preview');
+					const status = root.querySelector('[role="status"]');
+					const report = message => { status.textContent = message; };
+					const openDialog = dialog => {
+						if (dialog && !dialog.open) dialog.showModal();
+					};
+					root.querySelectorAll('dialog').forEach(dialog => {
+						const close = document.createElement('button');
+						close.type = 'button';
+						close.className = 'gallery-preview__close';
+						close.textContent = 'Close';
+						close.addEventListener('click', () => dialog.close());
+						dialog.prepend(close);
+					});
+					const submitDemo = form => {
+						if (form.matches('[data-light-state-form]')) {
+							form.closest('dialog').querySelector('[data-light-state-label]').textContent = form.elements.state.value;
+						}
+						report('Demo action handled locally. No request was sent.');
+					};
+					// Capture submit activation before the sandbox rejects native forms.
+					document.addEventListener('click', event => {
+						const target = event.target.closest('button, input[type="submit"], input[type="image"], a');
+						if (!target) return;
+						if (target.matches('a')) {
+							event.preventDefault();
+							if (target.matches('.app-section-nav__link')) {
+								target.closest('nav').querySelectorAll('a').forEach(link => link.removeAttribute('aria-current'));
+								target.setAttribute('aria-current', 'page');
+							}
+							report('Demo link selected. Navigation is disabled.');
+						} else if (target.form && target.type === 'submit') {
+							event.preventDefault();
+							submitDemo(target.form);
+						} else if (target.hasAttribute('data-light-open') || target.hasAttribute('data-demo-reopen')) {
+							openDialog(root.querySelector('dialog'));
+						} else if (target.matches('[aria-label="Add shopping item"]')) {
+							const editor = root.querySelector('[data-shopping-add]');
+							editor.hidden = false;
+							editor.querySelector('input').focus();
+						}
+					}, true);
+					document.addEventListener('submit', event => {
+						event.preventDefault();
+						submitDemo(event.target);
+					}, true);
+					root.addEventListener('input', event => {
+						if (!event.target.matches('[data-brightness-slider]')) return;
+						event.target.form.querySelectorAll('[data-brightness-label]').forEach(label => {
+							label.textContent = event.target.value + '%';
+						});
+					});
+					root.addEventListener('change', () => report('Demo selection updated locally.'));
+					if (root.dataset.demoComponent === 'light-dialog') openDialog(root.querySelector('dialog'));
+				})();
+			</script>
+		</main>
+	}
+}
