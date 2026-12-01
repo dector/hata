@@ -3,7 +3,7 @@ package webui
 import "strconv"
 
 func houseManageScanPath(houseID string) string {
-	return houseManagePath(houseID) + "?tab=scan"
+	return houseManagePath(houseID) + "/scan"
 }
 
 func manageDeviceCount(devices []AppDeviceData, filter string) int {

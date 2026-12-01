@@ -137,6 +137,7 @@ func startServer(database db.DB, ctx context.Context) {
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/sl/{listId}/items/{itemId}/rename", webAuthHandler.RenameShoppingItem)
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/sl/{listId}/items/{itemId}/delete", webAuthHandler.DeleteShoppingItem)
 	r.With(webauth.RequirePageAuth(database.Repos())).Get("/h/{houseId}/manage", webAuthHandler.HouseManagePage)
+	r.With(webauth.RequirePageAuth(database.Repos())).Get("/h/{houseId}/manage/scan", webAuthHandler.HouseManagePage)
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/h/{houseId}/extension/{extensionId}/actions/{action}", webAuthHandler.HandleHouseExtensionAction)
 
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/h/{houseId}/device/{deviceId}/toggle", webAuthHandler.ToggleHouseDevice)

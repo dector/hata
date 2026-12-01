@@ -736,7 +736,6 @@ templ HouseManagePage(data HouseManagePageData) {
 						};
 					});
 					window.addEventListener('pagehide', () => source?.close());
-					if (document.getElementById('manage-scan').dataset.scanActive === 'true') scanButton.click();
 				})();
 			</script>
 		</div>

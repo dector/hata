@@ -77,7 +77,7 @@ func (h *Handler) HouseManagePage(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := webui.HouseManagePage(webui.HouseManagePageData{
-		Scan:                     r.URL.Query().Get("tab") == "scan",
+		Scan:                     strings.HasSuffix(r.URL.Path, "/manage/scan"),
 		DisplayName:              displayNameFromAuth(auth),
 		HeaderHouses:             headerHouses,
 		ActiveHouseID:            membership.HouseID,
