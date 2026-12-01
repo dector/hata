@@ -1,0 +1,35 @@
+package webui
+
+templ settingsCardPreview(exampleID string) {
+	switch exampleID {
+		case "security":
+			@SettingsCard("Security & Authentication", "Account protection and sign-in preferences", "security") {
+				<p class="settings-card__note">These controls are not available yet. Unknown values are shown as --.</p>
+				@PreferenceRow("Two-Factor Authentication", "Authenticator app setup", "switch")
+				@PreferenceRow("Passkey & Biometric Login", "Registered hardware devices: --", "switch")
+				@PreferenceRow("Change Password", "Password management", "action")
+			}
+		case "notifications":
+			@SettingsCard("Notification Preferences", "Alerts and report delivery", "notifications") {
+				<p class="settings-card__note">Notification preferences are not available yet.</p>
+				@PreferenceRow("Security & Lock Alerts", "Door, window, and motion notifications", "switch")
+				@PreferenceRow("Low Battery Warnings", "Battery sensor notifications", "switch")
+				@PreferenceRow("Energy Summary Reports", "Report frequency", "select")
+				@PreferenceRow("Automation Triggers", "Routine execution notifications", "switch")
+			}
+		case "appearance":
+			@SettingsCard("Appearance & Preferences", "Display formats and interface styling", "preferences") {
+				<p class="settings-card__note">Personal display preferences are not available yet.</p>
+				@PreferenceRow("Temperature Unit", "Personal temperature display preference", "select")
+				@PreferenceRow("Time Format", "Personal time display preference", "select")
+				<div class="settings-card__theme-row"><strong>Theme</strong><span class="settings-card__badge">Current app theme</span></div>
+			}
+		default:
+			@SettingsCard("Security & Authentication preferences for the family home and upstairs garden workshop", "Account protection and sign-in preferences for the upstairs-garden-workshop-with-a-very-long-unbroken-identifier", "security") {
+				<p class="settings-card__note">These controls are not available yet. Unknown values are shown as --.</p>
+				@PreferenceRow("Two-Factor Authentication", "Authenticator app setup", "switch")
+				@PreferenceRow("Passkey & Biometric Login", "Registered hardware devices: --", "switch")
+				@PreferenceRow("Change Password", "Password management", "action")
+			}
+	}
+}

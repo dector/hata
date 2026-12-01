@@ -148,6 +148,10 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<div class="material-workspace material-controls">
 							@HomeMembershipsCard(galleryDemoHomeMemberships(example.ID))
 						</div>
+					case "settings-card":
+						<div class="material-workspace material-controls">
+							@settingsCardPreview(example.ID)
+						</div>
 					case "preference-row":
 						<div class="material-controls">
 							switch example.ID {

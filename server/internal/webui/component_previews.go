@@ -116,6 +116,12 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("active", "Active membership", "Linked homes with owner and member roles and the active home badge.")
 		add("long-text", "Long text", "Long home names and role labels wrapping in the card.")
 		add("narrow", "Narrow", "Long membership labels in a compact container; links stay local.")
+	case "settings-card":
+		add("security", "Security", "Account protection card with unavailable switches and password action.")
+		add("notifications", "Notifications", "Notification preferences card with disabled switches and report frequency.")
+		add("appearance", "Appearance", "Display preferences card with disabled selects and the current app theme.")
+		add("long-heading", "Long heading", "Long heading and description wrap independently of the account page.")
+		add("narrow", "Narrow", "Long heading and disabled security preferences in a compact container.")
 	case "preference-row":
 		add("switch", "Unavailable switch", "Unknown security preference with a disabled switch.")
 		add("select", "Unavailable select", "Unknown display preference with a disabled select.")

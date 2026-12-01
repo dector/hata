@@ -24,39 +24,13 @@ func meHomeMembershipsCardData(data MePageData) HomeMembershipsCardData {
 	return card
 }
 
-templ meCardHeading(title string, description string, icon string) {
-	<div class="me-card-heading">
-		<span class="me-card-icon" aria-hidden="true">
-			if icon == "home" {
-				@dashboardHomeIcon()
-			} else if icon == "preferences" {
-				@controlsIcon()
-			} else if icon == "security" {
-				@infoIcon()
-			} else {
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"></path><path d="M10 21h4"></path></svg>
-			}
-		</span>
-		<div><h2>{ title }</h2><p>{ description }</p></div>
-	</div>
-}
-
 templ mePageStyles() {
 	<style>
 		.me-screen { display: grid; gap: var(--space-6); min-width: 0; overflow-wrap: anywhere; }
 		.me-screen .screen-header { margin-bottom: 0; }
 		.me-eyebrow { margin: 0 0 var(--space-2); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-semibold); letter-spacing: 0.12em; text-transform: uppercase; }
-		.me-badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--primary-container); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-medium); }
 		.me-grid { display: grid; align-items: start; gap: var(--space-6); min-width: 0; }
-		.me-column, .me-card { display: grid; gap: var(--space-4); min-width: 0; }
-		.me-column { gap: var(--space-6); }
-		.me-card-heading { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
-		.me-card-heading h2 { margin: 0; font-size: 1.1rem; }
-		.me-card-heading p { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--font-size-caption); }
-		.me-card-icon { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--accent); }
-		.me-card-icon svg { width: 1.25rem; height: 1.25rem; }
-		.me-theme-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); }
-		.me-note { margin: 0; color: var(--muted); font-size: var(--font-size-caption); }
+		.me-column { display: grid; gap: var(--space-6); min-width: 0; }
 		.me-screen :disabled { opacity: 0.5; cursor: not-allowed; }
 		.me-signout { margin: 0; justify-self: start; }
 		@media (min-width: 70rem) { .me-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -85,30 +59,27 @@ templ MePage(data MePageData) {
 			<div class="me-grid">
 				<div class="me-column">
 					@HomeMembershipsCard(meHomeMembershipsCardData(data))
-					<section class="material-panel me-card">
-						@meCardHeading("Security & Authentication", "Account protection and sign-in preferences", "security")
-						<p class="me-note">These controls are not available yet. Unknown values are shown as --.</p>
+					@SettingsCard("Security & Authentication", "Account protection and sign-in preferences", "security") {
+						<p class="settings-card__note">These controls are not available yet. Unknown values are shown as --.</p>
 						@PreferenceRow("Two-Factor Authentication", "Authenticator app setup", "switch")
 						@PreferenceRow("Passkey & Biometric Login", "Registered hardware devices: --", "switch")
 						@PreferenceRow("Change Password", "Password management", "action")
-					</section>
+					}
 				</div>
 				<div class="me-column">
-					<section class="material-panel me-card">
-						@meCardHeading("Notification Preferences", "Alerts and report delivery", "notifications")
-						<p class="me-note">Notification preferences are not available yet.</p>
+					@SettingsCard("Notification Preferences", "Alerts and report delivery", "notifications") {
+						<p class="settings-card__note">Notification preferences are not available yet.</p>
 						@PreferenceRow("Security & Lock Alerts", "Door, window, and motion notifications", "switch")
 						@PreferenceRow("Low Battery Warnings", "Battery sensor notifications", "switch")
 						@PreferenceRow("Energy Summary Reports", "Report frequency", "select")
 						@PreferenceRow("Automation Triggers", "Routine execution notifications", "switch")
-					</section>
-					<section class="material-panel me-card">
-						@meCardHeading("Appearance & Preferences", "Display formats and interface styling", "preferences")
-						<p class="me-note">Personal display preferences are not available yet.</p>
+					}
+					@SettingsCard("Appearance & Preferences", "Display formats and interface styling", "preferences") {
+						<p class="settings-card__note">Personal display preferences are not available yet.</p>
 						@PreferenceRow("Temperature Unit", "Personal temperature display preference", "select")
 						@PreferenceRow("Time Format", "Personal time display preference", "select")
-						<div class="me-theme-row"><strong>Theme</strong><span class="me-badge">Current app theme</span></div>
-					</section>
+						<div class="settings-card__theme-row"><strong>Theme</strong><span class="settings-card__badge">Current app theme</span></div>
+					}
 				</div>
 			</div>
 			<form class="me-signout" method="post" action="/auth/logout">
