@@ -148,6 +148,18 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<div class="material-workspace material-controls">
 							@HomeMembershipsCard(galleryDemoHomeMemberships(example.ID))
 						</div>
+					case "status-message":
+						switch example.ID {
+							case "success":
+								@StatusMessage("Device info reloaded.", StatusMessageSuccess)
+							case "error":
+								@StatusMessage("Device did not answer. Marked offline.", StatusMessageError)
+							default:
+								<div style="display: grid; gap: var(--space-6);">
+									@StatusMessage("Device info reloaded. Updated the reading light beside the upstairs garden workshop window and refreshed its integration metadata: device-with-a-very-long-unbroken-identifier-for-the-upstairs-garden-workshop.", StatusMessageSuccess)
+									@StatusMessage("Failed to reload device info. The reading light did not answer at its configured address: device-with-a-very-long-unbroken-identifier-for-the-upstairs-garden-workshop. Marked offline.", StatusMessageError)
+								</div>
+						}
 					case "settings-card":
 						<div class="material-workspace material-controls">
 							@settingsCardPreview(example.ID)

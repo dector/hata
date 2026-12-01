@@ -51,6 +51,12 @@ var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 		},
 	},
 	{
+		Name: "Feedback",
+		Items: []webui.ComponentGalleryNavigationItem{
+			{ID: "status-message", Name: "StatusMessage", Path: "/dev/components/status-message"},
+		},
+	},
+	{
 		Name: "Account",
 		Items: []webui.ComponentGalleryNavigationItem{
 			{ID: "profile-card", Name: "ProfileCard", Path: "/dev/components/profile-card"},

@@ -17,17 +17,6 @@ templ devicePageStyles() {
 		.device-details-screen .screen-header {
 			margin-bottom: 0;
 		}
-		.device-details-screen [role="status"] {
-			margin: 0;
-			padding: var(--space-4);
-			border-radius: var(--radius-medium);
-			background: var(--primary-container);
-			color: var(--text);
-			overflow-wrap: anywhere;
-		}
-		.device-details-screen [role="alert"] {
-			margin: 0;
-		}
 	</style>
 }
 
@@ -46,12 +35,8 @@ templ DevicePage(data DevicePageData) {
 		<div class={ "dev-screen device-details-screen material-screen material-workspace", devicePageScreenStyle() }>
 			@devicePageStyles()
 			@ScreenHeader(data.Device.Name, "Device details")
-			if data.ReloadMessage != "" {
-				<p role="status">{ data.ReloadMessage }</p>
-			}
-			if data.ReloadError != "" {
-				<p role="alert">{ data.ReloadError }</p>
-			}
+			@StatusMessage(data.ReloadMessage, StatusMessageSuccess)
+			@StatusMessage(data.ReloadError, StatusMessageError)
 			<div class={ deviceActionsRowStyle() }>
 				<form method="post" action={ templ.SafeURL(data.ReloadURL) }>
 					<button class="material-button" type="submit">Reload info</button>

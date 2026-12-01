@@ -1,0 +1,25 @@
+package webui
+
+// StatusMessageVariant selects the notice's appearance and live-region role.
+type StatusMessageVariant string
+
+const (
+	StatusMessageSuccess StatusMessageVariant = "status"
+	StatusMessageError StatusMessageVariant = "alert"
+)
+
+// StatusMessage renders reload feedback, omitting empty messages.
+templ StatusMessage(message string, variant StatusMessageVariant) {
+	if message != "" {
+		<style>
+			.status-message { margin: 0; overflow-wrap: anywhere; }
+			.status-message[role="status"] { padding: var(--space-4); border-radius: var(--radius-medium); background: var(--primary-container); color: var(--text); }
+			.status-message[role="alert"] { color: var(--danger); font-weight: 600; }
+		</style>
+		if variant == StatusMessageError {
+			<p class="status-message" role="alert">{ message }</p>
+		} else {
+			<p class="status-message" role="status">{ message }</p>
+		}
+	}
+}

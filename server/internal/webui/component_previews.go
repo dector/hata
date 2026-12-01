@@ -116,6 +116,11 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("active", "Active membership", "Linked homes with owner and member roles and the active home badge.")
 		add("long-text", "Long text", "Long home names and role labels wrapping in the card.")
 		add("narrow", "Narrow", "Long membership labels in a compact container; links stay local.")
+	case "status-message":
+		add("success", "Success", "Device reload confirmation with the production status role and banner styling.")
+		add("error", "Error", "Device reload failure with the production alert role and plain error styling.")
+		add("long-text", "Long text", "Long status and error messages wrap without truncation.")
+		add("narrow", "Narrow", "Long status and error messages in a compact container.")
 	case "settings-card":
 		add("security", "Security", "Account protection card with unavailable switches and password action.")
 		add("notifications", "Notifications", "Notification preferences card with disabled switches and report frequency.")
