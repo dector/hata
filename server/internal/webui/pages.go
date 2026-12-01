@@ -188,6 +188,21 @@ func weatherTemperatureLabel(weather AppWeatherData) string {
 	return strconv.FormatFloat(weather.Temperature, 'f', 1, 64) + " °" + unit
 }
 
+func weatherReadingLabel(value *float64, unit string) string {
+	if value == nil {
+		return "--"
+	}
+	label := strconv.FormatFloat(*value, 'f', -1, 64)
+	unit = strings.TrimSpace(unit)
+	if unit == "" {
+		return label
+	}
+	if unit == "%" {
+		return label + "%"
+	}
+	return label + " " + unit
+}
+
 func weatherUpdatedLabel(weather AppWeatherData) string {
 	if weather.UpdatedAt.IsZero() {
 		return "updated unknown"

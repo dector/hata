@@ -31,15 +31,27 @@ templ AppDeviceList(house AppHouseData) {
 	}
 }
 
+templ weatherDetail(icon string, label string, value string) {
+	<div class="weather-detail">
+		<dt>{ label }</dt>
+		<dd>@weatherDetailIcon(icon)<span>{ value }</span></dd>
+	</div>
+}
+
 templ AppWeatherCard(weather AppWeatherData) {
 	<li id={ weatherCardID(weather) } class={ "device-card", "weather-card", deviceCardStyle() }>
-		<div class={ weatherHeaderStyle() }>
-			@weatherConditionIcon(weather.ConditionIcon)
+		<div class={ "weather-header", weatherHeaderStyle() }>
+			<div class="weather-icon-tile">
+				@weatherConditionIcon(weather.ConditionIcon)
+			</div>
 			<div class={ weatherContentStyle() }>
-				<span class={ weatherTemperatureStyle() }>{ weatherTemperatureLabel(weather) }</span>
+				<span class={ "weather-temperature", weatherTemperatureStyle() }>{ weatherTemperatureLabel(weather) }</span>
 				<span class={ weatherConditionStyle() }>{ weather.ConditionText }</span>
 				if weather.LocationLabel != "" {
-					<span class={ weatherLocationStyle() }>{ weather.LocationLabel }</span>
+					<span class={ "weather-location", weatherLocationStyle() }>
+						@weatherDetailIcon("location")
+						{ weather.LocationLabel }
+					</span>
 				}
 			</div>
 			<form
@@ -55,6 +67,11 @@ templ AppWeatherCard(weather AppWeatherData) {
 				</button>
 			</form>
 		</div>
-		<span class={ weatherMetaStyle() }>{ weatherUpdatedLabel(weather) }</span>
+		<dl class="weather-details">
+			@weatherDetail("humidity", "Humidity", weatherReadingLabel(weather.HumidityPercent, "%"))
+			@weatherDetail("wind", "Wind", weatherReadingLabel(weather.WindSpeed, weather.WindSpeedUnit))
+			@weatherDetail("sunrise", "Sunrise", "--")
+			@weatherDetail("sunset", "Sunset", "--")
+		</dl>
 	</li>
 }
