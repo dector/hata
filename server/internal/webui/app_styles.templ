@@ -131,7 +131,7 @@ css weatherIconStyle() {
 	flex: 0 0 auto;
 	width: 2.75rem;
 	height: 2.75rem;
-	color: var(--dashboard-accent, #fac281);
+	color: var(--accent);
 }
 
 css weatherContentStyle() {
@@ -261,18 +261,10 @@ templ appPageStyles() {
 			line-height: var(--line-height-body);
 			display: block;
 			place-items: normal;
-			--dashboard-bg: #161311;
-			--dashboard-surface: #1f1b18;
-			--dashboard-surface-high: #28231f;
-			--dashboard-border: #27221f;
-			--dashboard-text: #f2ece6;
-			--dashboard-muted: #b8afa5;
-			--dashboard-accent: #fac281;
-			--dashboard-selected: #4a3520;
 			--dashboard-sidebar-width: 20rem;
 			--dashboard-gutter: 3.125rem;
 			padding: 0 0 0 var(--dashboard-sidebar-width);
-			background: var(--dashboard-bg);
+			background: var(--bg);
 		}
 		body:has(.app-screen) main {
 			background: transparent;
@@ -282,19 +274,6 @@ templ appPageStyles() {
 			max-width: 90rem;
 			margin: 0 auto;
 			padding: 3.125rem var(--dashboard-gutter);
-		}
-		.dashboard-sidebar,
-		.dashboard-topbar {
-			--bg: var(--dashboard-bg);
-			--surface: var(--dashboard-surface);
-			--surface-high: var(--dashboard-surface-high);
-			--border: var(--dashboard-border);
-			--text: var(--dashboard-text);
-			--muted: var(--dashboard-muted);
-			--accent: var(--dashboard-accent);
-			--accent-hover: var(--dashboard-accent);
-			--primary-container: var(--dashboard-selected);
-			color: var(--text);
 		}
 		.dashboard-sidebar {
 			position: fixed;
@@ -326,7 +305,7 @@ templ appPageStyles() {
 			place-items: center;
 			width: 3.125rem;
 			height: 3.125rem;
-			border: 1px solid #6b4d2c;
+			border: 1px solid var(--accent-border);
 			border-radius: var(--radius-round);
 			background: var(--primary-container);
 			color: var(--accent);
@@ -486,11 +465,11 @@ templ appPageStyles() {
 		}
 		.dashboard-header {
 			margin-bottom: 2.5rem;
-			color: var(--dashboard-text);
+			color: var(--text);
 		}
 		.dashboard-eyebrow {
 			margin: 0 0 0.25rem;
-			color: var(--dashboard-accent);
+			color: var(--accent);
 			font-size: 0.875rem;
 			font-weight: var(--font-weight-semibold);
 			letter-spacing: 0.06em;
@@ -504,7 +483,7 @@ templ appPageStyles() {
 		}
 		.dashboard-header > p:last-child {
 			margin: 0;
-			color: var(--dashboard-muted);
+			color: var(--muted);
 			font-size: var(--font-size-body);
 		}
 		.app-screen .device-list {
@@ -643,14 +622,6 @@ templ appPageStyles() {
 			.app-screen .weather-card { grid-column: span 2; }
 		}
 		.app-screen .weather-card {
-			--surface: var(--dashboard-surface);
-			--surface-high: var(--dashboard-surface-high);
-			--border: var(--dashboard-border);
-			--text: var(--dashboard-text);
-			--muted: var(--dashboard-muted);
-			--accent: var(--dashboard-accent);
-			--accent-hover: var(--dashboard-accent);
-			--primary-container: var(--dashboard-selected);
 			container: weather-card / inline-size;
 			width: 100%;
 			max-width: 29.625rem;
@@ -673,7 +644,7 @@ templ appPageStyles() {
 			width: 4.375rem;
 			height: 4.375rem;
 			border-radius: 1.625rem;
-			background: #40301e;
+			background: var(--accent-surface);
 		}
 		.app-screen button.weather-refresh-button {
 			width: 2.8125rem;
@@ -686,7 +657,7 @@ templ appPageStyles() {
 		}
 		.weather-refresh-button svg { width: 1.125rem; height: 1.125rem; }
 		.weather-location svg,
-		.weather-details svg { flex: 0 0 auto; color: var(--dashboard-accent); }
+		.weather-details svg { flex: 0 0 auto; color: var(--accent); }
 		.weather-header form { flex: 0 0 auto; }
 		.weather-details {
 			display: grid;

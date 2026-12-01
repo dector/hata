@@ -1,0 +1,18 @@
+[data-theme="warm"],
+body[data-theme="warm"] {
+	color-scheme: dark;
+	--bg: #161311;
+	--surface: #1f1b18;
+	--surface-high: #28231f;
+	--text: #f2ece6;
+	--muted: #b8afa5;
+	--border: #27221f;
+	--accent: #fac281;
+	--accent-hover: #fac281;
+	--primary-container: #4a3520;
+	--accent-surface: #40301e;
+	--accent-border: #6b4d2c;
+
+	color: var(--text);
+	background: var(--bg);
+}

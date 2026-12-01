@@ -107,6 +107,12 @@ css flushBlockStyle() {
 }
 
 templ WebPage(title string) {
+	@WebPageWithTheme(title, "") {
+		{ children... }
+	}
+}
+
+templ WebPageWithTheme(title string, theme string) {
 	<!doctype html>
 	<html lang="en">
 		<head>
@@ -114,6 +120,7 @@ templ WebPage(title string) {
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ title }</title>
 			<link rel="stylesheet" href="/assets/css/theme.css"/>
+			<link rel="stylesheet" href="/assets/css/themes/warm.css"/>
 			<style>
 				:root {
 					color-scheme: dark;
@@ -244,7 +251,7 @@ templ WebPage(title string) {
 				});
 			</script>
 		</head>
-		<body>
+		<body data-theme={ theme }>
 			{ children... }
 		</body>
 	</html>
