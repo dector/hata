@@ -88,6 +88,10 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<div class="material-workspace material-controls">
 							@ProfileCard(galleryDemoProfile(example.ID))
 						</div>
+					case "home-memberships-card":
+						<div class="material-workspace material-controls">
+							@HomeMembershipsCard(galleryDemoHomeMemberships(example.ID))
+						</div>
 					case "rooms-card":
 						<ul class="device-list">
 							@AppRoomsCard()

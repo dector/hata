@@ -51,6 +51,7 @@ var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 		Name: "Account",
 		Items: []webui.ComponentGalleryNavigationItem{
 			{ID: "profile-card", Name: "ProfileCard", Path: "/dev/components/profile-card"},
+			{ID: "home-memberships-card", Name: "HomeMembershipsCard", Path: "/dev/components/home-memberships-card"},
 		},
 	},
 	{

@@ -1,0 +1,50 @@
+package webui
+
+type HomeMembershipData struct {
+	DisplayName string
+	Role        string
+	ManageURL   string
+	Active      bool
+}
+
+type HomeMembershipsCardData struct {
+	Memberships []HomeMembershipData
+}
+
+templ HomeMembershipsCard(data HomeMembershipsCardData) {
+	<style>
+		.home-memberships-card { display: grid; gap: var(--space-4); min-width: 0; overflow-wrap: anywhere; }
+		.home-memberships-card__heading { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+		.home-memberships-card__heading h2 { margin: 0; font-size: 1.1rem; }
+		.home-memberships-card__heading p { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--font-size-caption); }
+		.home-memberships-card__icon { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--accent); }
+		.home-memberships-card__icon svg { width: 1.25rem; height: 1.25rem; }
+		.home-memberships-card__membership { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--text); text-decoration: none; }
+		.home-memberships-card__membership[data-active="true"], .home-memberships-card__membership:hover { border-color: var(--accent); }
+		.home-memberships-card__membership:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+		.home-memberships-card__name { display: grid; gap: var(--space-1); min-width: 0; }
+		.home-memberships-card__name small { color: var(--muted); }
+		.home-memberships-card__badge { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--primary-container); color: var(--accent); font-size: var(--font-size-caption); font-weight: var(--font-weight-medium); }
+		.home-memberships-card__note { margin: 0; color: var(--muted); font-size: var(--font-size-caption); }
+		.home-memberships-card :disabled { opacity: 0.5; cursor: not-allowed; }
+		@media (max-width: 42rem) { .material-workspace .home-memberships-card { padding: var(--space-4); } }
+	</style>
+	<section class="material-panel home-memberships-card" aria-label="Home Membership & Access">
+		<div class="home-memberships-card__heading">
+			<span class="home-memberships-card__icon" aria-hidden="true">@dashboardHomeIcon()</span>
+			<div><h2>Home Membership & Access</h2><p>Your linked homes and access roles</p></div>
+		</div>
+		if len(data.Memberships) == 0 {
+			<p class="home-memberships-card__note">No home memberships yet.</p>
+		}
+		for _, membership := range data.Memberships {
+			<a class="home-memberships-card__membership" href={ templ.SafeURL(membership.ManageURL) } data-active={ membership.Active } aria-label={ "Manage " + membership.DisplayName }>
+				<span class="home-memberships-card__name"><strong>{ membership.DisplayName }</strong><small>{ membership.Role }</small></span>
+				if membership.Active {
+					<span class="home-memberships-card__badge">Active</span>
+				}
+			</a>
+		}
+		<button type="button" disabled>Invite Member</button>
+	</section>
+}

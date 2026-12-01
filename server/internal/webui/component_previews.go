@@ -78,6 +78,11 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("long-text", "Long text", "Long display name, username, and role wrapping in the card.")
 		add("no-role", "No active house or role", "Account identity without an active home role badge.")
 		add("narrow", "Narrow", "Long account labels in a compact container; Edit Profile remains disabled.")
+	case "home-memberships-card":
+		add("empty", "Empty", "No linked homes; Invite Member remains disabled.")
+		add("active", "Active membership", "Linked homes with owner and member roles and the active home badge.")
+		add("long-text", "Long text", "Long home names and role labels wrapping in the card.")
+		add("narrow", "Narrow", "Long membership labels in a compact container; links stay local.")
 	case "rooms-card":
 		add("normal", "Empty rooms", "The current real Rooms card is an empty placeholder.")
 		add("narrow", "Narrow empty rooms", "The same placeholder at a narrow width.")
@@ -250,6 +255,22 @@ func galleryDemoProfile(exampleID string) ProfileCardData {
 		profile.Role = ""
 	}
 	return profile
+}
+
+func galleryDemoHomeMemberships(exampleID string) HomeMembershipsCardData {
+	if exampleID == "empty" {
+		return HomeMembershipsCardData{}
+	}
+	card := HomeMembershipsCardData{Memberships: []HomeMembershipData{
+		{DisplayName: "Home", Role: "owner", ManageURL: "#demo-home", Active: true},
+		{DisplayName: "Cabin", Role: "member", ManageURL: "#demo-cabin"},
+	}}
+	if exampleID == "long-text" || exampleID == "narrow" {
+		card.Memberships[0].DisplayName = "Our family home with a very long household name and upstairs apartment"
+		card.Memberships[0].Role = "Household administrator with a long role label"
+		card.Memberships[1].DisplayName = "A-very-long-unbroken-household-name-for-the-countryside-cabin"
+	}
+	return card
 }
 
 func galleryDemoSections(exampleID string) []appSectionLink {
