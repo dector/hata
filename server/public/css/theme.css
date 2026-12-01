@@ -1,16 +1,5 @@
-body:has(.app-screen),
-body:has(.app-shell),
-body:has(.me-screen),
-body:has(.material-screen) {
-	--bg: #121416;
-	--surface: #1e2226;
-	--surface-high: #282d32;
-	--text: #e3e3e8;
-	--muted: #b5bec6;
-	--border: #394148;
-	--accent: #a8d0ee;
-	--accent-hover: #cce6fa;
-	--primary-container: #29495f;
+/* Shared metrics and status colors are independent of page layout and theme. */
+:root {
 	--danger: #ffb4ab;
 	--status-on-text: #d6e9b9;
 	--status-on-border: #45563a;

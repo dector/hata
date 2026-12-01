@@ -107,7 +107,7 @@ css flushBlockStyle() {
 }
 
 templ WebPage(title string) {
-	@WebPageWithTheme(title, "") {
+	@WebPageWithTheme(title, "warm") {
 		{ children... }
 	}
 }
@@ -119,21 +119,9 @@ templ WebPageWithTheme(title string, theme string) {
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ title }</title>
-			<link rel="stylesheet" href="/assets/css/theme.css?v=app-shell-1"/>
+			<link rel="stylesheet" href="/assets/css/theme.css?v=warm-cleanup-1"/>
 			<link rel="stylesheet" href="/assets/css/themes/warm.css"/>
 			<style>
-				:root {
-					color-scheme: dark;
-					--bg: #282828;
-					--surface: #32302f;
-					--text: #ebdbb2;
-					--muted: #a89984;
-					--border: #504945;
-					--accent: #83a598;
-					--accent-hover: #8ec07c;
-					--danger: #fb4934;
-				}
-
 				* {
 					box-sizing: border-box;
 				}
@@ -144,7 +132,8 @@ templ WebPageWithTheme(title string, theme string) {
 					padding: 0;
 					background: var(--bg);
 					color: var(--text);
-					font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+					font-family: var(--font-family);
+					line-height: var(--line-height-body);
 				}
 
 				body {
@@ -190,7 +179,7 @@ templ WebPageWithTheme(title string, theme string) {
 					width: 100%;
 					padding: 0.625rem 0.75rem;
 					border: 1px solid var(--border);
-					background: #1d2021;
+					background: var(--surface-high);
 					color: var(--text);
 				}
 
@@ -205,7 +194,7 @@ templ WebPageWithTheme(title string, theme string) {
 					padding: 0.625rem 0.875rem;
 					border: 1px solid transparent;
 					background: var(--accent);
-					color: #282828;
+					color: var(--bg);
 					cursor: pointer;
 				}
 
@@ -214,20 +203,12 @@ templ WebPageWithTheme(title string, theme string) {
 				}
 
 				a {
-					color: #fabd2f;
+					color: var(--accent);
 				}
 
 				[role="alert"] {
 					color: var(--danger);
 					font-weight: 600;
-				}
-
-				main:has(.app-screen),
-				main:has(.dev-screen),
-				main:has(.me-screen),
-				main:has(.sl-screen) {
-					width: min(100%, 88rem);
-					min-height: calc(100dvh - 5.5rem);
 				}
 
 				@media (max-width: 42rem) {
