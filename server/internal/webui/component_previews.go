@@ -78,6 +78,13 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("missing", "Missing readings", "Unavailable location and optional readings.")
 		add("stale", "Stale weather", "Previously fetched readings with an old update time.")
 		add("long-location", "Long location", "A long location label wrapping in the card.")
+	case "shopping-list-header":
+		add("empty", "Empty", "Zero items and no clear action.")
+		add("mixed", "Mixed progress", "Items to buy and completed items; clearing stays local.")
+		add("all-completed", "All completed", "Nothing left to buy; completed items can be cleared locally.")
+		add("read-only", "Read only", "Progress remains visible without a clear action.")
+		add("long-text", "Long text", "Long list and household names wrap without truncation.")
+		add("narrow", "Narrow", "Long names and progress in a phone-width viewport.")
 	case "shopping-add-item-form":
 		add("empty", "Empty", "Blank item name and quantity one; native validation and local-only submission.")
 		add("long-text", "Long text", "Long grocery item name in the real text input.")
@@ -304,6 +311,25 @@ func galleryDemoWeather(exampleID string) AppWeatherData {
 		weather.LocationLabel = "Saint-Rémy-en-Bouzemont-Saint-Genest-et-Isson, Grand Est, France"
 	}
 	return weather
+}
+
+func galleryDemoShoppingHeader(exampleID string) ShoppingListHeaderData {
+	data := ShoppingListHeaderData{
+		Name: "Shopping List", HouseName: "Home", HouseID: "demo-home",
+		PageURL: "#demo-shopping-list", ToBuyCount: 3, CompletedCount: 2, CanManageHouse: true,
+	}
+	switch exampleID {
+	case "empty":
+		data.ToBuyCount, data.CompletedCount = 0, 0
+	case "all-completed":
+		data.ToBuyCount = 0
+	case "read-only":
+		data.CanManageHouse = false
+	case "long-text", "narrow":
+		data.Name = "Family picnic and upstairs-garden-workshop-with-a-very-long-unbroken-shopping-list-name"
+		data.HouseName = "Montgomery-Wellington family home and upstairs-garden-workshop-with-a-very-long-household-name"
+	}
+	return data
 }
 
 func galleryDemoShopping(exampleID string) AppShoppingListData {

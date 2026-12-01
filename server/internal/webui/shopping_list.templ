@@ -18,27 +18,14 @@ templ ShoppingListPage(data ShoppingListPageData) {
 			@shoppingListStyles()
 			@shoppingItemRowStyles()
 			@shoppingAddItemFormStyles()
-			<header class="sl-header">
-				<div class="sl-heading">
-					<p class="sl-eyebrow"><a href="/app">Home</a><span aria-hidden="true">›</span><span>Essentials</span></p>
-					<h1>{ data.List.Name }</h1>
-					<p class="sl-description">Your household shopping, all in one place.</p>
-					<p class="sl-house">
-						{ data.House.DisplayName }
-						if !data.CanManageHouse {
-							<span>· Read-only</span>
-						}
-					</p>
-				</div>
-				<div class="sl-status-actions">
-					<p class="sl-status"><span class="sl-status-dot" aria-hidden="true"></span><strong>{ strconv.Itoa(len(data.Items) - shoppingListCompletedCount(data.Items)) } to buy</strong><span aria-hidden="true">·</span><span>{ strconv.Itoa(shoppingListCompletedCount(data.Items)) } completed</span></p>
-					if data.CanManageHouse && shoppingListCompletedCount(data.Items) > 0 {
-						<form class="sl-clear-form" method="post" action={ templ.SafeURL(shoppingListHousePath(data.PageURL+"/clear-completed", data.House.ID)) }>
-							<button class="sl-text-button" type="submit">Clear Done</button>
-						</form>
-					}
-				</div>
-			</header>
+			@shoppingListHeaderStyles()
+			@ShoppingListHeader(ShoppingListHeaderData{
+				Name: data.List.Name, HouseName: data.House.DisplayName,
+				HouseID: data.House.ID, PageURL: data.PageURL,
+				ToBuyCount: len(data.Items) - shoppingListCompletedCount(data.Items),
+				CompletedCount: shoppingListCompletedCount(data.Items),
+				CanManageHouse: data.CanManageHouse,
+			})
 			@ShoppingAddItemForm(ShoppingAddItemFormData{ListID: data.List.ID, HouseID: data.House.ID, CanManageHouse: data.CanManageHouse})
 			<div class="sl-toolbar">
 				<span class="sl-all-chip">All <span>{ strconv.Itoa(len(data.Items)) }</span></span>
@@ -124,39 +111,6 @@ templ shoppingListStyles() {
 		.sl-screen *::after {
 			box-sizing: border-box;
 		}
-		.sl-header {
-			display: flex;
-			align-items: flex-end;
-			justify-content: space-between;
-			gap: 1.5rem;
-			flex-wrap: wrap;
-		}
-		.sl-heading {
-			min-width: 0;
-		}
-		.sl-eyebrow {
-			display: flex;
-			align-items: center;
-			gap: 0.65rem;
-			margin: 0 0 0.75rem;
-			font-size: 0.75rem;
-			text-transform: uppercase;
-			letter-spacing: 0.12em;
-			color: var(--accent);
-		}
-		.sl-eyebrow a {
-			color: var(--muted);
-			text-decoration: none;
-		}
-		.sl-screen h1 {
-			margin: 0;
-			font-size: clamp(1.75rem, 3vw, 2.25rem);
-			font-weight: var(--font-weight-medium);
-			line-height: 1.2;
-			letter-spacing: -0.03em;
-			overflow-wrap: anywhere;
-		}
-		.sl-description,
 		.sl-house {
 			margin: 0.65rem 0 0;
 			color: var(--muted);
@@ -165,34 +119,6 @@ templ shoppingListStyles() {
 		}
 		.sl-house {
 			font-size: 0.75rem;
-		}
-		.sl-status-actions {
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
-			flex-wrap: wrap;
-		}
-		.sl-status {
-			display: flex;
-			align-items: center;
-			flex-wrap: wrap;
-			gap: 0.5rem;
-			margin: 0;
-			padding: 0.6rem 0.9rem;
-			border-radius: 999px;
-			background: var(--surface-high);
-			color: var(--muted);
-			font-size: 0.75rem;
-		}
-		.sl-status strong {
-			color: var(--text);
-			font-weight: 600;
-		}
-		.sl-status-dot {
-			width: 0.45rem;
-			height: 0.45rem;
-			border-radius: 50%;
-			background: var(--accent);
 		}
 		.sl-screen form {
 			margin: 0;
@@ -275,11 +201,6 @@ templ shoppingListStyles() {
 			padding: 0;
 			margin: 0;
 			list-style: none;
-		}
-		.sl-screen .sl-text-button {
-			font-size: 0.8rem;
-			padding: 0.5rem 0.75rem;
-			color: var(--accent);
 		}
 		.sl-completed {
 			padding-top: 1rem;

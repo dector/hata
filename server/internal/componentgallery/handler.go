@@ -68,6 +68,7 @@ var navigationGroups = []webui.ComponentGalleryNavigationGroup{
 	{
 		Name: "Shopping",
 		Items: []webui.ComponentGalleryNavigationItem{
+			{ID: "shopping-list-header", Name: "ShoppingListHeader", Path: "/dev/components/shopping-list-header"},
 			{ID: "shopping-add-item-form", Name: "ShoppingAddItemForm", Path: "/dev/components/shopping-add-item-form"},
 			{ID: "shopping-item-row", Name: "ShoppingItemRow", Path: "/dev/components/shopping-item-row"},
 		},

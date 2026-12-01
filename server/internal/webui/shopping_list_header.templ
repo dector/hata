@@ -1,0 +1,59 @@
+package webui
+
+import "strconv"
+
+type ShoppingListHeaderData struct {
+	Name string
+	HouseName string
+	HouseID string
+	PageURL string
+	ToBuyCount int
+	CompletedCount int
+	CanManageHouse bool
+}
+
+templ ShoppingListHeader(data ShoppingListHeaderData) {
+	<header class="sl-header">
+		<div class="sl-heading">
+			<p class="sl-eyebrow"><a href="/app">Home</a><span aria-hidden="true">›</span><span>Essentials</span></p>
+			<h1>{ data.Name }</h1>
+			<p class="sl-description">Your household shopping, all in one place.</p>
+			<p class="sl-house">
+				{ data.HouseName }
+				if !data.CanManageHouse {
+					<span>· Read-only</span>
+				}
+			</p>
+		</div>
+		<div class="sl-status-actions">
+			<p class="sl-status"><span class="sl-status-dot" aria-hidden="true"></span><strong>{ strconv.Itoa(data.ToBuyCount) } to buy</strong><span aria-hidden="true">·</span><span>{ strconv.Itoa(data.CompletedCount) } completed</span></p>
+			if data.CanManageHouse && data.CompletedCount > 0 {
+				<form class="sl-clear-form" method="post" action={ templ.SafeURL(shoppingListHousePath(data.PageURL+"/clear-completed", data.HouseID)) }>
+					<button class="sl-text-button" type="submit">Clear Done</button>
+				</form>
+			}
+		</div>
+	</header>
+}
+
+templ shoppingListHeaderStyles() {
+	<style>
+		.sl-header, .sl-header *, .sl-header *::before, .sl-header *::after { box-sizing: border-box; }
+		.sl-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+		.sl-heading { min-width: 0; }
+		.sl-eyebrow { display: flex; align-items: center; gap: .65rem; margin: 0 0 .75rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+		.sl-eyebrow a { color: var(--muted); text-decoration: none; }
+		.sl-header h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.25rem); font-weight: var(--font-weight-medium); line-height: 1.2; letter-spacing: -.03em; overflow-wrap: anywhere; }
+		.sl-header .sl-description, .sl-header .sl-house { margin: .65rem 0 0; color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
+		.sl-header .sl-house { font-size: .75rem; }
+		.sl-status-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+		.sl-status { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0; padding: .6rem .9rem; border-radius: 999px; background: var(--surface-high); color: var(--muted); font-size: .75rem; }
+		.sl-status strong { color: var(--text); font-weight: 600; }
+		.sl-status-dot { width: .45rem; height: .45rem; border-radius: 50%; background: var(--accent); }
+		.sl-header form { margin: 0; }
+		.sl-header button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; margin: 0; min-height: 2.75rem; padding: .5rem; border: 0; border-radius: .75rem; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+		.sl-header button:hover:not(:disabled) { background: var(--surface-high); color: var(--text); }
+		.sl-header :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+		.sl-header .sl-text-button { font-size: .8rem; padding: .5rem .75rem; color: var(--accent); }
+	</style>
+}

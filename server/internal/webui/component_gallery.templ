@@ -43,7 +43,7 @@ templ ComponentGalleryPage(componentID string, name string, examples []Component
 								<p>{ example.Description }</p>
 							</div>
 							<div class="component-gallery__viewport">
-								<iframe class={ "component-gallery__frame", templ.KV("component-gallery__frame--desktop", (componentID == "sidebar" || componentID == "topbar") && example.ID != "mobile" && example.ID != "mobile-long-names"), templ.KV("component-gallery__frame--mobile", ((componentID == "sidebar" || componentID == "topbar") && (example.ID == "mobile" || example.ID == "mobile-long-names")) || ((componentID == "shopping-item-row" || componentID == "shopping-add-item-form") && example.ID == "narrow")) } src={ templ.SafeURL("/dev/components/" + componentID + "/" + example.ID) } title={ name + ": " + example.Name } sandbox="allow-scripts"></iframe>
+								<iframe class={ "component-gallery__frame", templ.KV("component-gallery__frame--desktop", (componentID == "sidebar" || componentID == "topbar") && example.ID != "mobile" && example.ID != "mobile-long-names"), templ.KV("component-gallery__frame--mobile", ((componentID == "sidebar" || componentID == "topbar") && (example.ID == "mobile" || example.ID == "mobile-long-names")) || ((componentID == "shopping-item-row" || componentID == "shopping-add-item-form" || componentID == "shopping-list-header") && example.ID == "narrow")) } src={ templ.SafeURL("/dev/components/" + componentID + "/" + example.ID) } title={ name + ": " + example.Name } sandbox="allow-scripts"></iframe>
 							</div>
 						</article>
 					}

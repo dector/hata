@@ -126,6 +126,11 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<ul class="device-list">
 							@AppWeatherCard(galleryDemoWeather(example.ID))
 						</ul>
+					case "shopping-list-header":
+						@shoppingListHeaderStyles()
+						<div class="material-workspace">
+							@ShoppingListHeader(galleryDemoShoppingHeader(example.ID))
+						</div>
 					case "shopping-list-card":
 						<ul class="device-list">
 							@AppShoppingListCard(galleryDemoShopping(example.ID))
@@ -206,6 +211,12 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						dialog.prepend(close);
 					});
 					const submitDemo = (form, submitter) => {
+						if (root.dataset.demoComponent === 'shopping-list-header') {
+							root.querySelector('.sl-status > span:last-child').textContent = '0 completed';
+							form.remove();
+							report('Completed items cleared locally. No request was sent.');
+							return;
+						}
 						if (root.dataset.demoComponent === 'shopping-add-item-form') {
 							if (!form.reportValidity()) return;
 							report(`Added locally: ${form.elements.name.value} × ${form.elements.quantity.value}. No request was sent.`);
