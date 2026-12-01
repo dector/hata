@@ -85,7 +85,7 @@ func TestAppPage_ShowsOnlyActiveHouse(t *testing.T) {
 	if !strings.Contains(body, `id="device-card-H1-lamp-1"`) {
 		t.Fatalf("expected stable device card id")
 	}
-	if !strings.Contains(body, `data-on-submit__prevent="@post(&#34;/h/H1/device/lamp-1/toggle&#34;, {contentType: &#39;form&#39;, selector: &#34;#device-card-H1-lamp-1&#34;})"`) {
+	if !strings.Contains(body, `data-on:submit__prevent="@post(&#34;/h/H1/device/lamp-1/toggle&#34;, {contentType: &#39;form&#39;, selector: &#34;#device-card-H1-lamp-1 form[data-device-toggle-form]&#34;})"`) {
 		t.Fatalf("expected datastar device toggle handler")
 	}
 	if strings.Contains(body, "hx-post") || strings.Contains(body, "htmx:beforeRequest") || strings.Contains(body, "htmx-request") {

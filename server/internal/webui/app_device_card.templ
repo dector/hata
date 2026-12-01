@@ -35,7 +35,7 @@ templ AppDeviceToggleForm(device AppDeviceData) {
 		class={ deviceToggleFormStyle() }
 		method="post"
 		action={ templ.SafeURL(device.ToggleURL) }
-		data-on-submit__prevent={ datastarPostFormAction(device.ToggleURL, "#" + deviceCardID(device)) }
+		data-on:submit__prevent={ datastarPostFormAction(device.ToggleURL, "#" + deviceCardID(device) + " form[data-device-toggle-form]") }
 		data-device-toggle-form
 		data-next-state={ toggleNextState(device) }
 	>

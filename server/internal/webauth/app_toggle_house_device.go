@@ -57,13 +57,15 @@ func (h *Handler) ToggleHouseDevice(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.deviceController.SetState(r.Context(), device, newState); err != nil {
+		message := "Failed to toggle device."
 		if api.IsDeviceNoAck(err) {
 			_ = h.repos.Device().UpdateAvailability(r.Context(), houseID, deviceID, "offline")
 			device.Availability = "offline"
+			message = "Device didn’t respond. Try again."
 		}
 		fmt.Printf("Error toggling device %q in house %q: %v\n", deviceID, houseID, err)
 		if isPartialRequest(r) {
-			renderDeviceCardWithTrigger(w, r, device, "Failed to toggle device.")
+			renderDeviceCardWithTrigger(w, r, device, message)
 			return
 		}
 		http.Error(w, "failed to toggle device", http.StatusBadGateway)

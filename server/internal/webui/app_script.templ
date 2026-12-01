@@ -45,11 +45,27 @@ templ appPageScript() {
 		function restoreDeviceCardHover(card) {
 			if (card?.id && card.id === hoveredDeviceCardID) card.classList.add('device-card-hovered');
 		}
+		let deviceToastTimer;
+		function showDeviceToast(message) {
+			let toast = document.getElementById('device-toggle-toast');
+			if (!toast) {
+				toast = document.createElement('div');
+				toast.id = 'device-toggle-toast';
+				toast.className = 'device-toggle-toast';
+				toast.setAttribute('role', 'status');
+				toast.setAttribute('aria-live', 'polite');
+				document.body.appendChild(toast);
+			}
+			clearTimeout(deviceToastTimer);
+			toast.textContent = message;
+			toast.hidden = false;
+			deviceToastTimer = setTimeout(() => { toast.hidden = true; }, 5000);
+		}
 		function reportDeviceToggleError(card) {
 			const message = card?.dataset?.toggleError;
 			if (!message) return;
 			delete card.dataset.toggleError;
-			window.alert(message);
+			showDeviceToast(message);
 		}
 		document.addEventListener('pointerover', (event) => {
 			const card = event.target.closest('.device-card');
@@ -95,6 +111,11 @@ templ appPageScript() {
 		});
 		new MutationObserver((mutations) => {
 			for (const mutation of mutations) {
+				// Datastar can morph an existing card instead of adding a new node.
+				if (mutation.type === 'attributes') {
+					reportDeviceToggleError(mutation.target);
+					continue;
+				}
 				for (const node of mutation.addedNodes) {
 					if (!(node instanceof HTMLElement)) continue;
 					if (node.matches('.device-card')) {
@@ -107,7 +128,7 @@ templ appPageScript() {
 					});
 				}
 			}
-		}).observe(document.body, { childList: true, subtree: true });
+		}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-toggle-error'] });
 		document.addEventListener('click', (event) => {
 			const openButton = event.target.closest('[data-light-open]');
 			if (openButton) {
