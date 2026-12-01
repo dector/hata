@@ -39,7 +39,7 @@ templ AppDeviceToggleForm(device AppDeviceData) {
 		data-device-toggle-form
 		data-next-state={ toggleNextState(device) }
 	>
-		<button class={ "device-toggle-button", deviceIconToggleButtonStyle(), deviceStatusClass(device) } type="submit" aria-label={ "Toggle " + device.Name } title="Toggle" disabled?={ device.Availability == "offline" }>
+		<button class={ "device-toggle-button", deviceIconToggleButtonStyle(), deviceStatusClass(device) } type="submit" aria-label={ "Toggle " + device.Name } title="Toggle">
 			if device.IsLight {
 				@lampIcon(deviceStatusClass(device))
 			} else {
