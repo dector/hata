@@ -116,6 +116,12 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("active", "Active membership", "Linked homes with owner and member roles and the active home badge.")
 		add("long-text", "Long text", "Long home names and role labels wrapping in the card.")
 		add("narrow", "Narrow", "Long membership labels in a compact container; links stay local.")
+	case "preference-row":
+		add("switch", "Unavailable switch", "Unknown security preference with a disabled switch.")
+		add("select", "Unavailable select", "Unknown display preference with a disabled select.")
+		add("action", "Unavailable action", "Password management action remains disabled.")
+		add("long-text", "Long text", "Long preference labels and descriptions wrap; values remain unknown.")
+		add("narrow", "Narrow", "Long text and a disabled action in a compact container.")
 	case "rooms-card":
 		add("normal", "Empty rooms", "The current real Rooms card is an empty placeholder.")
 		add("narrow", "Narrow empty rooms", "The same placeholder at a narrow width.")

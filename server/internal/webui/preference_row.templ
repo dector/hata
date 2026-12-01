@@ -1,0 +1,29 @@
+package webui
+
+// PreferenceRow shows an unavailable preference. Values remain unknown and controls disabled.
+templ PreferenceRow(label string, description string, kind string) {
+	<style>
+		.preference-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); }
+		.preference-row__copy { display: grid; gap: var(--space-1); flex: 1 1 12rem; min-width: 0; }
+		.preference-row__copy strong { font-size: var(--font-size-small); }
+		.preference-row__copy small, .preference-row__unknown { color: var(--muted); }
+		.preference-row__control { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); min-width: 0; max-width: 100%; }
+		.preference-row :disabled { opacity: 0.5; cursor: not-allowed; }
+		.preference-row input[role="switch"] { appearance: none; position: relative; flex: 0 0 3rem; width: 3rem; height: 1.65rem; min-height: 0; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-high); }
+		.preference-row input[role="switch"]::before { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--muted); }
+		.preference-row select { min-width: 4rem; max-width: 100%; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--muted); font: inherit; }
+	</style>
+	<div class="preference-row">
+		<div class="preference-row__copy"><strong>{ label }</strong><small>{ description }</small></div>
+		<div class="preference-row__control">
+			<span class="preference-row__unknown">--</span>
+			if kind == "switch" {
+				<input type="checkbox" role="switch" aria-label={ label + " (not available yet)" } disabled/>
+			} else if kind == "select" {
+				<select aria-label={ label + " (not available yet)" } disabled><option>--</option></select>
+			} else if kind == "action" {
+				<button type="button" disabled>{ label }</button>
+			}
+		</div>
+	</div>
+}

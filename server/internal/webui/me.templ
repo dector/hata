@@ -41,22 +41,6 @@ templ meCardHeading(title string, description string, icon string) {
 	</div>
 }
 
-templ meUnavailablePreference(label string, description string, kind string) {
-	<div class="me-preference-row">
-		<div class="me-row-copy"><strong>{ label }</strong><small>{ description }</small></div>
-		<div class="me-row-control">
-			<span class="me-muted">--</span>
-			if kind == "switch" {
-				<input type="checkbox" role="switch" aria-label={ label + " (not available yet)" } disabled/>
-			} else if kind == "select" {
-				<select aria-label={ label + " (not available yet)" } disabled><option>--</option></select>
-			} else if kind == "action" {
-				<button type="button" disabled>{ label }</button>
-			}
-		</div>
-	</div>
-}
-
 templ mePageStyles() {
 	<style>
 		.me-screen { display: grid; gap: var(--space-6); min-width: 0; overflow-wrap: anywhere; }
@@ -71,16 +55,9 @@ templ mePageStyles() {
 		.me-card-heading p { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--font-size-caption); }
 		.me-card-icon { display: grid; place-items: center; flex: 0 0 2.5rem; height: 2.5rem; border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--accent); }
 		.me-card-icon svg { width: 1.25rem; height: 1.25rem; }
-		.me-preference-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); }
-		.me-row-copy { display: grid; gap: var(--space-1); flex: 1 1 12rem; min-width: 0; }
-		.me-row-copy strong { font-size: var(--font-size-small); }
-		.me-row-copy small, .me-muted { color: var(--muted); }
-		.me-row-control { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+		.me-theme-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); }
 		.me-note { margin: 0; color: var(--muted); font-size: var(--font-size-caption); }
 		.me-screen :disabled { opacity: 0.5; cursor: not-allowed; }
-		.me-screen .me-row-control input[role="switch"] { appearance: none; position: relative; flex: 0 0 3rem; width: 3rem; height: 1.65rem; min-height: 0; padding: 0; margin: 0; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-high); }
-		.me-row-control input[role="switch"]::before { content: ''; position: absolute; top: 0.2rem; left: 0.2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: var(--muted); }
-		.me-row-control select { min-width: 4rem; max-width: 100%; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface-high); color: var(--muted); font: inherit; }
 		.me-signout { margin: 0; justify-self: start; }
 		@media (min-width: 70rem) { .me-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 		@media (max-width: 42rem) { .me-screen .material-panel { padding: var(--space-4); } }
@@ -111,26 +88,26 @@ templ MePage(data MePageData) {
 					<section class="material-panel me-card">
 						@meCardHeading("Security & Authentication", "Account protection and sign-in preferences", "security")
 						<p class="me-note">These controls are not available yet. Unknown values are shown as --.</p>
-						@meUnavailablePreference("Two-Factor Authentication", "Authenticator app setup", "switch")
-						@meUnavailablePreference("Passkey & Biometric Login", "Registered hardware devices: --", "switch")
-						@meUnavailablePreference("Change Password", "Password management", "action")
+						@PreferenceRow("Two-Factor Authentication", "Authenticator app setup", "switch")
+						@PreferenceRow("Passkey & Biometric Login", "Registered hardware devices: --", "switch")
+						@PreferenceRow("Change Password", "Password management", "action")
 					</section>
 				</div>
 				<div class="me-column">
 					<section class="material-panel me-card">
 						@meCardHeading("Notification Preferences", "Alerts and report delivery", "notifications")
 						<p class="me-note">Notification preferences are not available yet.</p>
-						@meUnavailablePreference("Security & Lock Alerts", "Door, window, and motion notifications", "switch")
-						@meUnavailablePreference("Low Battery Warnings", "Battery sensor notifications", "switch")
-						@meUnavailablePreference("Energy Summary Reports", "Report frequency", "select")
-						@meUnavailablePreference("Automation Triggers", "Routine execution notifications", "switch")
+						@PreferenceRow("Security & Lock Alerts", "Door, window, and motion notifications", "switch")
+						@PreferenceRow("Low Battery Warnings", "Battery sensor notifications", "switch")
+						@PreferenceRow("Energy Summary Reports", "Report frequency", "select")
+						@PreferenceRow("Automation Triggers", "Routine execution notifications", "switch")
 					</section>
 					<section class="material-panel me-card">
 						@meCardHeading("Appearance & Preferences", "Display formats and interface styling", "preferences")
 						<p class="me-note">Personal display preferences are not available yet.</p>
-						@meUnavailablePreference("Temperature Unit", "Personal temperature display preference", "select")
-						@meUnavailablePreference("Time Format", "Personal time display preference", "select")
-						<div class="me-preference-row"><strong>Theme</strong><span class="me-badge">Current app theme</span></div>
+						@PreferenceRow("Temperature Unit", "Personal temperature display preference", "select")
+						@PreferenceRow("Time Format", "Personal time display preference", "select")
+						<div class="me-theme-row"><strong>Theme</strong><span class="me-badge">Current app theme</span></div>
 					</section>
 				</div>
 			</div>

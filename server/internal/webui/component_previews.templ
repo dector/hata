@@ -148,6 +148,21 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<div class="material-workspace material-controls">
 							@HomeMembershipsCard(galleryDemoHomeMemberships(example.ID))
 						</div>
+					case "preference-row":
+						<div class="material-controls">
+							switch example.ID {
+								case "switch":
+									@PreferenceRow("Two-Factor Authentication", "Authenticator app setup", "switch")
+								case "select":
+									@PreferenceRow("Temperature Unit", "Personal temperature display preference", "select")
+								case "action":
+									@PreferenceRow("Change Password", "Password management", "action")
+								case "long-text":
+									@PreferenceRow("Security and lock alerts for the family home and upstairs garden workshop", "Door, window, and motion notifications for the upstairs-garden-workshop-with-a-very-long-unbroken-identifier", "switch")
+								case "narrow":
+									@PreferenceRow("Change Password", "Password management for the family home and upstairs-garden-workshop-with-a-very-long-unbroken-identifier", "action")
+							}
+						</div>
 					case "rooms-card":
 						<ul class="device-list">
 							@AppRoomsCard()
