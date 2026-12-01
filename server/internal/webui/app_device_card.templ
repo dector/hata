@@ -1,35 +1,33 @@
 package webui
 
 templ AppDeviceCard(device AppDeviceData) {
-	<li id={ deviceCardID(device) } class={ "device-card", deviceCardStyle() } data-preserve-attr="class" data-availability={ device.Availability } data-state={ device.State } data-toggle-error={ device.ToggleError }>
-		@AppDeviceTitle(device)
-		if device.Availability != "offline" {
-			@AppDeviceActions(device)
+	<li id={ deviceCardID(device) } class={ "device-card", "dashboard-device-card", deviceCardStyle() } data-preserve-attr="class" data-availability={ device.Availability } data-state={ device.State } data-toggle-error={ device.ToggleError }>
+		<div class="device-card-header">
+			@AppDeviceToggleForm(device)
+			@AppDeviceTitle(device)
+			if device.Availability != "offline" {
+				@AppDeviceActions(device)
+			}
+		</div>
+		if device.IsLight {
+			@AppDeviceBrightness(device)
 		}
 	</li>
 }
 
 templ AppDeviceTitle(device AppDeviceData) {
-	<span class={ deviceNameStyle() }>
-		if device.IsLight {
-			@lampIcon(deviceStatusClass(device))
-		}
-		<span class={ deviceTitleStyle() }>
-			<a href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
-			<span class={ "device-status-badge", deviceStateStyle(), deviceStatusClass(device) }>{ deviceStatusLabel(device) }</span>
-		</span>
+	<span class={ deviceTitleStyle() }>
+		<a href={ templ.SafeURL(device.DetailsURL) }>{ device.Name }</a>
+		<span class={ "device-status-badge", deviceStateStyle(), deviceStatusClass(device) }>{ deviceStatusLabel(device) }</span>
 	</span>
 }
 
 templ AppDeviceActions(device AppDeviceData) {
-	<span class={ deviceActionsStyle() }>
-		if device.IsLight {
-			<button class={ "device-controls-button", deviceToggleButtonStyle() } type="button" data-light-open={ lightDialogID(device) } aria-label={ "Open controls for " + device.Name } title="Controls">
-				@controlsIcon()
-			</button>
-		}
-		@AppDeviceToggleForm(device)
-	</span>
+	if device.IsLight {
+		<button class={ "device-controls-button", deviceToggleButtonStyle() } type="button" data-light-open={ lightDialogID(device) } aria-label={ "Open controls for " + device.Name } title="Controls">
+			@controlsIcon()
+		</button>
+	}
 }
 
 templ AppDeviceToggleForm(device AppDeviceData) {
@@ -41,8 +39,27 @@ templ AppDeviceToggleForm(device AppDeviceData) {
 		data-device-toggle-form
 		data-next-state={ toggleNextState(device) }
 	>
-		<button class={ "device-toggle-button", deviceIconToggleButtonStyle(), deviceStatusClass(device) } type="submit" aria-label={ "Toggle " + device.Name } title="Toggle">
-			@toggleIcon()
+		<button class={ "device-toggle-button", deviceIconToggleButtonStyle(), deviceStatusClass(device) } type="submit" aria-label={ "Toggle " + device.Name } title="Toggle" disabled?={ device.Availability == "offline" }>
+			if device.IsLight {
+				@lampIcon(deviceStatusClass(device))
+			} else {
+				@toggleIcon()
+			}
 		</button>
 	</form>
+}
+
+templ AppDeviceBrightness(device AppDeviceData) {
+	<form class="device-brightness" method="post" action={ templ.SafeURL(device.LightURL) } data-on-submit__prevent="void 0">
+		<span class="device-brightness-low">@deviceBrightnessIcon()</span>
+		<input data-brightness-slider type="range" name="brightness" min="0" max="100" step="5" value={ lightBrightnessValue(device) } aria-label={ "Brightness for " + device.Name } disabled?={ device.Availability != "online" }/>
+		@deviceBrightnessIcon()
+		if device.Availability != "offline" {
+			<output data-brightness-label>{ lightBrightnessValue(device) }%</output>
+		}
+	</form>
+}
+
+templ deviceBrightnessIcon() {
+	<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
 }
