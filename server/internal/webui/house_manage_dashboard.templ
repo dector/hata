@@ -9,7 +9,7 @@ templ houseManageDashboardStyles() {
 		.manage-dashboard-heading p { margin: 0; color: var(--muted); }
 		.manage-breadcrumb { color: var(--muted); font-size: var(--font-size-caption); text-transform: uppercase; letter-spacing: .1em; }
 		.manage-filters, .manage-room-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-		.manage-filters button, .manage-room-filters button { border-radius: 999px; padding: .5rem .85rem; font-size: var(--font-size-small); }
+		.house-settings-screen .manage-filters button, .house-settings-screen .manage-room-filters button { min-height: 2.25rem; border-radius: 999px; padding: .35rem .65rem; font-size: var(--font-size-caption); }
 		.manage-filters button[aria-pressed="true"], .manage-room-filters button[aria-pressed="true"] { background: var(--primary-container); color: var(--accent); border-color: transparent; }
 		.house-settings-screen button:disabled, .house-settings-screen input:disabled, .house-settings-screen select:disabled { opacity: .45; cursor: not-allowed; }
 		.house-settings-screen .manage-device-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
