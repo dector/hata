@@ -336,7 +336,9 @@ templ houseManagePageStyles() {
 			background: var(--surface);
 		}
 		.house-settings-screen .discovery-result-form {
-			display: inline-flex;
+			display: grid;
+			gap: var(--space-3);
+			min-width: 0;
 			margin-left: auto;
 		}
 		.house-settings-screen #device-scan-button { justify-self: start; }
@@ -637,6 +639,62 @@ templ HouseManagePage(data HouseManagePageData) {
 						return form;
 					}
 
+					function deviceNameEditor(heading, form, device) {
+						const original = device.name || '';
+						const fallback = 'WiZ ' + device.ip;
+						const row = document.createElement('div');
+						row.className = 'discovery-name-editor';
+						heading.replaceWith(row);
+						const input = document.createElement('input');
+						input.type = 'text';
+						input.value = original;
+						input.placeholder = fallback;
+						input.setAttribute('aria-label', 'Device name');
+						input.hidden = true;
+						const edit = document.createElement('button');
+						edit.type = 'button';
+						const reset = document.createElement('button');
+						reset.type = 'button';
+						reset.textContent = '↺';
+						reset.title = 'Reset device name';
+						reset.setAttribute('aria-label', reset.title);
+						reset.hidden = true;
+						function sync() {
+							form.elements.namedItem('name').value = input.value;
+							const name = input.value.trim() || fallback;
+							heading.textContent = name;
+							form.querySelector('button[type="submit"]').textContent = 'Add as ' + name;
+							reset.hidden = input.value === original;
+						}
+						function setEditing(editing) {
+							input.hidden = !editing;
+							heading.hidden = editing;
+							edit.textContent = editing ? '✓' : '✎';
+							edit.title = editing ? 'Finish editing device name' : 'Edit device name';
+							edit.setAttribute('aria-label', edit.title);
+							edit.setAttribute('aria-expanded', String(editing));
+							if (editing) { input.focus(); input.select(); }
+						}
+						input.addEventListener('input', sync);
+						input.addEventListener('keydown', (event) => {
+							if (event.key === 'Enter') {
+								event.preventDefault();
+								setEditing(false);
+								edit.focus();
+							}
+						});
+						edit.addEventListener('click', () => setEditing(input.hidden));
+						reset.addEventListener('click', () => {
+							input.value = original;
+							sync();
+							if (!input.hidden) input.focus();
+							else edit.focus();
+						});
+						row.append(heading, input, edit, reset);
+						sync();
+						setEditing(false);
+					}
+
 					scanButton?.addEventListener('click', () => {
 						if (source) {
 							source.close();
@@ -703,7 +761,9 @@ templ HouseManagePage(data HouseManagePageData) {
 								added.textContent = 'Added';
 								item.append(added);
 							} else if (device.addUrl) {
-								item.append(deviceDiscoveryForm(device.addUrl, 'Add', {integration: device.integration, name: device.name || '', ip: device.ip, mac: device.mac || '', state: device.state || ''}));
+								const form = deviceDiscoveryForm(device.addUrl, 'Add', {integration: device.integration, name: device.name || '', ip: device.ip, mac: device.mac || '', state: device.state || ''});
+								item.append(form);
+								deviceNameEditor(name, form, device);
 							}
 
 							results.append(item);
