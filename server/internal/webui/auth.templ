@@ -1,40 +1,101 @@
 package webui
 
-templ LoginPage(data LoginPageData) {
-	@WebPage("Sign in · Hata") {
-		<main class="material-screen material-card">
-			<h1 class="material-heading">Sign in</h1>
-			<p class="material-description">Use your credentials to start a browser session.</p>
-			<div id="login-shell">
-				<form class="material-form" id="login-form" method="post" action="/auth/login" data-on-submit__prevent="@post('/auth/login', {contentType: 'form', selector: '#login-shell'})">
-					<div class="material-field">
-						<label for="username">Username</label>
-						<input id="username" name="username" type="text" autocomplete="username" required/>
-					</div>
-					<div class="material-field">
-						<label for="password">Password</label>
-						<input id="password" name="password" type="password" autocomplete="current-password" required/>
-					</div>
+templ authPageStyles() {
+	<style>
+		body:has(.auth-screen) {
+			padding: var(--space-8) var(--space-4);
+		}
+		.auth-screen.material-card {
+			min-width: 0;
+			padding: clamp(1.5rem, 5vw, 2.5rem);
+		}
+		.auth-screen .auth-brand {
+			display: inline-flex;
+			align-items: center;
+			gap: var(--space-3);
+			margin-bottom: var(--space-8);
+			color: var(--text);
+			font-size: 1.25rem;
+			font-weight: var(--font-weight-semibold);
+			text-decoration: none;
+		}
+		.auth-brand-icon {
+			display: grid;
+			place-items: center;
+			width: 3rem;
+			height: 3rem;
+			border: 1px solid var(--accent-border);
+			border-radius: var(--radius-round);
+			background: var(--primary-container);
+			color: var(--accent);
+		}
+		.auth-brand-icon svg {
+			width: 1.5rem;
+			height: 1.5rem;
+		}
+		.auth-screen .material-heading,
+		.auth-screen .material-description {
+			overflow-wrap: anywhere;
+		}
+		.auth-screen .material-heading {
+			letter-spacing: var(--tracking-heading);
+		}
+		.auth-screen input {
+			min-width: 0;
+		}
+		.auth-screen .material-button:hover {
+			box-shadow: 0 0 0 2px var(--accent-border);
+		}
+	</style>
+}
 
-					<input type="hidden" name="then" value={ data.Then }/>
-					<button class="material-button" type="submit">Sign in</button>
-				</form>
-				if data.Error != "" {
-					<p role="alert">{ data.Error }</p>
-				}
-			</div>
+templ authPageLayout(title string) {
+	@WebPageWithTheme(title, "warm") {
+		@authPageStyles()
+		<main class="auth-screen material-screen material-card">
+			<a class="auth-brand" href="/" aria-label="Hata home">
+				<span class="auth-brand-icon">
+					@dashboardHomeIcon()
+				</span>
+				<span>Hata</span>
+			</a>
+			{ children... }
 		</main>
 	}
 }
 
+templ LoginPage(data LoginPageData) {
+	@authPageLayout("Sign in · Hata") {
+		<h1 class="material-heading">Sign in</h1>
+		<p class="material-description">Use your credentials to start a browser session.</p>
+		<div id="login-shell">
+			<form class="material-form" id="login-form" method="post" action="/auth/login" data-on-submit__prevent="@post('/auth/login', {contentType: 'form', selector: '#login-shell'})">
+				<div class="material-field">
+					<label for="username">Username</label>
+					<input id="username" name="username" type="text" autocomplete="username" required/>
+				</div>
+				<div class="material-field">
+					<label for="password">Password</label>
+					<input id="password" name="password" type="password" autocomplete="current-password" required/>
+				</div>
+				<input type="hidden" name="then" value={ data.Then }/>
+				<button class="material-button" type="submit">Sign in</button>
+			</form>
+			if data.Error != "" {
+				<p role="alert">{ data.Error }</p>
+			}
+		</div>
+	}
+}
+
 templ LogoutPage(data LogoutPageData) {
-	@WebPage("Sign out · Hata") {
-		<main class="material-screen material-card" id="logout-shell">
+	@authPageLayout("Sign out · Hata") {
+		<div id="logout-shell">
 			<h1 class="material-heading">Sign out</h1>
 			<p class="material-description">This clears your auth cookie for this browser.</p>
 			<form class="material-form" method="post" action="/auth/logout" data-on-submit__prevent="@post('/auth/logout', {contentType: 'form'})">
 				<button class="material-button" type="submit">Sign out</button>
 			</form>
-		</main>
+		</div>
 	}
 }
