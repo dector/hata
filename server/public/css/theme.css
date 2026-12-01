@@ -1,4 +1,5 @@
 body:has(.app-screen),
+body:has(.app-shell),
 body:has(.me-screen),
 body:has(.material-screen) {
 	--bg: #121416;
