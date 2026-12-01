@@ -390,11 +390,15 @@ templ houseManagePageStyles() {
 }
 
 templ HouseManagePage(data HouseManagePageData) {
-	@WebPage("House Settings · Hata") {
-		@HouseSelector(data.HeaderHouses, data.ActiveHouseID, "/app")
-		@UserBadge(data.DisplayName)
-		<main>
-		<div class="app-screen house-settings-screen material-screen material-workspace material-controls">
+	@AppLayout(AppLayoutData{
+		DocumentTitle:              "House Settings · Hata",
+		DisplayName:                data.DisplayName,
+		HeaderHouses:               data.HeaderHouses,
+		ActiveHouseID:              data.ActiveHouseID,
+		SelectorReturnPathForHouse: houseManagePath,
+		ActiveNavigation:           AppLayoutNavigationSettings,
+	}) {
+		<div class="house-settings-screen material-workspace material-controls">
 			@houseManagePageStyles()
 			<p class={ appFlushBlockStyle() }><a href="/app">← Back to app</a></p>
 			<div class="house-settings-heading">
@@ -694,6 +698,5 @@ templ HouseManagePage(data HouseManagePageData) {
 				})();
 			</script>
 		</div>
-		</main>
 	}
 }

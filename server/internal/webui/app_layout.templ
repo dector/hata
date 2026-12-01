@@ -2,23 +2,28 @@ package webui
 
 type AppLayoutNavigation string
 
-const AppLayoutNavigationApp AppLayoutNavigation = "app"
+const (
+	AppLayoutNavigationApp      AppLayoutNavigation = "app"
+	AppLayoutNavigationSettings AppLayoutNavigation = "settings"
+)
 
 type AppLayoutData struct {
-	DocumentTitle      string
-	DisplayName        string
-	HeaderHouses       []AppHouseData
-	ActiveHouseID      string
-	SelectorReturnPath string
-	ActiveNavigation   AppLayoutNavigation
+	DocumentTitle              string
+	DisplayName                string
+	HeaderHouses               []AppHouseData
+	ActiveHouseID              string
+	SelectorReturnPath         string
+	SelectorReturnPathForHouse func(string) string
+	ActiveNavigation           AppLayoutNavigation
 }
 
 templ AppLayout(data AppLayoutData) {
 	@WebPageWithTheme(data.DocumentTitle, "warm") {
 		<aside class="dashboard-sidebar" aria-label="House navigation">
 			<a class="dashboard-brand" href="/app" aria-label="Hata home">
-				<span class="dashboard-brand-icon">@dashboardHomeIcon()
-</span>
+				<span class="dashboard-brand-icon">
+					@dashboardHomeIcon()
+				</span>
 				<span>Hata</span>
 			</a>
 			<nav class="dashboard-side-nav" aria-label="Main navigation">
@@ -28,25 +33,43 @@ templ AppLayout(data AppLayoutData) {
 					if data.ActiveNavigation == AppLayoutNavigationApp {
 						aria-current="page"
 					}
-				>@dashboardHomeIcon()
-Home</a>
+				>
+					@dashboardHomeIcon()
+					Home
+				</a>
 			</nav>
 			<div class="dashboard-settings">
 				if data.ActiveHouseID != "" {
-					<a href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) } aria-label="Settings">@manageHouseIcon()
-<span>Settings</span></a>
+					<a
+						class={ templ.KV("dashboard-nav-active", data.ActiveNavigation == AppLayoutNavigationSettings) }
+						href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) }
+						aria-label="Settings"
+						if data.ActiveNavigation == AppLayoutNavigationSettings {
+							aria-current="page"
+						}
+					>
+						@manageHouseIcon()
+						<span>Settings</span>
+					</a>
 				} else {
-					<a href="/me" aria-label="Settings">@manageHouseIcon()
-<span>Settings</span></a>
+					<a href="/me" aria-label="Settings">
+						@manageHouseIcon()
+						<span>Settings</span>
+					</a>
 				}
 			</div>
 		</aside>
 		<header class="dashboard-topbar">
 			if len(data.HeaderHouses) > 0 {
 				<div class="dashboard-house-selector">
-					@HouseSelector(data.HeaderHouses, data.ActiveHouseID, data.SelectorReturnPath)
-					<span class="dashboard-house-selector-icon">@dashboardBuildingIcon()
-</span>
+					if data.SelectorReturnPathForHouse != nil {
+						@houseSelectorWithReturnPath(data.HeaderHouses, data.ActiveHouseID, data.SelectorReturnPathForHouse)
+					} else {
+						@HouseSelector(data.HeaderHouses, data.ActiveHouseID, data.SelectorReturnPath)
+					}
+					<span class="dashboard-house-selector-icon">
+						@dashboardBuildingIcon()
+					</span>
 				</div>
 			}
 			<nav class="dashboard-tabs" aria-label="Dashboard navigation">

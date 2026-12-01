@@ -119,7 +119,7 @@ templ WebPageWithTheme(title string, theme string) {
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ title }</title>
-			<link rel="stylesheet" href="/assets/css/theme.css"/>
+			<link rel="stylesheet" href="/assets/css/theme.css?v=app-shell-1"/>
 			<link rel="stylesheet" href="/assets/css/themes/warm.css"/>
 			<style>
 				:root {
@@ -258,6 +258,10 @@ templ WebPageWithTheme(title string, theme string) {
 }
 
 templ HouseSelector(houses []AppHouseData, activeHouseID string, then string) {
+	@houseSelectorWithReturnPath(houses, activeHouseID, func(string) string { return then })
+}
+
+templ houseSelectorWithReturnPath(houses []AppHouseData, activeHouseID string, returnPath func(string) string) {
 	if len(houses) > 0 {
 		<details class={ houseSelectorStyle() } data-house-selector>
 			<summary class={ houseSelectorSummaryStyle() }>
@@ -277,7 +281,7 @@ templ HouseSelector(houses []AppHouseData, activeHouseID string, then string) {
 					} else {
 						<form method="post" action={ templ.SafeURL(activeHousePath()) }>
 							<input type="hidden" name="house_id" value={ house.ID }/>
-							<input type="hidden" name="then" value={ then }/>
+							<input type="hidden" name="then" value={ returnPath(house.ID) }/>
 							<button class={ houseSelectorItemStyle() } type="submit">{ house.DisplayName }</button>
 						</form>
 					}
