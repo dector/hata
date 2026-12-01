@@ -29,6 +29,8 @@ type MePageData struct {
 	Username        string
 	DisplayName     string
 	HasSessionToken bool
+	HeaderHouses    []AppHouseData
+	ActiveHouseID   string
 }
 
 type AppPageData struct {
