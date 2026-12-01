@@ -78,6 +78,11 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("missing", "Missing readings", "Unavailable location and optional readings.")
 		add("stale", "Stale weather", "Previously fetched readings with an old update time.")
 		add("long-location", "Long location", "A long location label wrapping in the card.")
+	case "shopping-add-item-form":
+		add("empty", "Empty", "Blank item name and quantity one; native validation and local-only submission.")
+		add("long-text", "Long text", "Long grocery item name in the real text input.")
+		add("narrow", "Narrow", "Long item name and add controls in a phone-width viewport.")
+		add("read-only", "Read only", "Members without management permission have no add-item form.")
 	case "shopping-item-row":
 		add("unchecked", "Unchecked", "Editable item with local quantity, check, rename, and remove actions.")
 		add("checked", "Checked", "Completed item with local check and Undo actions.")

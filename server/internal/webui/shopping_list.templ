@@ -17,6 +17,7 @@ templ ShoppingListPage(data ShoppingListPageData) {
 		<div class="sl-screen material-workspace" data-shopping-item-rows>
 			@shoppingListStyles()
 			@shoppingItemRowStyles()
+			@shoppingAddItemFormStyles()
 			<header class="sl-header">
 				<div class="sl-heading">
 					<p class="sl-eyebrow"><a href="/app">Home</a><span aria-hidden="true">›</span><span>Essentials</span></p>
@@ -38,16 +39,7 @@ templ ShoppingListPage(data ShoppingListPageData) {
 					}
 				</div>
 			</header>
-			if data.CanManageHouse {
-				<form class="sl-add-form" method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemsPath(data.List.ID), data.House.ID)) }>
-					<div class="sl-add-name"><span aria-hidden="true">+</span><input type="text" name="name" placeholder="Add a grocery item…" aria-label="New shopping item" required autocomplete="off"/></div>
-					<input class="sl-add-quantity" type="number" name="quantity" value="1" min="1" step="1" required aria-label="Quantity"/>
-					<button class="sl-add-button" type="submit">
-						@addShoppingItemIcon()
-						<span>Add</span>
-					</button>
-				</form>
-			}
+			@ShoppingAddItemForm(ShoppingAddItemFormData{ListID: data.List.ID, HouseID: data.House.ID, CanManageHouse: data.CanManageHouse})
 			<div class="sl-toolbar">
 				<span class="sl-all-chip">All <span>{ strconv.Itoa(len(data.Items)) }</span></span>
 				<input class="sl-search" type="search" placeholder="Filter items…" aria-label="Filter shopping items" data-sl-search/>
@@ -246,50 +238,6 @@ templ shoppingListStyles() {
 			color: var(--muted);
 			opacity: 1;
 		}
-		.sl-screen .sl-add-form {
-			display: flex;
-			gap: 0.5rem;
-			padding: 0.6rem;
-			border-radius: 1rem;
-			background: var(--surface);
-		}
-		.sl-add-name {
-			position: relative;
-			display: flex;
-			align-items: center;
-			flex: 1 1 0;
-			min-width: 0;
-		}
-		.sl-add-name > span {
-			position: absolute;
-			left: 1rem;
-			color: var(--muted);
-			font-size: 1.4rem;
-			pointer-events: none;
-		}
-		.sl-add-name input {
-			width: 100%;
-			padding-left: 2.75rem;
-		}
-		.sl-screen .sl-add-quantity {
-			width: 5rem;
-			flex: 0 0 5rem;
-			text-align: center;
-		}
-		.sl-screen .sl-add-button {
-			padding: 0.75rem 1.25rem;
-			background: var(--primary-container);
-			color: var(--accent);
-			font-weight: 600;
-		}
-		.sl-screen .sl-add-button:hover {
-			background: var(--accent-surface);
-			color: var(--accent-hover);
-		}
-		.sl-add-button svg {
-			width: 1.2rem;
-			height: 1.2rem;
-		}
 		.sl-toolbar {
 			display: flex;
 			align-items: center;
@@ -374,15 +322,6 @@ templ shoppingListStyles() {
 		@media (max-width: 42rem) {
 			.sl-screen {
 				gap: 1.25rem;
-			}
-			.sl-screen .sl-add-form {
-				flex-wrap: wrap;
-			}
-			.sl-add-name {
-				flex-basis: calc(100% - 6rem);
-			}
-			.sl-screen .sl-add-button {
-				width: 100%;
 			}
 		}
 	</style>

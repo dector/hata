@@ -70,6 +70,9 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						<div class="material-workspace">
 							@DeviceDetailsPanel(device, house)
 						</div>
+					case "shopping-add-item-form":
+						@shoppingAddItemFormStyles()
+						@ShoppingAddItemForm(ShoppingAddItemFormData{ListID: "demo-list", HouseID: "demo-home", CanManageHouse: example.ID != "read-only"})
 					case "shopping-item-row":
 						@shoppingItemRowPreview(example.ID)
 					case "discovery-results":
@@ -203,6 +206,11 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						dialog.prepend(close);
 					});
 					const submitDemo = (form, submitter) => {
+						if (root.dataset.demoComponent === 'shopping-add-item-form') {
+							if (!form.reportValidity()) return;
+							report(`Added locally: ${form.elements.name.value} × ${form.elements.quantity.value}. No request was sent.`);
+							return;
+						}
 						if (root.dataset.demoComponent === 'shopping-item-row') {
 							root.querySelector('[data-shopping-row-preview]').submitDemo(form, submitter);
 							return;
@@ -324,6 +332,12 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 					if (root.dataset.demoComponent === 'discovery-networks' && root.dataset.demoExample !== 'built-in') {
 						root.querySelector('[data-discovery-networks]').open = true;
 						if (root.dataset.demoExample === 'narrow') root.querySelector('.house-network-add').open = true;
+					}
+					if (root.dataset.demoComponent === 'shopping-add-item-form') {
+						if (['long-text', 'narrow'].includes(root.dataset.demoExample)) {
+							root.querySelector('input[name="name"]').value = 'Wholegrain bread for the family picnic and upstairs-garden-workshop-with-a-very-long-grocery-item-name';
+						}
+						if (root.dataset.demoExample === 'read-only') report('Read only: the production component renders no add-item form without management permission.');
 					}
 					if (root.dataset.demoComponent === 'light-dialog') openDialog(root.querySelector('dialog'));
 				})();

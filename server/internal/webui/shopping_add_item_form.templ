@@ -1,0 +1,45 @@
+package webui
+
+type ShoppingAddItemFormData struct {
+	ListID string
+	HouseID string
+	CanManageHouse bool
+}
+
+templ ShoppingAddItemForm(data ShoppingAddItemFormData) {
+	if data.CanManageHouse {
+		<form class="sl-add-form" method="post" action={ templ.SafeURL(shoppingListHousePath(shoppingListItemsPath(data.ListID), data.HouseID)) }>
+			<div class="sl-add-name"><span aria-hidden="true">+</span><input type="text" name="name" placeholder="Add a grocery item…" aria-label="New shopping item" required autocomplete="off"/></div>
+			<input class="sl-add-quantity" type="number" name="quantity" value="1" min="1" step="1" required aria-label="Quantity"/>
+			<button class="sl-add-button" type="submit">
+				@addShoppingItemIcon()
+				<span>Add</span>
+			</button>
+		</form>
+	}
+}
+
+templ shoppingAddItemFormStyles() {
+	<style>
+		.sl-add-form, .sl-add-form *, .sl-add-form *::before, .sl-add-form *::after { box-sizing: border-box; }
+		.sl-add-form { display: flex; gap: .5rem; margin: 0; padding: .6rem; border-radius: 1rem; background: var(--surface); }
+		.sl-add-form button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; margin: 0; min-height: 2.75rem; padding: .5rem; border: 0; border-radius: .75rem; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+		.sl-add-form button:not(.sl-check):hover:not(:disabled) { background: var(--surface-high); color: var(--text); }
+		.sl-add-form button:disabled { opacity: .35; cursor: not-allowed; }
+		.sl-add-form :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+		.sl-add-form input { min-width: 0; min-height: 3rem; padding: .85rem 1rem; border: 1px solid transparent; border-radius: .75rem; background: var(--surface-high); color: var(--text); font: inherit; }
+		.sl-add-form input::placeholder { color: var(--muted); opacity: 1; }
+		.sl-add-name { position: relative; display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+		.sl-add-name > span { position: absolute; left: 1rem; color: var(--muted); font-size: 1.4rem; pointer-events: none; }
+		.sl-add-name input { width: 100%; padding-left: 2.75rem; }
+		.sl-add-form .sl-add-quantity { width: 5rem; flex: 0 0 5rem; text-align: center; }
+		.sl-add-form .sl-add-button { padding: .75rem 1.25rem; background: var(--primary-container); color: var(--accent); font-weight: 600; }
+		.sl-add-form .sl-add-button:hover { background: var(--accent-surface); color: var(--accent-hover); }
+		.sl-add-button svg { width: 1.2rem; height: 1.2rem; }
+		@media (max-width: 42rem) {
+			.sl-add-form { flex-wrap: wrap; }
+			.sl-add-name { flex-basis: calc(100% - 6rem); }
+			.sl-add-form .sl-add-button { width: 100%; }
+		}
+	</style>
+}
