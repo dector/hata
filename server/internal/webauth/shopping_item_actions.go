@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -26,6 +27,15 @@ func (h *Handler) AddShoppingItem(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
+	quantity := 1
+	if raw := r.FormValue("quantity"); raw != "" {
+		var err error
+		quantity, err = strconv.Atoi(raw)
+		if err != nil || quantity < 1 {
+			http.Error(w, "quantity must be a whole number of at least 1", http.StatusBadRequest)
+			return
+		}
+	}
 	name := strings.TrimSpace(r.FormValue("name"))
 	if name != "" {
 		itemUID, err := generateShoppingItemUID()
@@ -33,7 +43,7 @@ func (h *Handler) AddShoppingItem(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "failed to create shopping item", http.StatusInternalServerError)
 			return
 		}
-		if _, err := h.repos.ShoppingItem().Create(r.Context(), membership.HouseID, list.UID, itemUID, name); err != nil {
+		if _, err := h.repos.ShoppingItem().Create(r.Context(), membership.HouseID, list.UID, itemUID, name, quantity); err != nil {
 			http.Error(w, "failed to create shopping item", http.StatusInternalServerError)
 			return
 		}

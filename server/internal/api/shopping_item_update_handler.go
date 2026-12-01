@@ -31,9 +31,20 @@ func (h *ShoppingListHandler) UpdateItem(w http.ResponseWriter, r *http.Request)
 		WriteError(w, http.StatusBadRequest, "Invalid request body", "invalid-request")
 		return
 	}
-	name := strings.TrimSpace(req.Name)
-	if name == "" {
-		WriteError(w, http.StatusBadRequest, "Name is required", "invalid-request")
+	if req.Name == nil && req.Quantity == nil {
+		WriteError(w, http.StatusBadRequest, "Name or quantity is required", "invalid-request")
+		return
+	}
+	if req.Name != nil {
+		name := strings.TrimSpace(*req.Name)
+		if name == "" {
+			WriteError(w, http.StatusBadRequest, "Name is required", "invalid-request")
+			return
+		}
+		req.Name = &name
+	}
+	if req.Quantity != nil && *req.Quantity < 1 {
+		WriteError(w, http.StatusBadRequest, "Quantity must be at least 1", "invalid-request")
 		return
 	}
 
@@ -48,8 +59,8 @@ func (h *ShoppingListHandler) UpdateItem(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	if err := h.repos.ShoppingItem().UpdateName(r.Context(), houseID, listUID, itemUID, name); err != nil {
-		fmt.Printf("Error updating shopping item name %q in list %q (house %q): %v\n", itemUID, listUID, houseID, err)
+	if err := h.repos.ShoppingItem().Update(r.Context(), houseID, listUID, itemUID, req.Name, req.Quantity); err != nil {
+		fmt.Printf("Error updating shopping item %q in list %q (house %q): %v\n", itemUID, listUID, houseID, err)
 		WriteError(w, http.StatusInternalServerError, "Internal server error", "internal-error")
 		return
 	}

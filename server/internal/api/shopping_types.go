@@ -22,6 +22,7 @@ type ShoppingListGetResponse struct {
 type ShoppingItemInfo struct {
 	UID             string  `json:"uid"`
 	Name            string  `json:"name"`
+	Quantity        int     `json:"quantity"`
 	Position        int     `json:"position"`
 	CheckedAt       *string `json:"checkedAt"`
 	CheckedByUserID *int    `json:"checkedByUserId"`
@@ -42,12 +43,14 @@ type ShoppingItemResponse struct {
 
 // ShoppingItemCreateRequest represents create item payload.
 type ShoppingItemCreateRequest struct {
-	Name string `json:"name"`
+	Name     string `json:"name"`
+	Quantity *int   `json:"quantity,omitempty"`
 }
 
 // ShoppingItemUpdateRequest represents update item payload.
 type ShoppingItemUpdateRequest struct {
-	Name string `json:"name"`
+	Name     *string `json:"name,omitempty"`
+	Quantity *int    `json:"quantity,omitempty"`
 }
 
 // ShoppingItemCheckRequest represents check/uncheck payload.

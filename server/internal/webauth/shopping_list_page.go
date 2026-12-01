@@ -74,9 +74,10 @@ func (h *Handler) shoppingListPageData(w http.ResponseWriter, r *http.Request) (
 	viewItems := make([]webui.ShoppingItemData, 0, len(items))
 	for _, item := range items {
 		viewItems = append(viewItems, webui.ShoppingItemData{
-			ID:      item.UID,
-			Name:    item.Name,
-			Checked: item.CheckedAt != nil,
+			ID:       item.UID,
+			Name:     item.Name,
+			Quantity: item.Quantity,
+			Checked:  item.CheckedAt != nil,
 		})
 	}
 

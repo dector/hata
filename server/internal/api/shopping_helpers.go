@@ -24,6 +24,7 @@ func shoppingItemInfoFromData(item *db.ShoppingItemData) ShoppingItemInfo {
 	return ShoppingItemInfo{
 		UID:             item.UID,
 		Name:            item.Name,
+		Quantity:        item.Quantity,
 		Position:        item.Position,
 		CheckedAt:       timePtrToRFC3339(item.CheckedAt),
 		CheckedByUserID: item.CheckedByUserID,

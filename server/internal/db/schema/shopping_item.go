@@ -34,6 +34,10 @@ func (ShoppingItem) Fields() []ent.Field {
 		field.String("name").
 			NotEmpty().
 			Comment("Item name"),
+		field.Int("quantity").
+			Default(1).
+			Min(1).
+			Comment("Whole-number item quantity"),
 		field.Int("position").
 			Comment("Stable server-side item ordering"),
 		field.Time("checked_at").

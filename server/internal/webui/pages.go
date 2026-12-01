@@ -140,9 +140,10 @@ type ShoppingListData struct {
 }
 
 type ShoppingItemData struct {
-	ID      string
-	Name    string
-	Checked bool
+	ID       string
+	Name     string
+	Quantity int
+	Checked  bool
 }
 
 type HouseDiscoveryNetworkData struct {

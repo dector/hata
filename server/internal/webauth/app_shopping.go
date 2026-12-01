@@ -27,7 +27,7 @@ func (h *Handler) appShoppingListData(ctx context.Context, houseID, listID strin
 				data.Completed++
 			}
 			if len(data.Items) < 4 {
-				data.Items = append(data.Items, webui.ShoppingItemData{ID: item.UID, Name: item.Name, Checked: checked})
+				data.Items = append(data.Items, webui.ShoppingItemData{ID: item.UID, Name: item.Name, Quantity: item.Quantity, Checked: checked})
 			}
 		}
 	}

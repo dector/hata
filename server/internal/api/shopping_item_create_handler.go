@@ -44,6 +44,15 @@ func (h *ShoppingListHandler) CreateItem(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	quantity := 1
+	if req.Quantity != nil {
+		quantity = *req.Quantity
+	}
+	if quantity < 1 {
+		WriteError(w, http.StatusBadRequest, "Quantity must be at least 1", "invalid-request")
+		return
+	}
+
 	itemUID, err := generateUID()
 	if err != nil {
 		fmt.Printf("Error generating shopping item uid: %v\n", err)
@@ -51,7 +60,7 @@ func (h *ShoppingListHandler) CreateItem(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	item, err := h.repos.ShoppingItem().Create(r.Context(), houseID, listUID, itemUID, name)
+	item, err := h.repos.ShoppingItem().Create(r.Context(), houseID, listUID, itemUID, name, quantity)
 	if err != nil {
 		fmt.Printf("Error creating shopping item in list %q (house %q): %v\n", listUID, houseID, err)
 		WriteError(w, http.StatusInternalServerError, "Internal server error", "internal-error")

@@ -206,7 +206,7 @@ type ShoppingListRepository interface {
 // ShoppingItemRepository provides access to shopping item data.
 type ShoppingItemRepository interface {
 	// Create creates a shopping item in the specified list and appends it to the end.
-	Create(ctx context.Context, houseID, listUID, itemUID, name string) (*ShoppingItemData, error)
+	Create(ctx context.Context, houseID, listUID, itemUID, name string, quantity ...int) (*ShoppingItemData, error)
 
 	// ListByHouseAndListUID lists shopping items for a list.
 	ListByHouseAndListUID(ctx context.Context, houseID, listUID string, includeDeleted bool) ([]*ShoppingItemData, error)
@@ -217,6 +217,15 @@ type ShoppingItemRepository interface {
 
 	// UpdateName updates shopping item name.
 	UpdateName(ctx context.Context, houseID, listUID, itemUID, name string) error
+
+	// Update atomically updates the supplied name and quantity fields.
+	Update(ctx context.Context, houseID, listUID, itemUID string, name *string, quantity *int) error
+
+	// SetQuantity sets a shopping item's whole-number quantity (minimum 1).
+	SetQuantity(ctx context.Context, houseID, listUID, itemUID string, quantity int) error
+
+	// AdjustQuantity atomically increments or decrements quantity, bounded at 1.
+	AdjustQuantity(ctx context.Context, houseID, listUID, itemUID string, delta int) error
 
 	// SetChecked sets checked state fields.
 	// To uncheck, pass checkedAt=nil and checkedByUserID=nil.
@@ -332,6 +341,7 @@ type ShoppingItemData struct {
 	ListID          int
 	UID             string
 	Name            string
+	Quantity        int
 	Position        int
 	CheckedAt       *time.Time
 	CheckedByUserID *int

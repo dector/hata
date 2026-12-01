@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
@@ -22,7 +23,18 @@ type ShoppingItemRepo struct {
 }
 
 // Create creates a shopping item in the specified list and appends it to the end.
-func (r *ShoppingItemRepo) Create(ctx context.Context, houseID, listUID, itemUID, name string) (*ShoppingItemData, error) {
+func (r *ShoppingItemRepo) Create(ctx context.Context, houseID, listUID, itemUID, name string, quantity ...int) (*ShoppingItemData, error) {
+	qty := 1
+	if len(quantity) > 1 {
+		return nil, errors.New("at most one quantity may be supplied")
+	}
+	if len(quantity) == 1 {
+		qty = quantity[0]
+	}
+	if qty < 1 {
+		return nil, errors.New("quantity must be at least 1")
+	}
+
 	list, err := r.client.ShoppingList.Query().
 		Where(shoppinglist.HouseIDEQ(houseID), shoppinglist.UIDEQ(listUID)).
 		Only(ctx)
@@ -42,6 +54,7 @@ func (r *ShoppingItemRepo) Create(ctx context.Context, houseID, listUID, itemUID
 		SetListID(list.ID).
 		SetUID(itemUID).
 		SetName(name).
+		SetQuantity(qty).
 		SetPosition(nextPosition).
 		Save(ctx)
 	if err != nil {
@@ -105,7 +118,54 @@ func (r *ShoppingItemRepo) GetByHouseAndListAndUID(ctx context.Context, houseID,
 
 // UpdateName updates shopping item name.
 func (r *ShoppingItemRepo) UpdateName(ctx context.Context, houseID, listUID, itemUID, name string) error {
+	return r.Update(ctx, houseID, listUID, itemUID, &name, nil)
+}
+
+// SetQuantity sets a shopping item's whole-number quantity (minimum 1).
+func (r *ShoppingItemRepo) SetQuantity(ctx context.Context, houseID, listUID, itemUID string, quantity int) error {
+	return r.Update(ctx, houseID, listUID, itemUID, nil, &quantity)
+}
+
+// AdjustQuantity applies a single step to the stored quantity without a read-modify-write race.
+// A step past either bound is a no-op.
+func (r *ShoppingItemRepo) AdjustQuantity(ctx context.Context, houseID, listUID, itemUID string, delta int) error {
+	if delta != -1 && delta != 1 {
+		return errors.New("quantity adjustment must be -1 or 1")
+	}
+	bound := shoppingitem.QuantityGT(1)
+	if delta == 1 {
+		bound = shoppingitem.QuantityLT(math.MaxInt)
+	}
 	count, err := r.client.ShoppingItem.Update().
+		Where(
+			shoppingitem.UIDEQ(itemUID),
+			shoppingitem.DeletedAtIsNil(),
+			shoppingitem.HasListWith(shoppinglist.HouseIDEQ(houseID), shoppinglist.UIDEQ(listUID)),
+			bound,
+		).
+		AddQuantity(delta).
+		Save(ctx)
+	if err != nil {
+		return fmt.Errorf("failed adjusting shopping item quantity: %w", err)
+	}
+	if count == 0 {
+		item, err := r.GetByHouseAndListAndUID(ctx, houseID, listUID, itemUID)
+		if err != nil {
+			return err
+		}
+		if item == nil || item.DeletedAt != nil {
+			return fmt.Errorf("%w: %q in list %q (house %q)", ErrShoppingItemNotFound, itemUID, listUID, houseID)
+		}
+	}
+	return nil
+}
+
+// Update atomically updates the supplied name and quantity fields.
+func (r *ShoppingItemRepo) Update(ctx context.Context, houseID, listUID, itemUID string, name *string, quantity *int) error {
+	if quantity != nil && *quantity < 1 {
+		return errors.New("quantity must be at least 1")
+	}
+	update := r.client.ShoppingItem.Update().
 		Where(
 			shoppingitem.UIDEQ(itemUID),
 			shoppingitem.HasListWith(
@@ -113,10 +173,11 @@ func (r *ShoppingItemRepo) UpdateName(ctx context.Context, houseID, listUID, ite
 				shoppinglist.UIDEQ(listUID),
 			),
 		).
-		SetName(name).
-		Save(ctx)
+		SetNillableName(name).
+		SetNillableQuantity(quantity)
+	count, err := update.Save(ctx)
 	if err != nil {
-		return fmt.Errorf("failed updating shopping item name: %w", err)
+		return fmt.Errorf("failed updating shopping item: %w", err)
 	}
 	if count == 0 {
 		return fmt.Errorf("%w: %q in list %q (house %q)", ErrShoppingItemNotFound, itemUID, listUID, houseID)
@@ -245,6 +306,7 @@ func shoppingItemDataFromEnt(item *orm.ShoppingItem) *ShoppingItemData {
 		ListID:          item.ListID,
 		UID:             item.UID,
 		Name:            item.Name,
+		Quantity:        item.Quantity,
 		Position:        item.Position,
 		CheckedAt:       item.CheckedAt,
 		CheckedByUserID: item.CheckedByUserID,
