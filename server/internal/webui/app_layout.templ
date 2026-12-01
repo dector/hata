@@ -21,46 +21,85 @@ type AppLayoutData struct {
 
 templ AppLayout(data AppLayoutData) {
 	@WebPageWithTheme(data.DocumentTitle, "warm") {
-		<aside class="dashboard-sidebar" aria-label="House navigation">
+		<aside id="dashboard-sidebar" class="dashboard-sidebar" aria-label="House navigation">
 			<a class="dashboard-brand" href="/app" aria-label="Hata home">
 				<span class="dashboard-brand-icon">
 					@dashboardHomeIcon()
 				</span>
-				<span>Hata</span>
+				<span class="dashboard-sidebar-label">Hata</span>
 			</a>
 			<nav class="dashboard-side-nav" aria-label="Main navigation">
 				<a
 					class={ templ.KV("dashboard-nav-active", data.ActiveNavigation == AppLayoutNavigationApp) }
 					href="/app"
+					aria-label="Home"
+					title="Home"
 					if data.ActiveNavigation == AppLayoutNavigationApp {
 						aria-current="page"
 					}
 				>
 					@dashboardHomeIcon()
-					Home
+					<span class="dashboard-sidebar-label">Home</span>
 				</a>
 			</nav>
+			<button class="dashboard-sidebar-toggle" type="button" aria-controls="dashboard-sidebar" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M19 12H5m7 7-7-7 7-7"></path>
+				</svg>
+				<span class="dashboard-sidebar-label">Collapse</span>
+			</button>
 			<div class="dashboard-settings">
 				if data.ActiveHouseID != "" {
 					<a
 						class={ templ.KV("dashboard-nav-active", data.ActiveNavigation == AppLayoutNavigationSettings) }
 						href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) }
 						aria-label="Settings"
+						title="Settings"
 						if data.ActiveNavigation == AppLayoutNavigationSettings {
 							aria-current="page"
 						}
 					>
 						@manageHouseIcon()
-						<span>Settings</span>
+						<span class="dashboard-sidebar-label">Settings</span>
 					</a>
 				} else {
-					<a href="/me" aria-label="Settings">
+					<a href="/me" aria-label="Settings" title="Settings">
 						@manageHouseIcon()
-						<span>Settings</span>
+						<span class="dashboard-sidebar-label">Settings</span>
 					</a>
 				}
 			</div>
 		</aside>
+		<script>
+			(() => {
+				const toggle = document.querySelector(".dashboard-sidebar-toggle");
+				const storageKey = "hata.sidebarCollapsed";
+				const setCollapsed = (collapsed) => {
+					document.documentElement.toggleAttribute(
+						"data-sidebar-collapsed",
+						collapsed,
+					);
+					toggle.setAttribute("aria-expanded", String(!collapsed));
+					const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+					toggle.setAttribute("aria-label", label);
+					toggle.title = label;
+				};
+				try {
+					setCollapsed(localStorage.getItem(storageKey) === "true");
+				} catch {
+					setCollapsed(false);
+				}
+				toggle.addEventListener("click", () => {
+					const collapsed = !document.documentElement.hasAttribute(
+						"data-sidebar-collapsed",
+					);
+					setCollapsed(collapsed);
+					try {
+						localStorage.setItem(storageKey, String(collapsed));
+					} catch {}
+				});
+			})();
+		</script>
 		<header class="dashboard-topbar">
 			if len(data.HeaderHouses) > 0 {
 				<div class="dashboard-house-selector">
@@ -76,8 +115,20 @@ templ AppLayout(data AppLayoutData) {
 			}
 			<nav class={ "dashboard-tabs", templ.KV("dashboard-management-tabs", data.ManagementTabs) } aria-label="Dashboard navigation">
 				if data.ManagementTabs {
-					<a class={ templ.KV("dashboard-nav-active", !data.ManagementScan) } href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) } if !data.ManagementScan { aria-current="page" }>Overview</a>
-					<a class={ templ.KV("dashboard-nav-active", data.ManagementScan) } href={ templ.SafeURL(houseManageScanPath(data.ActiveHouseID)) } if data.ManagementScan { aria-current="page" }>Scan</a>
+					<a
+						class={ templ.KV("dashboard-nav-active", !data.ManagementScan) }
+						href={ templ.SafeURL(houseManagePath(data.ActiveHouseID)) }
+						if !data.ManagementScan {
+							aria-current="page"
+						}
+					>Overview</a>
+					<a
+						class={ templ.KV("dashboard-nav-active", data.ManagementScan) }
+						href={ templ.SafeURL(houseManageScanPath(data.ActiveHouseID)) }
+						if data.ManagementScan {
+							aria-current="page"
+						}
+					>Scan</a>
 				} else {
 					<a
 						class={ templ.KV("dashboard-nav-active", data.ActiveNavigation == AppLayoutNavigationApp) }

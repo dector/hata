@@ -91,7 +91,8 @@ templ appLayoutStyles() {
 			gap: 0.5rem;
 		}
 		.dashboard-side-nav > a,
-		.dashboard-settings > a {
+		.dashboard-settings > a,
+		.dashboard-sidebar-toggle {
 			display: flex;
 			align-items: center;
 			gap: 1rem;
@@ -102,6 +103,17 @@ templ appLayoutStyles() {
 			color: var(--muted);
 			text-decoration: none;
 		}
+		.dashboard-sidebar-toggle {
+			margin-top: auto;
+			margin-bottom: 1.25rem;
+			width: 100%;
+			border: 0;
+			background: transparent;
+			font: inherit;
+			text-align: left;
+			cursor: pointer;
+		}
+		.dashboard-sidebar-toggle svg,
 		.dashboard-side-nav svg,
 		.dashboard-settings svg {
 			flex: 0 0 auto;
@@ -110,6 +122,7 @@ templ appLayoutStyles() {
 		}
 		.dashboard-side-nav > a:hover,
 		.dashboard-settings > a:hover,
+		.dashboard-sidebar-toggle:hover,
 		.dashboard-tabs a:hover {
 			background: var(--surface-high);
 			color: var(--text);
@@ -121,7 +134,7 @@ templ appLayoutStyles() {
 			color: var(--accent);
 		}
 		.dashboard-settings {
-			margin-top: auto;
+			margin-top: 0;
 			padding-top: 1.25rem;
 			border-top: 1px solid var(--border);
 		}
@@ -212,6 +225,30 @@ templ appLayoutStyles() {
 		body:has(.app-shell) .dashboard-account > a[href="/me"]:hover {
 			background: var(--surface-high);
 		}
+		@media (min-width: 64.001rem) {
+			html[data-sidebar-collapsed] body:has(.app-shell) {
+				--dashboard-sidebar-width: 6rem;
+			}
+			html[data-sidebar-collapsed] .dashboard-sidebar {
+				padding-inline: 0.75rem;
+			}
+			html[data-sidebar-collapsed] .dashboard-sidebar-label {
+				display: none;
+			}
+			html[data-sidebar-collapsed] .dashboard-brand {
+				justify-content: center;
+				margin-inline: 0;
+			}
+			html[data-sidebar-collapsed] .dashboard-side-nav > a,
+			html[data-sidebar-collapsed] .dashboard-settings > a,
+			html[data-sidebar-collapsed] .dashboard-sidebar-toggle {
+				justify-content: center;
+				padding-inline: 0;
+			}
+			html[data-sidebar-collapsed] .dashboard-sidebar-toggle svg {
+				transform: rotate(180deg);
+			}
+		}
 		@media (max-width: 64rem) {
 			body:has(.app-shell) {
 				display: grid;
@@ -230,6 +267,7 @@ templ appLayoutStyles() {
 				grid-row: 1;
 				margin: 0;
 			}
+			.dashboard-sidebar-toggle,
 			.dashboard-side-nav,
 			.dashboard-tabs,
 			.dashboard-settings > a > span {
