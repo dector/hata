@@ -1,0 +1,132 @@
+package webui
+
+css devicePageGridStyle() {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: var(--space-4);
+	align-items: start;
+	min-width: 0;
+}
+
+css devicePanelStyle() {
+	display: grid;
+	gap: var(--space-4);
+	min-width: 0;
+	padding: var(--space-6);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-card);
+	background: var(--surface);
+	box-shadow: var(--elevation-card);
+}
+
+css deviceFactListStyle() {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: var(--space-3) var(--space-4);
+	margin: 0;
+}
+
+css deviceFactNameStyle() {
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+
+css deviceFactValueStyle() {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+css deviceMetadataStyle() {
+	margin: 0;
+	min-width: 0;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	padding: var(--space-4);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-medium);
+	background: var(--surface-high);
+	color: var(--text);
+	font-size: var(--font-size-small);
+	line-height: var(--line-height-body);
+	tab-size: 2;
+}
+
+templ deviceDetailsPanelStyles() {
+	<style>
+		.device-details-panel :is(h2, h3) {
+			font-weight: var(--font-weight-medium);
+			line-height: var(--line-height-title);
+		}
+		.device-details-panel .device-status-badge {
+			max-width: 100%;
+			font-size: var(--font-size-caption);
+			font-weight: var(--font-weight-medium);
+			letter-spacing: var(--tracking-badge);
+		}
+		.device-details-panel .device-status-on {
+			color: var(--status-on-text);
+			border-color: var(--status-on-border);
+			background: var(--status-on-bg);
+		}
+		.device-details-panel .device-status-off {
+			color: var(--muted);
+			background: var(--status-off-bg);
+		}
+		.device-details-panel .device-status-offline {
+			color: var(--danger);
+			border-color: var(--status-offline-border);
+			background: var(--status-offline-bg);
+		}
+		.device-details-panel .device-status-unknown {
+			color: var(--muted);
+		}
+	</style>
+}
+
+templ DeviceDetailsPanel(device AppDeviceData, house AppHouseData) {
+	@deviceDetailsPanelStyles()
+	<div class={ "device-details-panel", devicePageGridStyle() }>
+		<section class={ devicePanelStyle() }>
+			<h2 class={ flushBlockStyle() }>Identity</h2>
+			<dl class={ deviceFactListStyle() }>
+				<dt class={ deviceFactNameStyle() }>Name</dt>
+				<dd class={ deviceFactValueStyle() }>{ device.Name }</dd>
+				<dt class={ deviceFactNameStyle() }>Device ID</dt>
+				<dd class={ deviceFactValueStyle() }>{ device.ID }</dd>
+				<dt class={ deviceFactNameStyle() }>House</dt>
+				<dd class={ deviceFactValueStyle() }>{ house.DisplayName }</dd>
+				<dt class={ deviceFactNameStyle() }>Role</dt>
+				<dd class={ deviceFactValueStyle() }>{ house.Role }</dd>
+			</dl>
+		</section>
+		<section class={ devicePanelStyle() }>
+			<h2 class={ flushBlockStyle() }>Current state</h2>
+			<dl class={ deviceFactListStyle() }>
+				<dt class={ deviceFactNameStyle() }>State</dt>
+				<dd class={ deviceFactValueStyle() }><span class={ "device-status-badge", deviceStateStyle(), deviceStatusClass(device) }>{ deviceStatusLabel(device) }</span></dd>
+				<dt class={ deviceFactNameStyle() }>Availability</dt>
+				<dd class={ deviceFactValueStyle() }>{ device.Availability }</dd>
+				<dt class={ deviceFactNameStyle() }>Light</dt>
+				<dd class={ deviceFactValueStyle() }>{ lightSupportLabel(device) }</dd>
+				if device.IsLight {
+					<dt class={ deviceFactNameStyle() }>Brightness</dt>
+					<dd class={ deviceFactValueStyle() }>{ nullableIntValue(device.LightBrightness) }%</dd>
+					<dt class={ deviceFactNameStyle() }>Color preset</dt>
+					<dd class={ deviceFactValueStyle() }>{ nullableStringValue(device.LightColorPreset) }</dd>
+				}
+			</dl>
+		</section>
+		<section class={ devicePanelStyle() }>
+			<h2 class={ flushBlockStyle() }>Integration</h2>
+			<dl class={ deviceFactListStyle() }>
+				<dt class={ deviceFactNameStyle() }>Integration</dt>
+				<dd class={ deviceFactValueStyle() }>{ device.IntegrationID }</dd>
+				<dt class={ deviceFactNameStyle() }>IP</dt>
+				<dd class={ deviceFactValueStyle() }>{ nullableStringValue(&device.IntegrationIP) }</dd>
+			</dl>
+			<h3 class={ flushBlockStyle() }>Metadata</h3>
+			<pre class={ deviceMetadataStyle() }>{ formattedIntegrationData(device.IntegrationData) }</pre>
+		</section>
+	</div>
+}

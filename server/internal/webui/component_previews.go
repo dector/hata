@@ -49,6 +49,14 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("no-matches", "No matching results", "On selected with only off and offline devices; switch to All to recover.")
 		add("empty", "Empty device list", "Zero counts and the house empty message.")
 		add("narrow", "Narrow", "Wrapping filters and a local device list in a compact container.")
+	case "device-details-panel":
+		add("online", "Online light", "Identity, current light state, and formatted integration metadata.")
+		add("off", "Light off", "Online light switched off.")
+		add("offline", "Offline", "Unavailable light retains its last known readings.")
+		add("missing", "Missing optional values", "Unknown state, IP, brightness, and color preset; no stored metadata.")
+		add("non-light", "Non-light device", "Unsupported light omits brightness and color facts; raw integration metadata is preserved.")
+		add("long-text", "Long text", "Long identity, integration, and metadata values wrap without truncation.")
+		add("narrow", "Narrow", "Long values in a compact container.")
 	case "discovery-results":
 		add("scanning", "Scanning", "Live scan status with a device found so far.")
 		add("found", "Found devices", "Add, rename, reset, update an IP, and already-added states; actions stay local.")
@@ -177,6 +185,30 @@ func galleryDemoDevice(exampleID string) AppDeviceData {
 		device.Name = "Living room reading light beside the very long bookcase and the upstairs landing"
 	}
 	return device
+}
+
+func galleryDemoDeviceDetails(exampleID string) (AppDeviceData, AppHouseData) {
+	device := galleryDemoManagementDevice(exampleID)
+	house := AppHouseData{ID: "demo", DisplayName: "Family home", Role: "owner"}
+	device.IntegrationData = `{"mac":"00:00:5e:00:53:01","model":"Demo light","firmware":"1.2.3"}`
+	switch exampleID {
+	case "missing":
+		device.State = "unknown"
+		device.IntegrationIP = ""
+		device.IntegrationData = ""
+		device.LightBrightness = nil
+		device.LightColorPreset = nil
+	case "non-light":
+		device.IntegrationData = "Unstructured integration information"
+	case "long-text", "narrow":
+		device.Name = "Family room reading light beside the upstairs garden workshop window <WiZ>"
+		device.ID = "device-with-a-very-long-unbroken-identifier-for-the-upstairs-garden-workshop"
+		device.IntegrationID = "local-network-integration-with-a-very-long-unbroken-identifier"
+		device.IntegrationIP = "2001:db8:1234:5678:90ab:cdef:1234:5678"
+		device.IntegrationData = `{"model":"Light-with-a-very-long-unbroken-model-identifier-for-the-garden-workshop","description":"Family room reading light beside the upstairs garden workshop window <WiZ>"}`
+		house.DisplayName = "Family home and upstairs garden workshop overlooking the neighborhood"
+	}
+	return device, house
 }
 
 func galleryDemoManagementDevice(exampleID string) AppDeviceData {

@@ -5,58 +5,6 @@ css devicePageScreenStyle() {
 	gap: var(--space-6);
 }
 
-css devicePageGridStyle() {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-	gap: var(--space-4);
-	align-items: start;
-	min-width: 0;
-}
-
-css devicePanelStyle() {
-	display: grid;
-	gap: var(--space-4);
-	min-width: 0;
-	padding: var(--space-6);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-card);
-	background: var(--surface);
-	box-shadow: var(--elevation-card);
-}
-
-css deviceFactListStyle() {
-	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-	gap: var(--space-3) var(--space-4);
-	margin: 0;
-}
-
-css deviceFactNameStyle() {
-	color: var(--muted);
-	overflow-wrap: anywhere;
-}
-
-css deviceFactValueStyle() {
-	margin: 0;
-	min-width: 0;
-	overflow-wrap: anywhere;
-}
-
-css deviceMetadataStyle() {
-	margin: 0;
-	min-width: 0;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
-	padding: var(--space-4);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-medium);
-	background: var(--surface-high);
-	color: var(--text);
-	font-size: var(--font-size-small);
-	line-height: var(--line-height-body);
-	tab-size: 2;
-}
-
 css deviceActionsRowStyle() {
 	display: flex;
 	flex-wrap: wrap;
@@ -69,10 +17,6 @@ templ devicePageStyles() {
 		.device-details-screen .screen-header {
 			margin-bottom: 0;
 		}
-		.device-details-screen :is(h2, h3) {
-			font-weight: var(--font-weight-medium);
-			line-height: var(--line-height-title);
-		}
 		.device-details-screen [role="status"] {
 			margin: 0;
 			padding: var(--space-4);
@@ -83,29 +27,6 @@ templ devicePageStyles() {
 		}
 		.device-details-screen [role="alert"] {
 			margin: 0;
-		}
-		.device-details-screen .device-status-badge {
-			max-width: 100%;
-			font-size: var(--font-size-caption);
-			font-weight: var(--font-weight-medium);
-			letter-spacing: var(--tracking-badge);
-		}
-		.device-details-screen .device-status-on {
-			color: var(--status-on-text);
-			border-color: var(--status-on-border);
-			background: var(--status-on-bg);
-		}
-		.device-details-screen .device-status-off {
-			color: var(--muted);
-			background: var(--status-off-bg);
-		}
-		.device-details-screen .device-status-offline {
-			color: var(--danger);
-			border-color: var(--status-offline-border);
-			background: var(--status-offline-bg);
-		}
-		.device-details-screen .device-status-unknown {
-			color: var(--muted);
 		}
 	</style>
 }
@@ -138,49 +59,7 @@ templ DevicePage(data DevicePageData) {
 				<a href="/app">Back to app</a>
 				<a href={ templ.SafeURL(houseManagePath(data.House.ID)) }>Manage house</a>
 			</div>
-			<div class={ devicePageGridStyle() }>
-				<section class={ devicePanelStyle() }>
-					<h2 class={ flushBlockStyle() }>Identity</h2>
-					<dl class={ deviceFactListStyle() }>
-						<dt class={ deviceFactNameStyle() }>Name</dt>
-						<dd class={ deviceFactValueStyle() }>{ data.Device.Name }</dd>
-						<dt class={ deviceFactNameStyle() }>Device ID</dt>
-						<dd class={ deviceFactValueStyle() }>{ data.Device.ID }</dd>
-						<dt class={ deviceFactNameStyle() }>House</dt>
-						<dd class={ deviceFactValueStyle() }>{ data.House.DisplayName }</dd>
-						<dt class={ deviceFactNameStyle() }>Role</dt>
-						<dd class={ deviceFactValueStyle() }>{ data.House.Role }</dd>
-					</dl>
-				</section>
-				<section class={ devicePanelStyle() }>
-					<h2 class={ flushBlockStyle() }>Current state</h2>
-					<dl class={ deviceFactListStyle() }>
-						<dt class={ deviceFactNameStyle() }>State</dt>
-						<dd class={ deviceFactValueStyle() }><span class={ "device-status-badge", deviceStateStyle(), deviceStatusClass(data.Device) }>{ deviceStatusLabel(data.Device) }</span></dd>
-						<dt class={ deviceFactNameStyle() }>Availability</dt>
-						<dd class={ deviceFactValueStyle() }>{ data.Device.Availability }</dd>
-						<dt class={ deviceFactNameStyle() }>Light</dt>
-						<dd class={ deviceFactValueStyle() }>{ lightSupportLabel(data.Device) }</dd>
-						if data.Device.IsLight {
-							<dt class={ deviceFactNameStyle() }>Brightness</dt>
-							<dd class={ deviceFactValueStyle() }>{ nullableIntValue(data.Device.LightBrightness) }%</dd>
-							<dt class={ deviceFactNameStyle() }>Color preset</dt>
-							<dd class={ deviceFactValueStyle() }>{ nullableStringValue(data.Device.LightColorPreset) }</dd>
-						}
-					</dl>
-				</section>
-				<section class={ devicePanelStyle() }>
-					<h2 class={ flushBlockStyle() }>Integration</h2>
-					<dl class={ deviceFactListStyle() }>
-						<dt class={ deviceFactNameStyle() }>Integration</dt>
-						<dd class={ deviceFactValueStyle() }>{ data.Device.IntegrationID }</dd>
-						<dt class={ deviceFactNameStyle() }>IP</dt>
-						<dd class={ deviceFactValueStyle() }>{ nullableStringValue(&data.Device.IntegrationIP) }</dd>
-					</dl>
-					<h3 class={ flushBlockStyle() }>Metadata</h3>
-					<pre class={ deviceMetadataStyle() }>{ formattedIntegrationData(data.Device.IntegrationData) }</pre>
-				</section>
-			</div>
+			@DeviceDetailsPanel(data.Device, data.House)
 		</div>
 	}
 }

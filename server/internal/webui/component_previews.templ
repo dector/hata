@@ -6,7 +6,9 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 		<style>
 			.gallery-preview { padding: 1rem; min-height: 100dvh; }
 			.gallery-preview__content { width: min(100%, 34rem); min-width: 0; }
+			.gallery-preview[data-demo-component="device-details-panel"] > .gallery-preview__content { width: min(100%, 72rem); }
 			.gallery-preview__content--narrow { width: min(100%, 16rem); }
+			.gallery-preview[data-demo-component="device-details-panel"] > .gallery-preview__content--narrow { width: min(100%, 16rem); }
 			.gallery-preview--shell { padding: 0; }
 			.gallery-preview--shell > .gallery-preview__content { width: 100%; }
 			.gallery-preview--shell > .gallery-preview__status { padding: 1rem; }
@@ -63,6 +65,11 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 								<p class={ appFlushBlockStyle(), deviceEmptyStyle() } data-device-status-empty role="status" hidden>No devices match this filter.</p>
 							}
 						</section>
+					case "device-details-panel":
+						{{ device, house := galleryDemoDeviceDetails(example.ID) }}
+						<div class="material-workspace">
+							@DeviceDetailsPanel(device, house)
+						</div>
 					case "shopping-item-row":
 						@shoppingItemRowPreview(example.ID)
 					case "discovery-results":
