@@ -1,0 +1,451 @@
+package webui
+
+css discoveryResultsStyle() {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0;
+	padding-left: 0;
+	list-style: none;
+}
+
+// DiscoveryResults renders the discovery view. Its local controller accepts SSE
+// payloads, but never opens connections or submits forms itself.
+templ DiscoveryResults() {
+	<div class="discovery-results" data-discovery-results>
+		<style>
+			.discovery-results #device-discovery-results li {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: var(--space-3);
+				min-width: 0;
+				padding: var(--space-4);
+				border: 1px solid var(--border);
+				border-radius: var(--radius-medium);
+				background: var(--surface);
+			}
+			.discovery-results .discovery-result-form {
+				display: grid;
+				gap: var(--space-3);
+				min-width: 0;
+				margin-left: auto;
+			}
+			.discovery-results #device-discovery-status[data-state="scanning"] {
+				border-color: var(--accent);
+				color: var(--accent);
+				background: var(--primary-container);
+			}
+			.discovery-results #device-discovery-status[data-state="done"] {
+				border-color: var(--status-on-border);
+				color: var(--status-on-text);
+				background: var(--status-on-bg);
+			}
+			.discovery-results #device-discovery-status:not(:empty) {
+				padding: var(--space-4);
+				border: 1px solid var(--border);
+				border-radius: var(--radius-medium);
+				background: var(--surface);
+			}
+			.discovery-results #device-discovery-status[data-state="error"] {
+				color: var(--danger);
+				border-color: var(--status-offline-border);
+				background: var(--status-offline-bg);
+			}
+			.manage-scan-banner {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				align-items: center;
+				gap: var(--space-5, 1.25rem);
+				padding: var(--space-6);
+				border-radius: var(--radius-card);
+				background: var(--surface);
+				border: 1px solid var(--border);
+			}
+			.manage-scan-status {
+				display: flex;
+				align-items: center;
+				gap: var(--space-4);
+				min-width: 0;
+				flex: 1 1 22rem;
+			}
+			.manage-scan-symbol {
+				display: grid;
+				place-items: center;
+				flex: 0 0 3.5rem;
+				height: 3.5rem;
+				border-radius: 50%;
+				color: var(--accent);
+				background: var(--primary-container);
+			}
+			.manage-scan-symbol svg {
+				width: 1.75rem;
+				height: 1.75rem;
+			}
+			.manage-scan-banner:has([data-state="scanning"]) .manage-scan-symbol {
+				animation: discovery-pulse 1.6s ease-in-out infinite;
+			}
+			@keyframes discovery-pulse {
+				50% {
+					box-shadow: 0 0 0 0.65rem var(--primary-container);
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.manage-scan-banner:has([data-state="scanning"]) .manage-scan-symbol {
+					animation: none;
+				}
+			}
+			.manage-scan-status h2 {
+				margin: var(--space-2) 0;
+				font-size: 1.2rem;
+			}
+			.manage-scan-status p {
+				margin: 0;
+				color: var(--muted);
+			}
+			.manage-scan-status .manage-breadcrumb {
+				color: var(--accent);
+			}
+			.manage-scan-protocols span {
+				padding: 0.5rem 0.85rem;
+				border-radius: 999px;
+				background: var(--surface-high);
+				font-size: var(--font-size-small);
+			}
+			.manage-scan-protocols [aria-disabled="true"] {
+				opacity: 0.45;
+			}
+			.discovery-results #device-discovery-results {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+				gap: var(--space-4);
+			}
+			.discovery-results #device-discovery-results li {
+				display: flex;
+				flex-direction: column;
+				align-items: stretch;
+				padding: var(--space-6);
+				border-radius: var(--radius-card);
+				gap: var(--space-4);
+			}
+			.discovery-card-heading {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: var(--space-3);
+			}
+			.discovery-card-signal {
+				color: var(--muted);
+				font-size: var(--font-size-caption);
+			}
+			.discovery-card-name {
+				margin: 0;
+				font-size: 1.15rem;
+				overflow-wrap: anywhere;
+			}
+			.discovery-name-editor {
+				display: flex;
+				align-items: center;
+				gap: var(--space-2);
+				min-width: 0;
+			}
+			.discovery-name-editor .discovery-card-name {
+				flex: 0 1 auto;
+				min-width: 0;
+			}
+			.discovery-name-editor input {
+				flex: 1;
+				min-width: 0;
+			}
+			.discovery-name-editor input {
+				width: 100%;
+				padding: 0.5rem 0.65rem;
+				border: 1px solid var(--border);
+				border-radius: var(--radius-medium);
+				background: var(--surface-high);
+				color: inherit;
+				font: inherit;
+			}
+			.discovery-name-editor input:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
+			}
+			.discovery-results .discovery-name-editor button {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				flex: 0 0 1.5rem;
+				width: 1.5rem;
+				min-width: 1.5rem;
+				height: 1.5rem;
+				min-height: 1.5rem;
+				padding: 0;
+				border: none;
+				border-radius: 50%;
+				background: transparent;
+				color: var(--muted);
+				font-size: 1rem;
+				line-height: 1;
+			}
+			.discovery-results .discovery-name-editor button:hover:not(:disabled) {
+				background: var(--surface-high);
+				color: var(--text);
+			}
+			.discovery-name-editor [hidden] {
+				display: none;
+			}
+			.discovery-results .house-device-address { font-family: ui-monospace, monospace; }
+			.discovery-card-meta {
+				display: grid;
+				gap: var(--space-2);
+				color: var(--muted);
+				font-size: var(--font-size-small);
+			}
+			.discovery-results #device-discovery-results .discovery-result-form {
+				display: block;
+				margin: auto 0 0;
+			}
+			.discovery-result-form button {
+				width: 100%;
+				border-radius: 999px;
+			}
+			.discovery-results {
+				display: grid;
+				gap: var(--space-6);
+				min-width: 0;
+				overflow-wrap: anywhere;
+			}
+			.discovery-results [hidden] {
+				display: none;
+			}
+			.discovery-results .manage-card-icon {
+				display: grid;
+				place-items: center;
+				flex: 0 0 2.75rem;
+				height: 2.75rem;
+				border-radius: var(--radius-medium);
+				background: var(--surface-high);
+				color: var(--muted);
+			}
+			.discovery-results .manage-scan-protocols {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: var(--space-3);
+			}
+			.discovery-results .manage-breadcrumb {
+				font-size: var(--font-size-caption);
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+			}
+		</style>
+		<section class="manage-scan-banner" aria-label="Discovery status">
+			<div class="manage-scan-status">
+				<span class="manage-scan-symbol" aria-hidden="true">@dashboardBuildingIcon()</span>
+				<div>
+					<span class="manage-breadcrumb">Device Discovery</span>
+					<h2 id="device-discovery-status" role="status" aria-live="polite">Ready to scan</h2>
+					<p>Keep your device powered on and connected to a network reachable by the server.</p>
+				</div>
+			</div>
+			<div class="manage-scan-protocols" aria-label="Discovery protocols">
+				<span>WiZ / Local network</span>
+				<span aria-disabled="true" title="Not supported">Matter / Thread: --</span>
+				<span aria-disabled="true" title="Not supported">Zigbee: --</span>
+			</div>
+		</section>
+		<section class={ houseManageSectionStyle() } aria-label="Discovered devices">
+			<div class={ houseManageSectionHeaderStyle() }>
+				<h2 class={ appFlushBlockStyle() }>Discovered Devices</h2>
+				<span id="device-discovery-count" class={ discoveryStatusStyle() }>0 found</span>
+			</div>
+			<p id="device-discovery-empty" class={ appFlushBlockStyle(), discoveryStatusStyle() }>Devices will appear here as they are found.</p>
+			<ul id="device-discovery-results" class={ discoveryResultsStyle() }></ul>
+		</section>
+		<script>
+			(() => {
+				const root = document.currentScript.closest("[data-discovery-results]");
+				const status = root.querySelector("#device-discovery-status");
+				const results = root.querySelector("#device-discovery-results");
+				const count = root.querySelector("#device-discovery-count");
+				const empty = root.querySelector("#device-discovery-empty");
+				function deviceDiscoveryForm(action, buttonLabel, fields) {
+					const form = document.createElement("form");
+					form.method = "post";
+					form.action = action;
+					form.className = "discovery-result-form";
+
+					for (const [name, value] of Object.entries(fields)) {
+						const input = document.createElement("input");
+						input.type = "hidden";
+						input.name = name;
+						input.value = value;
+						form.append(input);
+					}
+
+					const button = document.createElement("button");
+					button.type = "submit";
+					button.textContent = buttonLabel;
+					form.append(button);
+					return form;
+				}
+
+				function deviceNameEditor(heading, form, device) {
+					const original = device.name || "";
+					const fallback = "WiZ " + device.ip;
+					const row = document.createElement("div");
+					row.className = "discovery-name-editor";
+					heading.replaceWith(row);
+					const input = document.createElement("input");
+					input.type = "text";
+					input.value = original;
+					input.placeholder = fallback;
+					input.setAttribute("aria-label", "Device name");
+					input.hidden = true;
+					const edit = document.createElement("button");
+					edit.type = "button";
+					const reset = document.createElement("button");
+					reset.type = "button";
+					reset.textContent = "↺";
+					reset.title = "Reset device name";
+					reset.setAttribute("aria-label", reset.title);
+					reset.hidden = true;
+					function sync() {
+						form.elements.namedItem("name").value = input.value;
+						const name = input.value.trim() || fallback;
+						heading.textContent = name;
+						form.querySelector('button[type="submit"]').textContent =
+							"Add as " + name;
+						reset.hidden = input.value === original;
+					}
+					function setEditing(editing) {
+						input.hidden = !editing;
+						heading.hidden = editing;
+						edit.textContent = editing ? "✓" : "✎";
+						edit.title = editing
+							? "Finish editing device name"
+							: "Edit device name";
+						edit.setAttribute("aria-label", edit.title);
+						edit.setAttribute("aria-expanded", String(editing));
+						if (editing) {
+							input.focus();
+							input.select();
+						}
+					}
+					input.addEventListener("input", sync);
+					input.addEventListener("keydown", (event) => {
+						if (event.key === "Enter") {
+							event.preventDefault();
+							setEditing(false);
+							edit.focus();
+						}
+					});
+					edit.addEventListener("click", () => setEditing(input.hidden));
+					reset.addEventListener("click", () => {
+						input.value = original;
+						sync();
+						if (!input.hidden) input.focus();
+						else edit.focus();
+					});
+					row.append(heading, input, edit, reset);
+					sync();
+					setEditing(false);
+				}
+
+				root.discoveryResults = {
+					start() {
+						results.replaceChildren();
+						count.textContent = "0 found";
+						empty.hidden = false;
+						empty.textContent = "Devices will appear here as they are found.";
+						status.dataset.state = "scanning";
+						status.textContent = "Starting discovery…";
+						results.setAttribute("aria-busy", "true");
+					},
+					progress(message) {
+						status.textContent = message;
+					},
+					add(device) {
+						const item = document.createElement("li");
+						const heading = document.createElement("div");
+						heading.className = "discovery-card-heading";
+						const icon = document.createElement("span");
+						icon.className = "manage-card-icon";
+						icon.setAttribute("aria-hidden", "true");
+						icon.textContent = "WiZ";
+						const signal = document.createElement("span");
+						signal.className = "discovery-card-signal";
+						signal.textContent = "Signal: --";
+						heading.append(icon, signal);
+						const name = document.createElement("h3");
+						name.className = "discovery-card-name";
+						name.textContent = device.name || "Unnamed device";
+						const meta = document.createElement("div");
+						meta.className = "discovery-card-meta";
+						const integration = document.createElement("span");
+						integration.textContent = device.integration || "--";
+						const address = document.createElement("span");
+						address.className = "house-device-address";
+						address.textContent = "IP " + (device.ip || "--");
+						meta.append(integration, address);
+						item.append(heading, name, meta);
+
+						if (device.ipChanged && device.updateUrl) {
+							const existing = document.createElement("span");
+							existing.textContent = `Matches ${device.existingDeviceName || device.existingDeviceId}; IP changed ${device.existingIp} → ${device.ip}`;
+							item.append(existing);
+							item.append(
+								deviceDiscoveryForm(device.updateUrl, "Update", {
+									integration: device.integration,
+									ip: device.ip,
+									mac: device.mac || "",
+									state: device.state || "",
+								}),
+							);
+						} else if (device.inHouse) {
+							const existing = document.createElement("span");
+							existing.textContent = "Already in this house";
+							item.append(existing);
+							const added = document.createElement("button");
+							added.type = "button";
+							added.disabled = true;
+							added.textContent = "Added";
+							item.append(added);
+						} else if (device.addUrl) {
+							const form = deviceDiscoveryForm(device.addUrl, "Add", {
+								integration: device.integration,
+								name: device.name || "",
+								ip: device.ip,
+								mac: device.mac || "",
+								state: device.state || "",
+							});
+							item.append(form);
+							deviceNameEditor(name, form, device);
+						}
+
+						results.append(item);
+						empty.hidden = true;
+						count.textContent = results.children.length + " found";
+					},
+					done(message) {
+						status.dataset.state = "done";
+						status.textContent =
+							results.children.length === 0
+								? "Scan complete. No devices found. Check your discovery networks and try again."
+								: message || "Scan complete. Choose a device below to add it.";
+						results.setAttribute("aria-busy", "false");
+						if (results.children.length === 0)
+							empty.textContent =
+								"No devices found. Check the tips and discovery networks below.";
+					},
+					error() {
+						status.dataset.state = "error";
+						status.textContent =
+							"Scan interrupted. Check your connection and try again.";
+						results.setAttribute("aria-busy", "false");
+					},
+				};
+			})();
+		</script>
+	</div>
+}

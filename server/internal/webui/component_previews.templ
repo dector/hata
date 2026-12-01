@@ -63,6 +63,38 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 								<p class={ appFlushBlockStyle(), deviceEmptyStyle() } data-device-status-empty role="status" hidden>No devices match this filter.</p>
 							}
 						</section>
+					case "discovery-results":
+						<div class="material-workspace material-controls">
+							@DiscoveryResults()
+						</div>
+						<script>
+							(() => {
+								const root = document.currentScript.closest('.gallery-preview');
+								const view = root.querySelector('[data-discovery-results]').discoveryResults;
+								const example = root.dataset.demoExample;
+								const long = ['long-text', 'narrow'].includes(example);
+								const device = {
+									name: long ? 'Family room reading light beside the upstairs garden workshop window <WiZ>' : 'Reading light',
+									integration: long ? 'WiZ-local-network-with-a-very-long-unbroken-integration-label' : 'wiz',
+									ip: '192.0.2.42', mac: '00:00:5e:00:53:01', state: '{}',
+									addUrl: '#demo-add-device'
+								};
+								view.start();
+								if (example === 'empty') { view.done(); return; }
+								if (example === 'member') delete device.addUrl;
+								view.add(device);
+								if (example === 'scanning') {
+									view.progress('Scanning your networks. Devices will appear below as they are found.');
+									return;
+								}
+								if (example === 'error') { view.error(); return; }
+								if (example !== 'member') {
+									view.add({...device, name: 'Kitchen light', ip: '192.0.2.43', inHouse: true});
+									view.add({...device, name: long ? 'Garden-and-workshop-light-with-a-very-long-unbroken-device-name' : 'Hallway light', ip: '192.0.2.44', ipChanged: true, existingDeviceName: long ? device.name : 'Hallway light', existingIp: '192.0.2.10', updateUrl: '#demo-update-device'});
+								}
+								view.done();
+							})();
+						</script>
 					case "discovery-networks":
 						<div class="material-workspace material-controls">
 							@DiscoveryNetworks(galleryDemoDiscoveryNetworks(example.ID))
@@ -131,6 +163,14 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						dialog.prepend(close);
 					});
 					const submitDemo = form => {
+						if (form.matches('.discovery-result-form')) {
+							const button = form.querySelector('button[type="submit"]');
+							button.textContent = form.elements.namedItem('name') ? 'Added locally' : 'Updated locally';
+							form.querySelectorAll('button, input').forEach(control => control.disabled = true);
+							form.closest('li').querySelectorAll('.discovery-name-editor button, .discovery-name-editor input').forEach(control => control.disabled = true);
+							report('Demo discovery action handled locally. No request was sent.');
+							return;
+						}
 						if (form.matches('[data-network-add], [data-network-remove]')) {
 							const panel = form.closest('[data-discovery-networks]');
 							const list = panel.querySelector('[data-custom-networks]');

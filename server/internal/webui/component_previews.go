@@ -49,6 +49,14 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("no-matches", "No matching results", "On selected with only off and offline devices; switch to All to recover.")
 		add("empty", "Empty device list", "Zero counts and the house empty message.")
 		add("narrow", "Narrow", "Wrapping filters and a local device list in a compact container.")
+	case "discovery-results":
+		add("scanning", "Scanning", "Live scan status with a device found so far.")
+		add("found", "Found devices", "Add, rename, reset, update an IP, and already-added states; actions stay local.")
+		add("empty", "Completed · empty", "A completed scan with no devices found.")
+		add("error", "Interrupted scan", "An interrupted scan retains devices found so far.")
+		add("member", "Read-only results", "Discovery payload without add or update URLs offers no management forms.")
+		add("long-text", "Long labels", "Long device names, integration labels, and changed-IP messages wrap.")
+		add("narrow", "Narrow", "Long discovery labels and the name editor in a compact container.")
 	case "discovery-networks":
 		add("built-in", "Built-in networks", "Configured built-in ranges with no custom networks; expand the panel to inspect them.")
 		add("server-local", "Server-local fallback", "No built-in ranges configured; discovery uses server local networks, even with custom ranges present.")
