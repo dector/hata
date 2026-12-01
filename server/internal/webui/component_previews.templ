@@ -25,7 +25,7 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 			.gallery-preview dialog h3 { padding-right: 2rem; }
 			.gallery-preview__close { position: absolute; top: .5rem; right: .5rem; }
 		</style>
-		<main class={ "app-screen gallery-preview", templ.KV("gallery-preview--shell", componentID == "sidebar" || componentID == "topbar") } data-demo-component={ componentID }>
+		<main class={ "app-screen gallery-preview", templ.KV("gallery-preview--shell", componentID == "sidebar" || componentID == "topbar") } data-demo-component={ componentID } data-demo-example={ example.ID }>
 			<div class={ "gallery-preview__content", templ.KV("gallery-preview__content--narrow", example.ID == "narrow" || example.ID == "mobile") }>
 				switch componentID {
 					case "sidebar":
@@ -43,6 +43,11 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 							@AppDeviceCard(galleryDemoDevice(example.ID))
 						</ul>
 						@AppLightDialog(galleryDemoDevice(example.ID))
+					case "management-device-card":
+						@managementDeviceCardStyles()
+						<ul class="device-list">
+							@ManagementDeviceCard(galleryDemoManagementDevice(example.ID), example.ID != "member")
+						</ul>
 					case "weather-card":
 						<ul class="device-list">
 							@AppWeatherCard(galleryDemoWeather(example.ID))
@@ -74,7 +79,7 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 			<script>
 				(() => {
 					const root = document.currentScript.closest('.gallery-preview');
-					const status = root.querySelector('[role="status"]');
+					const status = root.querySelector(':scope > .gallery-preview__status');
 					const report = message => { status.textContent = message; };
 					const openDialog = dialog => {
 						if (dialog && !dialog.open) dialog.showModal();
@@ -88,6 +93,22 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						dialog.prepend(close);
 					});
 					const submitDemo = form => {
+						if (form.matches('[data-manage-control]')) {
+							const card = form.closest('[data-manage-device]');
+							const power = form.querySelector('[role="switch"]');
+							if (power && !power.disabled) {
+								card.dataset.state = card.dataset.state === 'on' ? 'off' : 'on';
+								power.setAttribute('aria-checked', String(card.dataset.state === 'on'));
+								card.querySelector('.house-device-status').textContent = card.dataset.availability + ' · ' + card.dataset.state;
+							}
+							report('Demo device updated locally. No request was sent.');
+							return;
+						}
+						if (form.matches('.device-rename-form, .device-delete-form')) {
+							form.closest('details').open = false;
+							report(form.matches('.device-rename-form') ? 'Demo Rename selected. No device was changed.' : 'Demo Remove selected. No device was removed.');
+							return;
+						}
 						if (form.matches('.house-selector-form')) {
 							const selector = form.closest('.house-selector');
 							report('Demo house selected. Navigation is disabled.');
@@ -126,12 +147,34 @@ templ galleryComponentPreview(componentID string, example ComponentGalleryExampl
 						submitDemo(event.target);
 					}, true);
 					root.addEventListener('input', event => {
+						if (event.target.matches('.manage-light-control input[type="range"]')) {
+							event.target.form.querySelector('output').textContent = event.target.value + '%';
+							report('Demo brightness updated locally.');
+							return;
+						}
 						if (!event.target.matches('[data-brightness-slider]')) return;
 						event.target.form.querySelectorAll('[data-brightness-label]').forEach(label => {
 							label.textContent = event.target.value + '%';
 						});
 					});
 					root.addEventListener('change', () => report('Demo selection updated locally.'));
+					const actionMenus = root.querySelectorAll('.house-device-actions');
+					document.addEventListener('click', event => {
+						actionMenus.forEach(menu => {
+							if (!menu.contains(event.target)) menu.open = false;
+						});
+					});
+					document.addEventListener('keydown', event => {
+						if (event.key !== 'Escape') return;
+						actionMenus.forEach(menu => {
+							if (!menu.open) return;
+							menu.open = false;
+							menu.querySelector('summary').focus();
+						});
+					});
+					if (root.dataset.demoComponent === 'management-device-card' && ['actions', 'member'].includes(root.dataset.demoExample)) {
+						root.querySelector('.house-device-actions').open = true;
+					}
 					if (root.dataset.demoComponent === 'light-dialog') openDialog(root.querySelector('dialog'));
 				})();
 			</script>

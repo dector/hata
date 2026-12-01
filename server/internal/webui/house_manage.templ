@@ -170,56 +170,6 @@ templ houseManagePageStyles() {
 			min-width: 0;
 		}
 		.house-settings-columns > * { min-width: 0; }
-		.house-device-actions { position: relative; }
-		.house-device-actions > summary {
-			display: inline-flex;
-			align-items: center;
-			justify-content: center;
-			width: 2.75rem;
-			height: 2.75rem;
-			border-radius: var(--radius-medium);
-			cursor: pointer;
-			list-style: none;
-			font-size: 1.5rem;
-			color: var(--muted);
-		}
-		.house-device-actions > summary::-webkit-details-marker { display: none; }
-		.house-device-actions > summary:hover { background: var(--surface-high); }
-		.house-device-actions > summary:focus-visible {
-			outline: 2px solid var(--accent);
-			outline-offset: 2px;
-		}
-		.house-device-menu {
-			position: absolute;
-			right: 0;
-			top: calc(100% + var(--space-1));
-			z-index: 10;
-			display: grid;
-			min-width: 10rem;
-			padding: var(--space-2);
-			border: 1px solid var(--border);
-			border-radius: var(--radius-medium);
-			background: var(--surface);
-			box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
-		}
-		.house-device-menu form { display: block; margin: 0; }
-		.house-settings-screen .house-device-menu :is(a, button) {
-			display: flex;
-			align-items: center;
-			gap: var(--space-2);
-			width: 100%;
-			padding: var(--space-3);
-			border: 0;
-			border-radius: var(--radius-small);
-			background: transparent;
-			color: var(--text);
-			font: inherit;
-			text-align: left;
-			text-decoration: none;
-			cursor: pointer;
-		}
-		.house-settings-screen .house-device-menu :is(a, button):hover { background: var(--surface-high); }
-		.house-settings-screen .house-device-menu .material-danger { border: 0; }
 		.house-settings-networks > summary {
 			cursor: pointer;
 			font-weight: var(--font-weight-semibold);
@@ -342,27 +292,6 @@ templ houseManagePageStyles() {
 			margin-left: auto;
 		}
 		.house-settings-screen #device-scan-button { justify-self: start; }
-		.house-device-status {
-			display: inline-flex;
-			align-items: center;
-			gap: var(--space-2);
-			color: var(--muted);
-			font-size: var(--font-size-caption);
-			font-weight: var(--font-weight-medium);
-		}
-		.house-device-status::before {
-			content: '';
-			width: 0.4rem;
-			height: 0.4rem;
-			border-radius: 50%;
-			background: currentColor;
-		}
-		.house-device-status[data-availability="online"] {
-			color: var(--status-on-text);
-		}
-		.house-device-status[data-availability="offline"] {
-			color: var(--danger);
-		}
 		.house-device-address { font-family: ui-monospace, monospace; }
 		.house-settings-screen #device-discovery-status[data-state="scanning"] {
 			border-color: var(--accent);
@@ -436,7 +365,7 @@ templ HouseManagePage(data HouseManagePageData) {
 				} else {
 					<ul class="manage-device-grid">
 						for _, device := range data.House.Devices {
-							@houseManageDashboardCard(device, data.CanManageHouse)
+							@ManagementDeviceCard(device, data.CanManageHouse)
 						}
 					</ul>
 					<p id="manage-filter-empty" class={ appFlushBlockStyle(), deviceEmptyStyle() } role="status" hidden>No devices match this filter.</p>

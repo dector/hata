@@ -33,6 +33,15 @@ func GalleryComponentExamples(componentID string) []ComponentGalleryExample {
 		add("unknown", "Unknown state", "Online light without a known state.")
 		add("error", "Toggle error", "A failed toggle leaves the previous state visible.")
 		add("long-name", "Long name", "A long device label in a compact card.")
+	case "management-device-card":
+		add("on", "Light on", "Online light with local power, brightness, and color controls.")
+		add("off", "Light off", "Online light switched off.")
+		add("offline", "Offline", "Unavailable light with disabled controls.")
+		add("non-light", "Non-light device", "Device without supported controls.")
+		add("long-name", "Long name", "Long device and integration labels wrapping in the card.")
+		add("actions", "Admin actions", "Open action menu with Info, Rename, and Remove; actions stay local.")
+		add("member", "Member permissions", "Info only in the action menu; device controls retain current member behavior.")
+		add("narrow", "Narrow", "Management card in a compact container.")
 	case "weather-card":
 		add("full", "Full weather", "All supported readings, including high, low and air quality.")
 		add("missing", "Missing readings", "Unavailable location and optional readings.")
@@ -124,6 +133,21 @@ func galleryDemoDevice(exampleID string) AppDeviceData {
 		device.ToggleError = "The light did not respond. Try again."
 	case "long-name":
 		device.Name = "Living room reading light beside the very long bookcase and the upstairs landing"
+	}
+	return device
+}
+
+func galleryDemoManagementDevice(exampleID string) AppDeviceData {
+	device := galleryDemoDevice(exampleID)
+	device.IntegrationID = "wiz"
+	device.IntegrationIP = "192.0.2.42"
+	if exampleID == "non-light" {
+		device.Name = "Living room sensor"
+		device.IsLight = false
+		device.State = "unknown"
+	}
+	if exampleID == "long-name" {
+		device.IntegrationID = "integration-with-a-very-long-identifier-for-the-upstairs-landing"
 	}
 	return device
 }
