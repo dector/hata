@@ -66,26 +66,6 @@ css deviceActionsRowStyle() {
 
 templ devicePageStyles() {
 	<style>
-		body:has(.device-details-screen) [data-house-selector] {
-			max-width: calc(55vw - 1.5rem);
-		}
-		body:has(.device-details-screen) [data-house-selector] summary {
-			max-width: 100%;
-			min-height: 3rem;
-			padding: 0.65rem var(--space-4);
-			border-color: transparent;
-			font-size: var(--font-size-small);
-		}
-		body:has(.device-details-screen) > a[href="/me"] {
-			max-width: calc(45vw - 1.5rem);
-		}
-		body:has(.device-details-screen) [data-house-selector] summary:hover {
-			background: var(--surface-high);
-		}
-		body:has(.device-details-screen) [data-house-selector] :focus-visible {
-			outline: 2px solid var(--accent);
-			outline-offset: 3px;
-		}
 		.device-details-screen .screen-header {
 			margin-bottom: 0;
 		}
@@ -131,59 +111,73 @@ templ devicePageStyles() {
 }
 
 templ DevicePage(data DevicePageData) {
-	@WebPage(data.Device.Name + " · Hata") {
-		@HouseSelector(data.HeaderHouses, data.ActiveHouseID, data.Device.DetailsURL)
-		@UserBadge(data.DisplayName)
-		<main>
-			<div class={ "dev-screen device-details-screen material-screen material-workspace", devicePageScreenStyle() }>
-				@devicePageStyles()
-				@ScreenHeader(data.Device.Name, "Device details")
-				if data.ReloadMessage != "" {
-					<p role="status">{ data.ReloadMessage }</p>
-				}
-				if data.ReloadError != "" {
-					<p role="alert">{ data.ReloadError }</p>
-				}
-				<div class={ deviceActionsRowStyle() }>
-					<form method="post" action={ templ.SafeURL(data.ReloadURL) }>
-						<button class="material-button" type="submit">Reload info</button>
-					</form>
-					<a href="/app">Back to app</a>
-					<a href={ templ.SafeURL(houseManagePath(data.House.ID)) }>Manage house</a>
-				</div>
-				<div class={ devicePageGridStyle() }>
-					<section class={ devicePanelStyle() }>
-						<h2 class={ flushBlockStyle() }>Identity</h2>
-						<dl class={ deviceFactListStyle() }>
-							<dt class={ deviceFactNameStyle() }>Name</dt><dd class={ deviceFactValueStyle() }>{ data.Device.Name }</dd>
-							<dt class={ deviceFactNameStyle() }>Device ID</dt><dd class={ deviceFactValueStyle() }>{ data.Device.ID }</dd>
-							<dt class={ deviceFactNameStyle() }>House</dt><dd class={ deviceFactValueStyle() }>{ data.House.DisplayName }</dd>
-							<dt class={ deviceFactNameStyle() }>Role</dt><dd class={ deviceFactValueStyle() }>{ data.House.Role }</dd>
-						</dl>
-					</section>
-					<section class={ devicePanelStyle() }>
-						<h2 class={ flushBlockStyle() }>Current state</h2>
-						<dl class={ deviceFactListStyle() }>
-							<dt class={ deviceFactNameStyle() }>State</dt><dd class={ deviceFactValueStyle() }><span class={ "device-status-badge", deviceStateStyle(), deviceStatusClass(data.Device) }>{ deviceStatusLabel(data.Device) }</span></dd>
-							<dt class={ deviceFactNameStyle() }>Availability</dt><dd class={ deviceFactValueStyle() }>{ data.Device.Availability }</dd>
-							<dt class={ deviceFactNameStyle() }>Light</dt><dd class={ deviceFactValueStyle() }>{ lightSupportLabel(data.Device) }</dd>
-							if data.Device.IsLight {
-								<dt class={ deviceFactNameStyle() }>Brightness</dt><dd class={ deviceFactValueStyle() }>{ nullableIntValue(data.Device.LightBrightness) }%</dd>
-								<dt class={ deviceFactNameStyle() }>Color preset</dt><dd class={ deviceFactValueStyle() }>{ nullableStringValue(data.Device.LightColorPreset) }</dd>
-							}
-						</dl>
-					</section>
-					<section class={ devicePanelStyle() }>
-						<h2 class={ flushBlockStyle() }>Integration</h2>
-						<dl class={ deviceFactListStyle() }>
-							<dt class={ deviceFactNameStyle() }>Integration</dt><dd class={ deviceFactValueStyle() }>{ data.Device.IntegrationID }</dd>
-							<dt class={ deviceFactNameStyle() }>IP</dt><dd class={ deviceFactValueStyle() }>{ nullableStringValue(&data.Device.IntegrationIP) }</dd>
-						</dl>
-						<h3 class={ flushBlockStyle() }>Metadata</h3>
-						<pre class={ deviceMetadataStyle() }>{ formattedIntegrationData(data.Device.IntegrationData) }</pre>
-					</section>
-				</div>
+	@AppLayout(AppLayoutData{
+		DocumentTitle:      data.Device.Name + " · Hata",
+		DisplayName:        data.DisplayName,
+		HeaderHouses:       data.HeaderHouses,
+		ActiveHouseID:      data.ActiveHouseID,
+		SelectorReturnPath: data.Device.DetailsURL,
+		ActiveNavigation:   AppLayoutNavigationApp,
+	}) {
+		<div class={ "dev-screen device-details-screen material-screen material-workspace", devicePageScreenStyle() }>
+			@devicePageStyles()
+			@ScreenHeader(data.Device.Name, "Device details")
+			if data.ReloadMessage != "" {
+				<p role="status">{ data.ReloadMessage }</p>
+			}
+			if data.ReloadError != "" {
+				<p role="alert">{ data.ReloadError }</p>
+			}
+			<div class={ deviceActionsRowStyle() }>
+				<form method="post" action={ templ.SafeURL(data.ReloadURL) }>
+					<button class="material-button" type="submit">Reload info</button>
+				</form>
+				<a href="/app">Back to app</a>
+				<a href={ templ.SafeURL(houseManagePath(data.House.ID)) }>Manage house</a>
 			</div>
-		</main>
+			<div class={ devicePageGridStyle() }>
+				<section class={ devicePanelStyle() }>
+					<h2 class={ flushBlockStyle() }>Identity</h2>
+					<dl class={ deviceFactListStyle() }>
+						<dt class={ deviceFactNameStyle() }>Name</dt>
+						<dd class={ deviceFactValueStyle() }>{ data.Device.Name }</dd>
+						<dt class={ deviceFactNameStyle() }>Device ID</dt>
+						<dd class={ deviceFactValueStyle() }>{ data.Device.ID }</dd>
+						<dt class={ deviceFactNameStyle() }>House</dt>
+						<dd class={ deviceFactValueStyle() }>{ data.House.DisplayName }</dd>
+						<dt class={ deviceFactNameStyle() }>Role</dt>
+						<dd class={ deviceFactValueStyle() }>{ data.House.Role }</dd>
+					</dl>
+				</section>
+				<section class={ devicePanelStyle() }>
+					<h2 class={ flushBlockStyle() }>Current state</h2>
+					<dl class={ deviceFactListStyle() }>
+						<dt class={ deviceFactNameStyle() }>State</dt>
+						<dd class={ deviceFactValueStyle() }><span class={ "device-status-badge", deviceStateStyle(), deviceStatusClass(data.Device) }>{ deviceStatusLabel(data.Device) }</span></dd>
+						<dt class={ deviceFactNameStyle() }>Availability</dt>
+						<dd class={ deviceFactValueStyle() }>{ data.Device.Availability }</dd>
+						<dt class={ deviceFactNameStyle() }>Light</dt>
+						<dd class={ deviceFactValueStyle() }>{ lightSupportLabel(data.Device) }</dd>
+						if data.Device.IsLight {
+							<dt class={ deviceFactNameStyle() }>Brightness</dt>
+							<dd class={ deviceFactValueStyle() }>{ nullableIntValue(data.Device.LightBrightness) }%</dd>
+							<dt class={ deviceFactNameStyle() }>Color preset</dt>
+							<dd class={ deviceFactValueStyle() }>{ nullableStringValue(data.Device.LightColorPreset) }</dd>
+						}
+					</dl>
+				</section>
+				<section class={ devicePanelStyle() }>
+					<h2 class={ flushBlockStyle() }>Integration</h2>
+					<dl class={ deviceFactListStyle() }>
+						<dt class={ deviceFactNameStyle() }>Integration</dt>
+						<dd class={ deviceFactValueStyle() }>{ data.Device.IntegrationID }</dd>
+						<dt class={ deviceFactNameStyle() }>IP</dt>
+						<dd class={ deviceFactValueStyle() }>{ nullableStringValue(&data.Device.IntegrationIP) }</dd>
+					</dl>
+					<h3 class={ flushBlockStyle() }>Metadata</h3>
+					<pre class={ deviceMetadataStyle() }>{ formattedIntegrationData(data.Device.IntegrationData) }</pre>
+				</section>
+			</div>
+		</div>
 	}
 }
