@@ -83,7 +83,9 @@ func (p *OpenMeteoProvider) Current(ctx context.Context, req CurrentRequest) (*C
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		current.TemperatureHigh, current.TemperatureLow = p.dailyTemperatures(optionalCtx, req)
+		daily := p.dailyForecast(optionalCtx, req)
+		current.TemperatureHigh, current.TemperatureLow = daily.High, daily.Low
+		current.Sunrise, current.Sunset = daily.Sunrise, daily.Sunset
 	}()
 	go func() {
 		defer wg.Done()
@@ -122,41 +124,69 @@ func (p *OpenMeteoProvider) currentURL(req CurrentRequest) (string, error) {
 	return u.String(), nil
 }
 
-// dailyTemperatures requests exactly today's daily bucket in the location's
+type dailyForecast struct {
+	High    *float64
+	Low     *float64
+	Sunrise *string
+	Sunset  *string
+}
+
+// dailyForecast requests exactly today's daily bucket in the location's
 // timezone, independently of the UTC current-weather observation timestamp.
-func (p *OpenMeteoProvider) dailyTemperatures(ctx context.Context, req CurrentRequest) (*float64, *float64) {
+func (p *OpenMeteoProvider) dailyForecast(ctx context.Context, req CurrentRequest) dailyForecast {
 	endpoint, err := p.currentURL(req)
 	if err != nil {
-		return nil, nil
+		return dailyForecast{}
 	}
 	u, err := url.Parse(endpoint)
 	if err != nil {
-		return nil, nil
+		return dailyForecast{}
 	}
 	q := u.Query()
 	q.Del("current")
-	q.Set("daily", "temperature_2m_max,temperature_2m_min")
+	q.Set("daily", "temperature_2m_max,temperature_2m_min,sunrise,sunset")
 	q.Set("timezone", "auto")
 	q.Set("forecast_days", "1")
 	u.RawQuery = q.Encode()
 	var payload struct {
 		Daily struct {
-			Time []string   `json:"time"`
-			High []*float64 `json:"temperature_2m_max"`
-			Low  []*float64 `json:"temperature_2m_min"`
+			Time    []string   `json:"time"`
+			High    []*float64 `json:"temperature_2m_max"`
+			Low     []*float64 `json:"temperature_2m_min"`
+			Sunrise []*string  `json:"sunrise"`
+			Sunset  []*string  `json:"sunset"`
 		} `json:"daily"`
 	}
 	if err := p.optionalJSON(ctx, u.String(), &payload); err != nil || len(payload.Daily.Time) != 1 {
-		return nil, nil
+		return dailyForecast{}
 	}
-	var high, low *float64
+	var result dailyForecast
 	if len(payload.Daily.High) == 1 {
-		high = payload.Daily.High[0]
+		result.High = payload.Daily.High[0]
 	}
 	if len(payload.Daily.Low) == 1 {
-		low = payload.Daily.Low[0]
+		result.Low = payload.Daily.Low[0]
 	}
-	return high, low
+	if len(payload.Daily.Sunrise) == 1 {
+		result.Sunrise = localClockTime(payload.Daily.Sunrise[0])
+	}
+	if len(payload.Daily.Sunset) == 1 {
+		result.Sunset = localClockTime(payload.Daily.Sunset[0])
+	}
+	return result
+}
+
+func localClockTime(value *string) *string {
+	if value == nil {
+		return nil
+	}
+	for _, layout := range []string{"2006-01-02T15:04", "2006-01-02T15:04:05"} {
+		if parsed, err := time.Parse(layout, *value); err == nil {
+			clock := parsed.Format("15:04")
+			return &clock
+		}
+	}
+	return nil
 }
 
 func (p *OpenMeteoProvider) europeanAQI(ctx context.Context, req CurrentRequest) *float64 {

@@ -67,6 +67,8 @@ type AppWeatherData struct {
 	TemperatureHigh *float64
 	TemperatureLow  *float64
 	EuropeanAQI     *float64
+	Sunrise         *string
+	Sunset          *string
 	UpdatedAt       time.Time
 }
 
@@ -222,6 +224,13 @@ func weatherReadingLabel(value *float64, unit string) string {
 		return label + "%"
 	}
 	return label + " " + unit
+}
+
+func weatherSunTimeLabel(value *string) string {
+	if value == nil || strings.TrimSpace(*value) == "" {
+		return "--"
+	}
+	return *value
 }
 
 func weatherOptionalTemperatureLabel(value *float64, weather AppWeatherData) string {

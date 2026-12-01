@@ -41,6 +41,8 @@ func (r *WeatherStatusRepo) UpsertByHouse(ctx context.Context, data WeatherStatu
 			SetNillableTemperatureHigh(data.TemperatureHigh).
 			SetNillableTemperatureLow(data.TemperatureLow).
 			SetNillableEuropeanAqi(data.EuropeanAQI).
+			SetNillableSunrise(data.Sunrise).
+			SetNillableSunset(data.Sunset).
 			SetTemperatureUnit(data.TemperatureUnit).
 			SetConditionCode(data.ConditionCode).
 			SetConditionText(data.ConditionText).
@@ -85,6 +87,16 @@ func (r *WeatherStatusRepo) UpsertByHouse(ctx context.Context, data WeatherStatu
 	} else {
 		update.SetEuropeanAqi(*data.EuropeanAQI)
 	}
+	if data.Sunrise == nil {
+		update.ClearSunrise()
+	} else {
+		update.SetSunrise(*data.Sunrise)
+	}
+	if data.Sunset == nil {
+		update.ClearSunset()
+	} else {
+		update.SetSunset(*data.Sunset)
+	}
 	if data.HumidityPercent == nil {
 		update.ClearHumidityPercent()
 	} else {
@@ -120,6 +132,8 @@ func weatherStatusDataFromEnt(status *orm.WeatherStatus) *WeatherStatusData {
 		TemperatureHigh: status.TemperatureHigh,
 		TemperatureLow:  status.TemperatureLow,
 		EuropeanAQI:     status.EuropeanAqi,
+		Sunrise:         status.Sunrise,
+		Sunset:          status.Sunset,
 		TemperatureUnit: status.TemperatureUnit,
 		ConditionCode:   status.ConditionCode,
 		ConditionText:   status.ConditionText,

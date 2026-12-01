@@ -86,6 +86,8 @@ func appWeatherData(ctx context.Context, weatherPlugin *Plugin, houseID string) 
 		TemperatureHigh: status.TemperatureHigh,
 		TemperatureLow:  status.TemperatureLow,
 		EuropeanAQI:     status.EuropeanAQI,
+		Sunrise:         status.Sunrise,
+		Sunset:          status.Sunset,
 		UpdatedAt:       status.UpdatedAt,
 	}
 }

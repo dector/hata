@@ -289,6 +289,8 @@ type WeatherStatusData struct {
 	TemperatureHigh *float64
 	TemperatureLow  *float64
 	EuropeanAQI     *float64
+	Sunrise         *string
+	Sunset          *string
 	TemperatureUnit string
 	ConditionCode   int
 	ConditionText   string

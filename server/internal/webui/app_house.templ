@@ -116,8 +116,8 @@ templ AppWeatherCard(weather AppWeatherData) {
 			@weatherDetail("humidity", "Humidity", weatherReadingLabel(weather.HumidityPercent, "%"))
 			@weatherDetail("wind", "Wind", weatherReadingLabel(weather.WindSpeed, weather.WindSpeedUnit))
 			@weatherDetail("rain", "Next Rain", "--")
-			@weatherDetail("sunrise", "Sunrise", "--")
-			@weatherDetail("sunset", "Sunset", "--")
+			@weatherDetail("sunrise", "Sunrise", weatherSunTimeLabel(weather.Sunrise))
+			@weatherDetail("sunset", "Sunset", weatherSunTimeLabel(weather.Sunset))
 		</dl>
 	</li>
 }

@@ -47,6 +47,14 @@ func (WeatherStatus) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Comment("Current European Air Quality Index"),
+		field.String("sunrise").
+			Optional().
+			Nillable().
+			Comment("Today's sunrise as HH:mm local time at the requested location"),
+		field.String("sunset").
+			Optional().
+			Nillable().
+			Comment("Today's sunset as HH:mm local time at the requested location"),
 		field.String("temperature_unit").
 			NotEmpty().
 			Comment("Temperature unit"),

@@ -38,6 +38,8 @@ type Status struct {
 	TemperatureHigh *float64
 	TemperatureLow  *float64
 	EuropeanAQI     *float64
+	Sunrise         *string
+	Sunset          *string
 	TemperatureUnit string
 	ConditionCode   int
 	ConditionText   string
@@ -162,6 +164,8 @@ func (p *Plugin) RefreshHouse(ctx context.Context, houseID string) error {
 		TemperatureHigh: current.TemperatureHigh,
 		TemperatureLow:  current.TemperatureLow,
 		EuropeanAQI:     current.EuropeanAQI,
+		Sunrise:         current.Sunrise,
+		Sunset:          current.Sunset,
 		TemperatureUnit: current.TemperatureUnit,
 		ConditionCode:   current.ConditionCode,
 		ConditionText:   current.ConditionText,
@@ -248,6 +252,8 @@ func statusFromCache(cached *db.WeatherStatusData) *Status {
 		TemperatureHigh: cached.TemperatureHigh,
 		TemperatureLow:  cached.TemperatureLow,
 		EuropeanAQI:     cached.EuropeanAQI,
+		Sunrise:         cached.Sunrise,
+		Sunset:          cached.Sunset,
 		TemperatureUnit: cached.TemperatureUnit,
 		ConditionCode:   cached.ConditionCode,
 		ConditionText:   cached.ConditionText,
