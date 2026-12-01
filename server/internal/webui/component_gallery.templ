@@ -1,0 +1,90 @@
+package webui
+
+type ComponentGalleryExample struct {
+	ID          string
+	Name        string
+	Description string
+}
+
+type HouseSelectorPreviewData struct {
+	Example       ComponentGalleryExample
+	Houses        []AppHouseData
+	ActiveHouseID string
+	Narrow        bool
+}
+
+templ ComponentGalleryPage(examples []ComponentGalleryExample, groups []ComponentGalleryNavigationGroup) {
+	@componentGalleryLayout("HouseSelector", "house-selector", groups) {
+		<style>
+			.component-gallery__eyebrow { color: var(--accent); font-size: var(--font-size-small); }
+			.component-gallery__examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--space-6); }
+			.component-gallery__example { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+			.component-gallery__description { padding: var(--space-6); }
+			.component-gallery__description h3 { margin: 0 0 var(--space-2); }
+			.component-gallery__description p { margin: 0; }
+			.component-gallery__frame { display: block; width: 100%; height: 28rem; border: 0; border-top: 1px solid var(--border); background: var(--bg); }
+		</style>
+			<header>
+				<p class="component-gallery__eyebrow">Components / HouseSelector</p>
+				<h1>HouseSelector</h1>
+				<p>Real component, isolated previews, demo data only.</p>
+			</header>
+			<section aria-labelledby="house-selector-heading">
+				<h2 id="house-selector-heading">Examples</h2>
+				<p>Try opening the menu, switching houses, Tab navigation, Escape, and clicking outside. Changes stay inside each preview.</p>
+				<div class="component-gallery__examples">
+					for _, example := range examples {
+						<article class="component-gallery__example">
+							<div class="component-gallery__description">
+								<h3>{ example.Name }</h3>
+								<p>{ example.Description }</p>
+							</div>
+							<iframe class="component-gallery__frame" src={ templ.SafeURL("/dev/components/house-selector/" + example.ID) } title={ "HouseSelector: " + example.Name } sandbox="allow-scripts"></iframe>
+						</article>
+					}
+				</div>
+			</section>
+	}
+}
+
+templ HouseSelectorPreview(data HouseSelectorPreviewData) {
+	@webPageDocumentWithScripts(data.Example.Name + " · HouseSelector", "warm", true, false) {
+		<style>
+			.component-preview { min-height: 100dvh; padding: 1rem; }
+			.component-preview__control { width: min(20rem, 100%); }
+			.component-preview__control--narrow { width: min(11.25rem, 100%); }
+			.component-preview__status { margin-top: 1rem; font-size: var(--font-size-small); overflow-wrap: anywhere; }
+		</style>
+		<main class="component-preview">
+			<div class={ "component-preview__control", templ.KV("component-preview__control--narrow", data.Narrow) }>
+				@AppHouseSelector(data.Houses, data.ActiveHouseID, func(string) string { return "/dev/components/house-selector/" + data.Example.ID })
+			</div>
+			<p class="component-preview__status" role="status">Demo selection: { activeHouseName(data.Houses, data.ActiveHouseID) }</p>
+			<script>
+				(() => {
+					const preview = document.currentScript.closest('.component-preview');
+					const selectHouse = (form) => {
+						const url = new URL(window.location.href);
+						url.searchParams.set('house', new FormData(form).get('house_id'));
+						window.location.assign(url.href);
+					};
+					preview.addEventListener('submit', (event) => {
+						event.preventDefault();
+						if (event.target.matches('.house-selector-form')) selectHouse(event.target);
+					});
+					preview.addEventListener('click', (event) => {
+						const button = event.target.closest('button[type="submit"]');
+						if (button?.form?.matches('.house-selector-form')) {
+							// Handle activation before the sandbox blocks native form submission.
+							event.preventDefault();
+							selectHouse(button.form);
+						} else if (event.target.closest('a')) {
+							event.preventDefault();
+							preview.querySelector('[role="status"]').textContent = 'Manage house is disabled in this demo.';
+						}
+					});
+				})();
+			</script>
+		</main>
+	}
+}

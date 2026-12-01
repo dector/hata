@@ -1,0 +1,102 @@
+// Package componentgallery serves development-only component previews with demo data.
+package componentgallery
+
+import (
+	"log"
+	"net/http"
+
+	"hata/internal/webui"
+
+	"github.com/a-h/templ"
+	"github.com/go-chi/chi/v5"
+)
+
+type houseSelectorExample struct {
+	description webui.ComponentGalleryExample
+	houses      []webui.AppHouseData
+	narrow      bool
+}
+
+var navigationGroups = []webui.ComponentGalleryNavigationGroup{
+	{
+		Name: "Components",
+		Items: []webui.ComponentGalleryNavigationItem{
+			{ID: "house-selector", Name: "HouseSelector", Path: "/dev/components/house-selector"},
+		},
+	},
+}
+
+var houseSelectorExamples = []houseSelectorExample{
+	{
+		description: webui.ComponentGalleryExample{ID: "single", Name: "One house", Description: "A single home, with its current selection and management link."},
+		houses: []webui.AppHouseData{
+			{ID: "demo-home", DisplayName: "Home", Role: "owner"},
+		},
+	},
+	{
+		description: webui.ComponentGalleryExample{ID: "multiple", Name: "Multiple houses", Description: "Switch between demo homes. The checkmark follows the active selection."},
+		houses: []webui.AppHouseData{
+			{ID: "demo-home", DisplayName: "Home", Role: "owner"},
+			{ID: "demo-cabin", DisplayName: "Cabin", Role: "member"},
+			{ID: "demo-studio", DisplayName: "Studio", Role: "owner"},
+		},
+	},
+	{
+		description: webui.ComponentGalleryExample{ID: "long-names", Name: "Long names · narrow container", Description: "An 11.25rem trigger with long labels: truncation, wrapping, and dropdown positioning."},
+		houses: []webui.AppHouseData{
+			{ID: "demo-long-home", DisplayName: "Our family home with a very long household name", Role: "owner"},
+			{ID: "demo-long-cabin", DisplayName: "The countryside cabin shared with friends and family", Role: "member"},
+		},
+		narrow: true,
+	},
+}
+
+// RegisterRoutes must only be called inside the server's development-mode gate.
+func RegisterRoutes(r chi.Router) {
+	r.Get("/dev/components", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/dev/components/house-selector", http.StatusFound)
+	})
+	r.Get("/dev/components/house-selector", houseSelectorPage)
+	r.Get("/dev/components/house-selector/{example}", houseSelectorPreview)
+}
+
+func houseSelectorPage(w http.ResponseWriter, r *http.Request) {
+	examples := make([]webui.ComponentGalleryExample, 0, len(houseSelectorExamples))
+	for _, example := range houseSelectorExamples {
+		examples = append(examples, example.description)
+	}
+	render(w, r, webui.ComponentGalleryPage(examples, navigationGroups))
+}
+
+func houseSelectorPreview(w http.ResponseWriter, r *http.Request) {
+	for _, example := range houseSelectorExamples {
+		if example.description.ID != chi.URLParam(r, "example") {
+			continue
+		}
+		activeHouseID := example.houses[0].ID
+		for _, house := range example.houses {
+			if house.ID == r.URL.Query().Get("house") {
+				activeHouseID = house.ID
+				break
+			}
+		}
+		// Keep previews non-mutating even when opened outside the gallery iframe.
+		w.Header().Set("Content-Security-Policy", "sandbox allow-scripts; form-action 'none'; base-uri 'none'")
+		render(w, r, webui.HouseSelectorPreview(webui.HouseSelectorPreviewData{
+			Example:       example.description,
+			Houses:        example.houses,
+			ActiveHouseID: activeHouseID,
+			Narrow:        example.narrow,
+		}))
+		return
+	}
+	http.NotFound(w, r)
+}
+
+func render(w http.ResponseWriter, r *http.Request, component templ.Component) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	if err := component.Render(r.Context(), w); err != nil {
+		log.Printf("rendering component gallery: %v", err)
+	}
+}

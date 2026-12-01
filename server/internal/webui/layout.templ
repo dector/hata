@@ -27,6 +27,12 @@ templ WebPageWithTheme(title string, theme string) {
 }
 
 templ webPageDocument(title string, theme string, shell bool) {
+	@webPageDocumentWithScripts(title, theme, shell, true) {
+		{ children... }
+	}
+}
+
+templ webPageDocumentWithScripts(title string, theme string, shell bool, loadDatastar bool) {
 	<!doctype html>
 	<html lang="en">
 		<head>
@@ -137,7 +143,9 @@ templ webPageDocument(title string, theme string, shell bool) {
 					}
 				}
 			</style>
-			<script type="module" src={ LocalDatastarScriptPath }></script>
+			if loadDatastar {
+				<script type="module" src={ LocalDatastarScriptPath }></script>
+			}
 		</head>
 		<body data-theme={ theme } class={ templ.KV("shell-document", shell) }>
 			{ children... }

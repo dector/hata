@@ -11,6 +11,7 @@ import (
 
 	"hata/internal/api"
 	"hata/internal/apiui"
+	"hata/internal/componentgallery"
 	"hata/internal/db"
 	"hata/internal/devicestatus"
 	"hata/internal/extension"
@@ -151,8 +152,9 @@ func startServer(database db.DB, ctx context.Context) {
 	r.With(webauth.RequirePageAuth(database.Repos())).Post("/h/{houseId}/manage/discovery-networks/{networkId}/delete", webAuthHandler.DeleteHouseDiscoveryNetwork)
 	r.With(webauth.RequirePageAuth(database.Repos())).Get("/h/{houseId}/manage/devices/discover", webAuthHandler.HouseDeviceDiscovery)
 
-	// API UI routes (dev-only)
+	// Development tools are not registered in production.
 	if os.Getenv("HATA_DEV") == "1" || os.Getenv("AIR") == "1" {
+		componentgallery.RegisterRoutes(r)
 		authUIHandler := apiui.NewAuthUIHandler()
 		houseUIHandler := apiui.NewHouseUIHandler()
 		deviceUIHandler := apiui.NewDeviceUIHandler()

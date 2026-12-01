@@ -1,0 +1,75 @@
+package webui
+
+type ComponentGalleryNavigationItem struct {
+	ID   string
+	Name string
+	Path string
+}
+
+type ComponentGalleryNavigationGroup struct {
+	Name  string
+	Items []ComponentGalleryNavigationItem
+}
+
+templ componentGalleryLayout(title string, activeID string, groups []ComponentGalleryNavigationGroup) {
+	@webPageDocumentWithScripts(title + " · Components · Hata", "warm", true, false) {
+		<style>
+			.component-gallery { display: grid; grid-template-columns: 16rem minmax(0, 1fr); min-height: 100dvh; }
+			.component-gallery__sidebar { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; padding: 2rem 1rem; background: var(--surface); border-right: 1px solid var(--border); }
+			.component-gallery__brand { display: block; margin-bottom: var(--space-2); color: var(--text); font-size: 1.25rem; font-weight: var(--font-weight-semibold); text-decoration: none; }
+			.component-gallery__group-name { margin: var(--space-6) var(--space-3) var(--space-2); color: var(--muted); font-size: var(--font-size-small); font-weight: var(--font-weight-medium); }
+			.component-gallery__nav-link { display: block; padding: .65rem var(--space-3); border-radius: var(--radius-medium); color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
+			.component-gallery__nav-link:hover { background: var(--surface-high); color: var(--text); }
+			.component-gallery__nav-link[aria-current="page"] { background: var(--primary-container); color: var(--accent); }
+			.component-gallery__nav-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+			.component-gallery__content { min-width: 0; width: 100%; max-width: 90rem; margin-inline: auto; padding: clamp(1rem, 3vw, 3rem); }
+			.component-gallery__picker { display: none; }
+			.component-gallery__select { width: 100%; min-width: 0; padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius-medium); background: var(--surface); color: var(--text); font: inherit; }
+			.component-gallery__select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+			@media (max-width: 48rem) {
+				.component-gallery { grid-template-columns: minmax(0, 1fr); }
+				.component-gallery__sidebar { display: none; }
+				.component-gallery__picker { display: grid; gap: var(--space-2); margin-bottom: var(--space-6); }
+			}
+		</style>
+		<div class="component-gallery">
+			<aside class="component-gallery__sidebar" aria-label="Component library">
+				<a class="component-gallery__brand" href="/dev/components">Hata components</a>
+				<p>Development gallery</p>
+				<nav aria-label="Components and layouts">
+					for _, group := range groups {
+						<section aria-label={ group.Name }>
+							<h2 class="component-gallery__group-name">{ group.Name }</h2>
+							for _, item := range group.Items {
+								<a class="component-gallery__nav-link" href={ templ.SafeURL(item.Path) } if item.ID == activeID { aria-current="page" }>{ item.Name }</a>
+							}
+						</section>
+					}
+				</nav>
+			</aside>
+			<main class="component-gallery__content">
+				<label class="component-gallery__picker">
+					Component or layout
+					<select class="component-gallery__select">
+						for _, group := range groups {
+							<optgroup label={ group.Name }>
+								for _, item := range group.Items {
+									<option value={ item.Path } selected?={ item.ID == activeID }>{ item.Name }</option>
+								}
+							</optgroup>
+						}
+					</select>
+				</label>
+				{ children... }
+			</main>
+			<script>
+				(() => {
+					const gallery = document.currentScript.closest('.component-gallery');
+					gallery.querySelector('.component-gallery__select').addEventListener('change', (event) => {
+						window.location.assign(event.target.value);
+					});
+				})();
+			</script>
+		</div>
+	}
+}
